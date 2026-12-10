@@ -56,12 +56,14 @@ Base: o carrossel de teste "Você esqueceu ele." (7 slides, 1080×1350).
 - Estrutura: gancho → identificação → virada (fundo preto) → solução 1 → solução 2 → checklist para salvar (fundo vermelho) → "Comenta ___".
 - Telas com nomes e valores sempre marcadas "Ilustração" / "Valores de exemplo" / "Exemplo".
 
-### GL12 Studios — "realismo cinematográfico" (proposto, aguardando aprovação do primeiro carrossel)
-- Fotos REAIS de monumentos, estátuas de mármore e arquitetura (Coliseu, Panteão, esculturas gregas), com luz dramática e tratamento escuro levemente azulado, grão de filme.
-- Fotos de uso livre (CC0 / domínio público, Wikimedia Commons); nunca imagem com direitos sem licença.
-- Título grande em sans pesada branca, com palavra de destaque em azul #2F6BFF; efeito "texto atrás da estátua" (recorte com BiRefNet).
-- Mockups realistas de site em celular/notebook sobre os cenários.
-- Cabeçalho com marca GL12 Studios; chamada final "Comenta ___" + @gl12.tech.
+### GL12 Studios — "estátua no fogo" (v2, aguardando aprovação)
+A versão escura/azulada ("realismo cinematográfico") foi DESAPROVADA pelo usuário em 10/12. Nova referência: o post do próprio usuário "Seu design ainda está em 2025?".
+- Estátua/busto de mármore real (CC0/domínio público), recortada, em tons de pedra cinza, grande e central.
+- Fundo de fogo laranja-vermelho (gradiente radial + fumaça + brasas), ou foto de monumento em duotone de fogo.
+- Texto gigante empilhado e centralizado: linhas em branco (Inter 900 / Anton) + UMA palavra-chave em VERDE neon (#3CF53B), com sombra pesada.
+- Estilo "capa de YouTube": contraste alto, leitura em 1 segundo.
+- Mockups de celular quando o tema for site; selos "Ilustração"/"Exemplo" quando houver dados fictícios.
+- Cabeçalho pequeno com G + "GL12 STUDIOS" e contador; chamada final "Comenta ___" + @gl12.tech.
 
 ## Início e campanha de Natal (dezembro de 2026)
 
