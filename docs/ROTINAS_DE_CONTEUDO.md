@@ -73,6 +73,13 @@ Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - Fotos REAIS do produto: recortes com sombra suave e fotos de ambiente em molduras arredondadas. Fotos do site têm marca d'água grande: usar só em tamanho pequeno.
 - Conteúdo informativo com dados SÓ do site ou confirmados pelo usuário; slide de ficha técnica para salvar; final "Chame no direct" + @surgilar + "valor de hoje no site".
 
+## Ferramentas de produção (usuário autorizou em 10/12)
+
+- **Ganchos e roteiros:** todo plano segue `docs/GANCHOS_E_ROTEIROS_VIRAIS.md` (fórmula de gancho escolhida + estrutura do formato + checklist).
+- **Efeitos sonoros:** biblioteca com 1.445 efeitos (Kenney CC0 + Mixkit Free License), organizada por marca e tipo. Se a pasta não existir na sessão, recriar com `bash ferramentas/sfx/baixar_biblioteca.sh <pasta>`. Escolher com `ferramentas/sfx/sfx.py escolher --video <nome>` para nunca repetir efeito entre vídeos.
+- **Corte na batida:** `ferramentas/edicao/batidas.py <música>` dá BPM, batidas e acentos em quadros.
+- Os áudios não vão para o Git (licença da Mixkit proíbe redistribuir os arquivos soltos).
+
 ## Início e campanha de Natal (dezembro de 2026)
 
 - **Início do trabalho diário: sexta-feira, 11/12/2026** (pedido do usuário). A quinta 10/12 foi pulada.
