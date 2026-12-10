@@ -11,7 +11,7 @@ Definido pelo usuário em 2026-12-10. Esta é a referência permanente para qual
 - **Cor principal:** vermelho forte `#E8322F` (usado também na logo aprovada em 06/12).
 - **Cores secundárias:** preto `#0A0A0A` e branco `#FFFFFF`. Nada de outras cores de destaque.
 - **Logo:** o "G" da GL12 em branco, dentro de um anel branco fino com um ponto vinho, sobre fundo vermelho (versão "B", aprovada em 06/12).
-- **Fontes:** sem serifa, pesadas e limpas (Inter / Poppins). Fontes de carrossel: o usuário vai enviar — usar as dele quando chegarem.
+- **Fontes:** sem serifa, pesadas e limpas (Inter / Poppins). Carrosséis: estilo "editorial com telas" aprovado em 10/12 (Anton + Inter + destaque em Playfair itálico) — ver `ROTINAS_DE_CONTEUDO.md`. Se o usuário enviar fontes próprias, elas substituem.
 
 ## Tom
 - **Mais sério que a GL12 Tech e que a GL12 Studios.** Postura de consultoria: clareza, dados de exemplo, organização, profissionalismo.

@@ -45,6 +45,24 @@ Todo dia sai **1 Reels** num dos três formatos. Em **terça e quinta** sai **Re
 
 Carrosséis: GL12 Studios e GL12 Consulting em estilo **realista**; SurgiLar **informativo**.
 
+## Estilos de carrossel por conta (usuário, 10/12)
+
+### GL12 Consulting — "editorial com telas" (APROVADO pelo usuário)
+Base: o carrossel de teste "Você esqueceu ele." (7 slides, 1080×1350).
+- Fundo off-white #F3F1EC, com slides de virada em preto #0E0E0E e slide de ação em vermelho #E8322F; textura de grão leve.
+- Título gigante em fonte condensada (Anton), caixa alta, em vermelho ou branco; texto em Inter (700–800); uma frase de destaque em serifada itálica (Playfair Display) por carrossel, no máximo.
+- Elementos de interface REALISTAS desenhados (notificação do WhatsApp, lista de conversas, planilha estilo Google Sheets, funil de CRM), com sombra e leve rotação no gancho.
+- Cabeçalho em todos os slides: logo G em anel + "GL12 CONSULTING" + contador 01/07; rodapé com @gl12.consulting e "ARRASTA →".
+- Estrutura: gancho → identificação → virada (fundo preto) → solução 1 → solução 2 → checklist para salvar (fundo vermelho) → "Comenta ___".
+- Telas com nomes e valores sempre marcadas "Ilustração" / "Valores de exemplo" / "Exemplo".
+
+### GL12 Studios — "realismo cinematográfico" (proposto, aguardando aprovação do primeiro carrossel)
+- Fotos REAIS de monumentos, estátuas de mármore e arquitetura (Coliseu, Panteão, esculturas gregas), com luz dramática e tratamento escuro levemente azulado, grão de filme.
+- Fotos de uso livre (CC0 / domínio público, Wikimedia Commons); nunca imagem com direitos sem licença.
+- Título grande em sans pesada branca, com palavra de destaque em azul #2F6BFF; efeito "texto atrás da estátua" (recorte com BiRefNet).
+- Mockups realistas de site em celular/notebook sobre os cenários.
+- Cabeçalho com marca GL12 Studios; chamada final "Comenta ___" + @gl12.tech.
+
 ## Início e campanha de Natal (dezembro de 2026)
 
 - **Início do trabalho diário: sexta-feira, 11/12/2026** (pedido do usuário). A quinta 10/12 foi pulada.
