@@ -45,6 +45,18 @@ Todo dia sai **1 Reels** num dos três formatos. Em **terça e quinta** sai **Re
 
 Carrosséis: GL12 Studios e GL12 Consulting em estilo **realista**; SurgiLar **informativo**.
 
+## Início e campanha de Natal (dezembro de 2026)
+
+- **Início do trabalho diário: sexta-feira, 11/12/2026** (pedido do usuário). A quinta 10/12 foi pulada.
+- **Dezembro é mês de venda:** toda peça termina com chamada para venda (Comenta ___ / Chame no direct).
+- **Campanha "Pedra, papel ou… ___?"** nos carrosséis de terça e quinta até 24/12. São 4 slides: PEDRA (mão fechada) → PAPEL (mão aberta) → OU ___? (produto) → chamada. Fonte serifada elegante, fundo listrado na cor da marca.
+  - GL12 Consulting (listras vermelhas #E8322F): OU CRM? · OU PLANILHA? · OU CONSULTORIA?
+  - GL12 Studios (listras azuis #2F6BFF): OU UM SITE? · OU UMA EDIÇÃO?
+  - SurgiLar (listras verdes): OU PUFF COMFY? (foto real) · OU UM MÓVEL NOVO? (foto do site, confirmada pelo usuário)
+- **Mãos de Papai Noel com luva de veludo. Nunca o Grinch**, que é personagem com direitos autorais.
+- As 4 imagens de mãos (fechada, aberta, duas apresentando, duas segurando celular) são geradas pelo usuário em IA de imagem com os textos que Claude forneceu; Claude recorta e monta tudo.
+- Promoção de Natal só se o usuário informar; nunca inventar desconto, prazo ou brinde.
+
 ## Pendências
 - @ confirmados (10/12): GL12 Studios **@gl12.tech**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
 - Fontes dos carrosséis: o usuário vai enviar uma por conta.
