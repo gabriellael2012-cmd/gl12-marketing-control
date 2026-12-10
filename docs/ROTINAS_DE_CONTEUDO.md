@@ -18,7 +18,7 @@ Definido pelo usuário em 2026-12-10. As três contas seguem **a mesma estrutura
 ## Identidade e som por conta
 | Conta | Cores | Tom | Efeitos sonoros | CTA mágico |
 |---|---|---|---|---|
-| **GL12 Studios** | azul `#2F6BFF` + preto/branco | moderno, criativo | **tecnológicos** (glitch leve, bips, digitação, whoosh digital) | busca **@gl12.tech** → Seguir/Seguindo + "Comenta ___" |
+| **GL12 Studios** | azul `#2F6BFF` + preto/branco | moderno, criativo | **tecnológicos** (glitch leve, bips, digitação, whoosh digital) | busca **@gl12studios.tec** → Seguir/Seguindo + "Comenta ___" |
 | **GL12 Consulting** | **vermelho `#E8322F`** + preto/branco | **sério**, consultoria | **sérios** (clique seco, relógio, pulso grave) | busca **@gl12.consulting** → Seguir/Seguindo + "Comenta ___" |
 | **SurgiLar** | creme/café/dourado; anúncios em branco + amarelo | premium, acolhedor | **sérios/elegantes** (madeira, tecido, whoosh suave) | busca **@surgilar** → Seguir/Seguindo + "Chame no direct" |
 
@@ -62,8 +62,8 @@ Histórico: v1 escura/azulada DESAPROVADA; v2 "estátua no fogo" DESAPROVADA por
 - Cenário: fundo azul-marinho com textura real de muro antigo, grade digital de quadrados, halo de luz atrás da estátua, riscos de luz e partículas desfocadas na frente (profundidade).
 - Tipografia: frase pequena condensada (Anton) com palavra em azul + palavra GIGANTE condensada branca + destaque em letra CURSIVA azul com brilho (Allison).
 - Texto atrás da estátua quando a composição permitir.
-- Etiqueta de perfil no topo (logo G + "GL12 Studios @gl12.tech"), contador 1/7; cartões de vidro para listas; mockups de celular para site.
-- Selos "Ilustração"/"Exemplo" em dados fictícios; chamada final "Comenta ___" + @gl12.tech.
+- Etiqueta de perfil no topo (logo G + "GL12 Studios @gl12studios.tec"), contador 1/7; cartões de vidro para listas; mockups de celular para site.
+- Selos "Ilustração"/"Exemplo" em dados fictícios; chamada final "Comenta ___" + @gl12studios.tec.
 
 ### SurgiLar — "guia editorial" (APROVADO pelo usuário em 10/12)
 Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
@@ -93,6 +93,6 @@ Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - Promoção de Natal só se o usuário informar; nunca inventar desconto, prazo ou brinde.
 
 ## Pendências
-- @ confirmados (10/12): GL12 Studios **@gl12.tech**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
+- @ confirmados (10/12): GL12 Studios **@gl12studios.tec**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
 - Fontes dos carrosséis: o usuário vai enviar uma por conta.
 - Tabela oficial de serviços da GL12 (sem preços nos posts, a menos que o usuário peça).

@@ -33,7 +33,7 @@ Regras gerais continuam valendo: nada de dados inventados, números de exemplo s
 | 12 | Data real | "Antes do Natal, confira isso." (só datas e condições reais) |
 
 ### Ganchos por conta (ponto de partida)
-- **GL12 Studios (@gl12.tech):** "Seu site aguenta 3 segundos?" · "Esse corte faz o vídeo parecer caro." · "Seu Instagram parece abandonado? Olha isso."
+- **GL12 Studios (@gl12studios.tec):** "Seu site aguenta 3 segundos?" · "Esse corte faz o vídeo parecer caro." · "Seu Instagram parece abandonado? Olha isso."
 - **GL12 Consulting (@gl12.consulting):** "Você esqueceu este cliente." · "Sua empresa vive de memória?" · "A planilha que mostra quem está te devendo resposta."
 - **SurgiLar (@surgilar):** "Puff bom não se escolhe pela cor." · "Esse puff é feito aqui, não é revenda." · "Antes de comprar móvel para área externa, confira isso."
 
@@ -69,5 +69,5 @@ Capa-gancho → identificação → virada → valor 1 → valor 2 → slide par
 - [ ] Texto revisado quadro a quadro (sem corte, sobreposição ou erro de português).
 - [ ] Efeitos sonoros novos (não usados em vídeos anteriores).
 - [ ] Dados reais ou marcados como "exemplo".
-- [ ] CTA da conta correta (@gl12.tech, @gl12.consulting ou @surgilar).
+- [ ] CTA da conta correta (@gl12studios.tec, @gl12.consulting ou @surgilar).
 - [ ] Áudio normalizado (−14 LUFS) e 60 fps quando for motion graphics.
