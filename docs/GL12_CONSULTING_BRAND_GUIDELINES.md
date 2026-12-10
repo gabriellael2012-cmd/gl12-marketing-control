@@ -24,4 +24,4 @@ Definido pelo usuário em 2026-12-10. Esta é a referência permanente para qual
 
 ## CTA mágico
 - Final padrão: barra de busca do Instagram digitando o @ da GL12 Consulting → botão "Seguir" vira "Seguindo" + chamada "Comenta ___".
-- **Pendente:** @ exato do perfil da GL12 Consulting no Instagram.
+- @ do Instagram: **@gl12.consulting** (confirmado pelo usuário em 2026-12-10).

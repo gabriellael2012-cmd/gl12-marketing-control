@@ -13,7 +13,7 @@ Plataforma profissional, multiempresa, para gestão e automação de marketing, 
 | Empresa | Segmento | Status dos dados |
 |---|---|---|
 | **GL12 Studios** | Criação e venda de sites profissionais, sistemas e soluções digitais | Identidade visual descrita no briefing (seção 3). Catálogo de serviços/planos: **pendente de confirmação**. |
-| **GL12 Consulting** (2026-12-10) | Segundo perfil da GL12: **CRMs, planilhas e consultoria**. Vermelho como cor principal, preto/branco secundárias, tom mais sério | Ver `GL12_CONSULTING_BRAND_GUIDELINES.md` e `ROTINAS_DE_CONTEUDO.md`. @ do Instagram: pendente. |
+| **GL12 Consulting** (2026-12-10) | Segundo perfil da GL12: **CRMs, planilhas e consultoria**. Vermelho como cor principal, preto/branco secundárias, tom mais sério | Ver `GL12_CONSULTING_BRAND_GUIDELINES.md` e `ROTINAS_DE_CONTEUDO.md`. @ do Instagram: **@gl12.consulting**. |
 | **SurgiLar** | Móveis de alto padrão, atendimento comercial, catálogo de produtos | Identidade visual descrita em termos gerais (posicionamento premium). Paleta de cores específica, catálogo de produtos real, fotos, preços: **pendente de confirmação**. |
 
 Rotinas de conteúdo das três contas (mesma estrutura, aprovação antes de produzir, 2 carrosséis e 1 anúncio profissional por semana, CTA mágico): `ROTINAS_DE_CONTEUDO.md`. A GL12 Studios voltou ao Instagram como **@gl12.tech** (2026-12-10).

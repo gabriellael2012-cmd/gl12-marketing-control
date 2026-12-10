@@ -19,8 +19,8 @@ Definido pelo usuário em 2026-12-10. As três contas seguem **a mesma estrutura
 | Conta | Cores | Tom | Efeitos sonoros | CTA mágico |
 |---|---|---|---|---|
 | **GL12 Studios** | azul `#2F6BFF` + preto/branco | moderno, criativo | **tecnológicos** (glitch leve, bips, digitação, whoosh digital) | busca **@gl12.tech** → Seguir/Seguindo + "Comenta ___" |
-| **GL12 Consulting** | **vermelho `#E8322F`** + preto/branco | **sério**, consultoria | **sérios** (clique seco, relógio, pulso grave) | busca @ da Consulting (pendente) → Seguir/Seguindo + "Comenta ___" |
-| **SurgiLar** | creme/café/dourado; anúncios em branco + amarelo | premium, acolhedor | **sérios/elegantes** (madeira, tecido, whoosh suave) | busca @ da SurgiLar (pendente) → Seguir/Seguindo + "Chame no direct" |
+| **GL12 Consulting** | **vermelho `#E8322F`** + preto/branco | **sério**, consultoria | **sérios** (clique seco, relógio, pulso grave) | busca **@gl12.consulting** → Seguir/Seguindo + "Comenta ___" |
+| **SurgiLar** | creme/café/dourado; anúncios em branco + amarelo | premium, acolhedor | **sérios/elegantes** (madeira, tecido, whoosh suave) | busca **@surgilar** → Seguir/Seguindo + "Chame no direct" |
 
 ## Cronograma semanal (mesma estrutura nas três)
 | Dia | GL12 Studios | GL12 Consulting | SurgiLar |
@@ -34,6 +34,6 @@ Definido pelo usuário em 2026-12-10. As três contas seguem **a mesma estrutura
 | DOM | Vídeo curto — resumo + chamada | Vídeo curto — pergunta/dica | Reels — móvel novo |
 
 ## Pendências
-- @ exato da SurgiLar e da GL12 Consulting no Instagram; confirmar a grafia de **@gl12.tech**.
-- Fontes dos carrosséis (o usuário vai enviar).
+- @ confirmados (10/12): GL12 Studios **@gl12.tech**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
+- Fontes dos carrosséis: o usuário vai enviar uma por conta.
 - Tabela oficial de serviços da GL12 (sem preços nos posts, a menos que o usuário peça).
