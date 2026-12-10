@@ -65,7 +65,7 @@ Histórico: v1 escura/azulada DESAPROVADA; v2 "estátua no fogo" DESAPROVADA por
 - Etiqueta de perfil no topo (logo G + "GL12 Studios @gl12.tech"), contador 1/7; cartões de vidro para listas; mockups de celular para site.
 - Selos "Ilustração"/"Exemplo" em dados fictícios; chamada final "Comenta ___" + @gl12.tech.
 
-### SurgiLar — "guia editorial" (proposto, aguardando aprovação)
+### SurgiLar — "guia editorial" (APROVADO pelo usuário em 10/12)
 Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - Fundo creme #F5F0E7 com moldura fina dourada; dourado da logo #C99834; texto grafite #2A2523.
 - Títulos em serifada pesada (Fraunces 900) + destaque em serifada itálica dourada; texto em Poppins.
