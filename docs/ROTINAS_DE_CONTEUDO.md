@@ -6,10 +6,10 @@ Definido pelo usuário em 2026-12-10. As três contas seguem **a mesma estrutura
 1. **Sempre consultar antes de produzir.** O envio diário traz só o PLANO (roteiro, texto na tela, legenda, som, o que falta). Só renderizar depois do "pode fazer" do usuário.
 2. **Cada edição é única.** Não repetir o mesmo molde visual em dias seguidos. Objetivo: vídeos **virais**, não posts feitos só para "ter post".
 3. **Base em formatos virais comprovados:** cada plano diz qual formato viral está usando (ex.: gancho de pergunta, antes/depois, POV, "3 erros", historinha com reviravolta, curiosidade + virada de marca, loop, anúncio estilo Mercado Livre, "Na minha cidade, todo mundo…").
-4. **Tipos de peça:** motion graphics / motion design, historinhas 2D, vídeos informativos, Reels editoriais. Sempre com voz de IA (aviso "Conteúdo gerado por IA") ou com efeitos sonoros novos.
+4. **Tipos de peça:** só motion graphics, historinha e anúncio com motion graphics (ver abaixo). Sempre com voz de IA (aviso "Conteúdo gerado por IA") ou com efeitos sonoros novos.
 5. **Editor profissional:** ritmo de corte na batida, entradas de texto profissionais, transições fluidas, 60 fps quando houver muito movimento.
 6. **1 anúncio super profissional por semana em cada conta**, no padrão do anúncio da SurgiLar inspirado no Mercado Livre (navegação no celular, produto/serviço em destaque, letras normais 60% / glass 20% / neon 20%).
-7. **2 carrosséis por semana em cada conta.** GL12 Studios e GL12 Consulting: estilo mais **realista** (fotos/mockups reais, cara de bastidor e resultado). SurgiLar: carrossel **informativo** (materiais, medidas, cuidados, como escolher). Fontes: as que o usuário vai enviar (pendente).
+7. **2 carrosséis por semana em cada conta (terça e quinta, junto com o Reels).** GL12 Studios e GL12 Consulting: estilo mais **realista** (fotos/mockups reais, cara de bastidor e resultado). SurgiLar: carrossel **informativo** (materiais, medidas, cuidados, como escolher). Fontes: as que o usuário vai enviar (pendente).
 8. **CTA mágico no final de todos os vídeos:** barra de busca digitando o @ da conta → "Seguir" vira "Seguindo" + chamada da conta.
 9. Marcas separadas por padrão (regra de 11/11). Só juntar quando o usuário pedir.
 10. Nunca inventar clientes, depoimentos, resultados, prazos, frete ou dados de produto. SurgiLar: só dados do site ou confirmados pelo usuário.
@@ -22,16 +22,28 @@ Definido pelo usuário em 2026-12-10. As três contas seguem **a mesma estrutura
 | **GL12 Consulting** | **vermelho `#E8322F`** + preto/branco | **sério**, consultoria | **sérios** (clique seco, relógio, pulso grave) | busca **@gl12.consulting** → Seguir/Seguindo + "Comenta ___" |
 | **SurgiLar** | creme/café/dourado; anúncios em branco + amarelo | premium, acolhedor | **sérios/elegantes** (madeira, tecido, whoosh suave) | busca **@surgilar** → Seguir/Seguindo + "Chame no direct" |
 
-## Cronograma semanal (mesma estrutura nas três)
-| Dia | GL12 Studios | GL12 Consulting | SurgiLar |
-|---|---|---|---|
-| SEG | Reels viral — SITES | Reels informativo — CRM | Reels + 2 stories — PUFF COMFY (carro-chefe) |
-| TER | Reels — EDIÇÃO E GRAVAÇÃO + **carrossel 1** | **Carrossel 1** — PLANILHA FINANCEIRA | 3 stories — curiosidades de um móvel novo |
-| QUA | Reels historinha — GESTÃO DE REDES | Reels historinha séria — CONSULTORIA | **Carrossel 1** informativo |
-| QUI | Reels motion — SITES/LANDING + **carrossel 2** | Reels motion — PLANILHA DE ESTOQUE | Reels — móvel novo |
-| SEX | **Anúncio profissional da semana** | **Carrossel 2** — CRM/processos | **Carrossel 2** informativo |
-| SÁB | Vídeo curto — tendência/bastidor | **Anúncio profissional da semana** | **Anúncio profissional da semana** |
-| DOM | Vídeo curto — resumo + chamada | Vídeo curto — pergunta/dica | Reels — móvel novo |
+## Formatos permitidos (usuário, 10/12 — substitui qualquer regra anterior)
+Somente **três formatos**:
+1. **Motion graphics** — motion design de verdade: objetos, cenários, câmera se movendo, transições fluidas, 60 fps. **30 a 45 s.**
+2. **Historinha** — 2D com personagens, voz de IA (2 vozes quando fizer sentido), legenda palavra por palavra, começo com gancho e final com virada. **30 a 45 s.**
+3. **Anúncio com motion graphics** — padrão do anúncio da SurgiLar inspirado no Mercado Livre (celular navegando, produto/serviço em destaque, letras 60% normais / 20% glass / 20% neon, 60 fps). **25 a 35 s.**
+
+**Proibido:** vídeos curtos de animação simples de texto ("animaçãozinha"), stories soltos e vídeos de enchimento.
+
+## Cronograma semanal (igual nas três contas)
+Todo dia sai **1 Reels** num dos três formatos. Em **terça e quinta** sai **Reels + carrossel**.
+
+| Dia | Formato | GL12 Studios | GL12 Consulting | SurgiLar |
+|---|---|---|---|---|
+| SEG | Motion graphics | Sites | CRM | Puff Comfy (carro-chefe) |
+| TER | Historinha **+ carrossel 1** | Edição e gravação | Planilha financeira | Móvel novo + carrossel informativo |
+| QUA | Motion graphics | Gestão de redes | Consultoria | Móvel novo |
+| QUI | Historinha **+ carrossel 2** | Sites/landing | Planilha de estoque | Móvel novo + carrossel informativo |
+| SEX | Motion graphics | Tecnologia/IA aplicada | Processos e organização | Puff Comfy ou móvel novo |
+| SÁB | **Anúncio com motion graphics** | Anúncio da semana | Anúncio da semana | Anúncio da semana |
+| DOM | Historinha | Tendência | Consultoria | Móvel novo |
+
+Carrosséis: GL12 Studios e GL12 Consulting em estilo **realista**; SurgiLar **informativo**.
 
 ## Pendências
 - @ confirmados (10/12): GL12 Studios **@gl12.tech**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
