@@ -56,7 +56,7 @@ Base: o carrossel de teste "Você esqueceu ele." (7 slides, 1080×1350).
 - Estrutura: gancho → identificação → virada (fundo preto) → solução 1 → solução 2 → checklist para salvar (fundo vermelho) → "Comenta ___".
 - Telas com nomes e valores sempre marcadas "Ilustração" / "Valores de exemplo" / "Exemplo".
 
-### GL12 Studios — "monumento azul" (v3, aguardando aprovação)
+### GL12 Studios — "monumento azul" (v3, APROVADO pelo usuário em 10/12)
 Histórico: v1 escura/azulada DESAPROVADA; v2 "estátua no fogo" DESAPROVADA por copiar demais o post do próprio usuário. Regra do usuário: **se inspirar nas referências, nunca copiar.**
 - Estátua de mármore real (CC0/domínio público) recortada, em monocromático azul, com luz de contorno azul.
 - Cenário: fundo azul-marinho com textura real de muro antigo, grade digital de quadrados, halo de luz atrás da estátua, riscos de luz e partículas desfocadas na frente (profundidade).
@@ -64,6 +64,14 @@ Histórico: v1 escura/azulada DESAPROVADA; v2 "estátua no fogo" DESAPROVADA por
 - Texto atrás da estátua quando a composição permitir.
 - Etiqueta de perfil no topo (logo G + "GL12 Studios @gl12.tech"), contador 1/7; cartões de vidro para listas; mockups de celular para site.
 - Selos "Ilustração"/"Exemplo" em dados fictícios; chamada final "Comenta ___" + @gl12.tech.
+
+### SurgiLar — "guia editorial" (proposto, aguardando aprovação)
+Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
+- Fundo creme #F5F0E7 com moldura fina dourada; dourado da logo #C99834; texto grafite #2A2523.
+- Títulos em serifada pesada (Fraunces 900) + destaque em serifada itálica dourada; texto em Poppins.
+- Números grandes vazados em dourado ("01", "02"...) atrás do conteúdo; etiquetas brancas com ponto dourado e linhas tracejadas apontando para o produto (estilo ficha técnica).
+- Fotos REAIS do produto: recortes com sombra suave e fotos de ambiente em molduras arredondadas. Fotos do site têm marca d'água grande: usar só em tamanho pequeno.
+- Conteúdo informativo com dados SÓ do site ou confirmados pelo usuário; slide de ficha técnica para salvar; final "Chame no direct" + @surgilar + "valor de hoje no site".
 
 ## Início e campanha de Natal (dezembro de 2026)
 
