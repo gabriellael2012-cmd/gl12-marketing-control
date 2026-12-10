@@ -56,14 +56,14 @@ Base: o carrossel de teste "Você esqueceu ele." (7 slides, 1080×1350).
 - Estrutura: gancho → identificação → virada (fundo preto) → solução 1 → solução 2 → checklist para salvar (fundo vermelho) → "Comenta ___".
 - Telas com nomes e valores sempre marcadas "Ilustração" / "Valores de exemplo" / "Exemplo".
 
-### GL12 Studios — "estátua no fogo" (v2, aguardando aprovação)
-A versão escura/azulada ("realismo cinematográfico") foi DESAPROVADA pelo usuário em 10/12. Nova referência: o post do próprio usuário "Seu design ainda está em 2025?".
-- Estátua/busto de mármore real (CC0/domínio público), recortada, em tons de pedra cinza, grande e central.
-- Fundo de fogo laranja-vermelho (gradiente radial + fumaça + brasas), ou foto de monumento em duotone de fogo.
-- Texto gigante empilhado e centralizado: linhas em branco (Inter 900 / Anton) + UMA palavra-chave em VERDE neon (#3CF53B), com sombra pesada.
-- Estilo "capa de YouTube": contraste alto, leitura em 1 segundo.
-- Mockups de celular quando o tema for site; selos "Ilustração"/"Exemplo" quando houver dados fictícios.
-- Cabeçalho pequeno com G + "GL12 STUDIOS" e contador; chamada final "Comenta ___" + @gl12.tech.
+### GL12 Studios — "monumento azul" (v3, aguardando aprovação)
+Histórico: v1 escura/azulada DESAPROVADA; v2 "estátua no fogo" DESAPROVADA por copiar demais o post do próprio usuário. Regra do usuário: **se inspirar nas referências, nunca copiar.**
+- Estátua de mármore real (CC0/domínio público) recortada, em monocromático azul, com luz de contorno azul.
+- Cenário: fundo azul-marinho com textura real de muro antigo, grade digital de quadrados, halo de luz atrás da estátua, riscos de luz e partículas desfocadas na frente (profundidade).
+- Tipografia: frase pequena condensada (Anton) com palavra em azul + palavra GIGANTE condensada branca + destaque em letra CURSIVA azul com brilho (Allison).
+- Texto atrás da estátua quando a composição permitir.
+- Etiqueta de perfil no topo (logo G + "GL12 Studios @gl12.tech"), contador 1/7; cartões de vidro para listas; mockups de celular para site.
+- Selos "Ilustração"/"Exemplo" em dados fictícios; chamada final "Comenta ___" + @gl12.tech.
 
 ## Início e campanha de Natal (dezembro de 2026)
 
