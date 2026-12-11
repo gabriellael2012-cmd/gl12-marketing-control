@@ -13,3 +13,6 @@ Ferramentas de apoio para edição dos vídeos e carrosséis (não fazem parte d
 
 ## Roteiro e gancho
 Ver `docs/GANCHOS_E_ROTEIROS_VIRAIS.md`.
+
+## Kits externos de edição e design (`kits/`)
+`bash ferramentas/kits/instalar_kits.sh PASTA` reinstala, numa sessão nova: **OpenMontage** (AGPL-3.0), **UI/UX Pro Max** (MIT), **Open Film Skills** (Apache-2.0), **Herk Edit Kit** (MIT) e **HyperFrames** da HeyGen (Apache-2.0). As skills de UI/UX, Open Film e HyperFrames vão para `~/.claude/skills`; OpenMontage e Herk funcionam de dentro das próprias pastas. Chaves de serviços pagos não são configuradas por este script.
