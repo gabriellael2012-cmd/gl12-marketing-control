@@ -1,0 +1,1 @@
+{"name":"gl12-motion","private":true,"version":"1.0.0","type":"module","dependencies":{"@remotion/cli":"4.0.546","@remotion/bundler":"4.0.546","@remotion/renderer":"4.0.546","remotion":"4.0.546","react":"19.1.0","react-dom":"19.1.0","@types/react":"19.1.0","typescript":"5.8.3"}}

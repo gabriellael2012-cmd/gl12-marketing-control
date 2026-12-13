@@ -1,0 +1,522 @@
+{
+"total": 1048,
+"segs": [
+{
+"clip": 9,
+"src": [
+76.6,
+80.333
+],
+"speed": 1,
+"frames": 112,
+"got": 112,
+"file": "film5/a0.mp4",
+"i": 0,
+"start": 0
+},
+{
+"clip": 9,
+"src": [
+79.85,
+80.333
+],
+"speed": 0.4,
+"frames": 36,
+"got": 36,
+"file": "film5/a1.mp4",
+"i": 1,
+"start": 112
+},
+{
+"clip": 11,
+"frames": 24,
+"file": "film4/n02.mp4",
+"i": 2,
+"start": 148
+},
+{
+"clip": 11,
+"frames": 24,
+"file": "film4/n03.mp4",
+"i": 3,
+"start": 172
+},
+{
+"clip": 6,
+"src": [
+14.8,
+15.6
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/a4.mp4",
+"i": 4,
+"start": 196
+},
+{
+"i": 5,
+"clip": 9,
+"src": [
+68.2,
+69.0
+],
+"speed": 1,
+"start": 220,
+"frames": 24,
+"file": "film3/p05.mp4",
+"got": 24
+},
+{
+"i": 6,
+"clip": 8,
+"src": [
+0.2,
+1.0
+],
+"speed": 1,
+"start": 244,
+"frames": 24,
+"file": "film3/p06.mp4",
+"got": 24
+},
+{
+"i": 7,
+"clip": 1,
+"src": [
+7.2,
+8.0
+],
+"speed": 1,
+"start": 268,
+"frames": 24,
+"file": "film3/p07.mp4",
+"got": 24
+},
+{
+"i": 8,
+"clip": 11,
+"src": [
+23.4,
+24.2
+],
+"speed": 1,
+"start": 292,
+"frames": 24,
+"file": "film3/p08.mp4",
+"got": 24
+},
+{
+"i": 9,
+"clip": 9,
+"src": [
+70.4,
+71.2
+],
+"speed": 1,
+"start": 316,
+"frames": 24,
+"file": "film3/p09.mp4",
+"got": 24
+},
+{
+"clip": 6,
+"src": [
+12.8,
+13.6
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/r10.mp4",
+"i": 10,
+"start": 340
+},
+{
+"i": 11,
+"clip": 1,
+"src": [
+53.0,
+53.8
+],
+"speed": 1,
+"start": 364,
+"frames": 24,
+"file": "film3/p11.mp4",
+"got": 24
+},
+{
+"i": 12,
+"clip": 6,
+"src": [
+5.0,
+5.8
+],
+"speed": 1,
+"start": 388,
+"frames": 24,
+"file": "film3/p12.mp4",
+"got": 24
+},
+{
+"i": 13,
+"clip": 7,
+"src": [
+15.0,
+15.6
+],
+"speed": 1.5,
+"start": 412,
+"frames": 12,
+"file": "film3/p13.mp4",
+"got": 12
+},
+{
+"i": 14,
+"clip": 7,
+"src": [
+15.6,
+16.1
+],
+"speed": 0.5,
+"start": 424,
+"frames": 30,
+"file": "film3/p14.mp4",
+"got": 30
+},
+{
+"i": 15,
+"clip": 7,
+"src": [
+16.1,
+16.3
+],
+"speed": 1,
+"start": 454,
+"frames": 6,
+"file": "film3/p15.mp4",
+"got": 6
+},
+{
+"clip": 11,
+"src": [
+40.0,
+40.8
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/r16.mp4",
+"i": 16,
+"start": 460
+},
+{
+"i": 17,
+"clip": 11,
+"src": [
+50.6,
+51.4
+],
+"speed": 1,
+"start": 484,
+"frames": 24,
+"file": "film3/p17.mp4",
+"got": 24
+},
+{
+"i": 18,
+"clip": 6,
+"src": [
+8.0,
+8.8
+],
+"speed": 1,
+"start": 508,
+"frames": 24,
+"file": "film3/p18.mp4",
+"got": 24
+},
+{
+"i": 19,
+"clip": 11,
+"src": [
+44.0,
+44.8
+],
+"speed": 1,
+"start": 532,
+"frames": 24,
+"file": "film3/p19.mp4",
+"got": 24
+},
+{
+"i": 20,
+"clip": 6,
+"src": [
+32.2,
+33.0
+],
+"speed": 0.6667,
+"start": 556,
+"frames": 36,
+"file": "film3/p20.mp4",
+"got": 36
+},
+{
+"clip": 6,
+"src": [
+16.0,
+16.8
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/x0.mp4",
+"i": 21,
+"start": 592
+},
+{
+"clip": 11,
+"src": [
+61.0,
+61.8
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/x1.mp4",
+"i": 22,
+"start": 616
+},
+{
+"clip": 6,
+"src": [
+23.0,
+23.8
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/x2.mp4",
+"i": 23,
+"start": 640
+},
+{
+"i": 24,
+"clip": "black",
+"src": [
+0,
+0.4
+],
+"speed": 1,
+"start": 664,
+"frames": 12
+},
+{
+"i": 25,
+"clip": 2,
+"src": [
+0.0,
+0.8
+],
+"speed": 1,
+"start": 676,
+"frames": 24,
+"file": "film3/p22.mp4",
+"got": 24
+},
+{
+"i": 26,
+"clip": 1,
+"src": [
+3.2,
+4.0
+],
+"speed": 1,
+"start": 700,
+"frames": 24,
+"file": "film3/p23.mp4",
+"got": 24
+},
+{
+"clip": 9,
+"src": [
+71.0,
+71.8
+],
+"speed": 1,
+"frames": 24,
+"got": 24,
+"file": "film5/f24.mp4",
+"i": 27,
+"start": 724
+},
+{
+"i": 28,
+"clip": 2,
+"src": [
+18.0,
+18.4
+],
+"speed": 1,
+"start": 748,
+"frames": 12,
+"file": "film3/p25.mp4",
+"got": 12
+},
+{
+"i": 29,
+"clip": 2,
+"src": [
+18.4,
+19.0
+],
+"speed": 0.5,
+"start": 760,
+"frames": 36,
+"file": "film3/p26.mp4",
+"got": 36
+},
+{
+"i": 30,
+"clip": 2,
+"src": [
+19.0,
+19.4
+],
+"speed": 1,
+"start": 796,
+"frames": 12,
+"file": "film3/p27.mp4",
+"got": 12
+},
+{
+"i": 31,
+"clip": 9,
+"src": [
+69.0,
+69.8
+],
+"speed": 1,
+"start": 808,
+"frames": 24,
+"file": "film3/p28.mp4",
+"got": 24
+},
+{
+"i": 32,
+"clip": 1,
+"src": [
+53.8,
+54.4
+],
+"speed": 1.5,
+"start": 832,
+"frames": 12,
+"file": "film3/p29.mp4",
+"got": 12
+},
+{
+"i": 33,
+"clip": 1,
+"src": [
+54.4,
+55.0
+],
+"speed": 0.5,
+"start": 844,
+"frames": 36,
+"file": "film3/p30.mp4",
+"got": 36
+},
+{
+"i": 34,
+"clip": 1,
+"src": [
+55.0,
+55.4
+],
+"speed": 1,
+"start": 880,
+"frames": 12,
+"file": "film3/p31.mp4",
+"got": 12
+},
+{
+"i": 35,
+"clip": 2,
+"src": [
+9.6,
+10.0
+],
+"speed": 1,
+"start": 892,
+"frames": 12,
+"file": "film3/p32.mp4",
+"got": 12
+},
+{
+"i": 36,
+"clip": 1,
+"src": [
+18.2,
+18.6
+],
+"speed": 1,
+"start": 904,
+"frames": 12,
+"file": "film3/p33.mp4",
+"got": 12
+},
+{
+"i": 37,
+"clip": 9,
+"src": [
+78.8,
+79.2
+],
+"speed": 1,
+"start": 916,
+"frames": 12,
+"file": "film3/p34.mp4",
+"got": 12
+},
+{
+"i": 38,
+"clip": 2,
+"src": [
+30.0,
+30.8
+],
+"speed": 1,
+"start": 928,
+"frames": 24,
+"file": "film3/p35.mp4",
+"got": 24
+},
+{
+"i": 39,
+"clip": 2,
+"src": [
+52.4,
+53.4
+],
+"speed": 0.5,
+"start": 952,
+"frames": 60,
+"file": "film3/p36.mp4",
+"got": 60
+},
+{
+"i": 40,
+"clip": "black",
+"src": [
+0,
+1.2
+],
+"speed": 1,
+"start": 1012,
+"frames": 36
+}
+]
+}

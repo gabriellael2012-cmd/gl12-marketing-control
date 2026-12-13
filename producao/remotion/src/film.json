@@ -1,0 +1,415 @@
+{
+"total": 900,
+"segs": [
+{
+"i": 0,
+"clip": "black",
+"src": [
+0,
+0.8
+],
+"speed": 1,
+"start": 0,
+"frames": 24
+},
+{
+"i": 1,
+"clip": 6,
+"src": [
+13.6,
+14.5
+],
+"speed": 0.5,
+"start": 24,
+"frames": 54,
+"file": "film/p01.mp4",
+"got": 54
+},
+{
+"i": 2,
+"clip": 8,
+"src": [
+0.2,
+1.4
+],
+"speed": 1,
+"start": 78,
+"frames": 36,
+"file": "film/p02.mp4",
+"got": 36
+},
+{
+"i": 3,
+"clip": 5,
+"src": [
+0.0,
+1.18
+],
+"speed": 0.983,
+"start": 114,
+"frames": 36,
+"file": "film/p03.mp4",
+"got": 35
+},
+{
+"i": 4,
+"clip": 7,
+"src": [
+15.0,
+15.6
+],
+"speed": 1.5,
+"start": 150,
+"frames": 12,
+"file": "film/p04.mp4",
+"got": 12
+},
+{
+"i": 5,
+"clip": 7,
+"src": [
+15.6,
+16.1
+],
+"speed": 0.5,
+"start": 162,
+"frames": 30,
+"file": "film/p05.mp4",
+"got": 30
+},
+{
+"i": 6,
+"clip": 7,
+"src": [
+16.1,
+16.6
+],
+"speed": 0.8333,
+"start": 192,
+"frames": 18,
+"file": "film/p06.mp4",
+"got": 18
+},
+{
+"i": 7,
+"clip": 6,
+"src": [
+5.0,
+5.7
+],
+"speed": 1,
+"start": 210,
+"frames": 21,
+"file": "film/p07.mp4",
+"got": 21
+},
+{
+"i": 8,
+"clip": 6,
+"src": [
+8.0,
+8.7
+],
+"speed": 1,
+"start": 231,
+"frames": 21,
+"file": "film/p08.mp4",
+"got": 21
+},
+{
+"i": 9,
+"clip": 6,
+"src": [
+14.8,
+16.0
+],
+"speed": 1,
+"start": 252,
+"frames": 36,
+"file": "film/p09.mp4",
+"got": 36
+},
+{
+"i": 10,
+"clip": 6,
+"src": [
+32.2,
+33.0
+],
+"speed": 0.6667,
+"start": 288,
+"frames": 36,
+"file": "film/p10.mp4",
+"got": 36
+},
+{
+"i": 11,
+"clip": "black",
+"src": [
+0,
+0.2
+],
+"speed": 1,
+"start": 324,
+"frames": 6
+},
+{
+"i": 12,
+"clip": 2,
+"src": [
+0.0,
+1.0
+],
+"speed": 1,
+"start": 330,
+"frames": 30,
+"file": "film/p12.mp4",
+"got": 30
+},
+{
+"i": 13,
+"clip": 1,
+"src": [
+3.2,
+4.0
+],
+"speed": 1,
+"start": 360,
+"frames": 24,
+"file": "film/p13.mp4",
+"got": 24
+},
+{
+"i": 14,
+"clip": 1,
+"src": [
+7.2,
+8.0
+],
+"speed": 1,
+"start": 384,
+"frames": 24,
+"file": "film/p14.mp4",
+"got": 24
+},
+{
+"i": 15,
+"clip": 2,
+"src": [
+7.0,
+7.8
+],
+"speed": 1,
+"start": 408,
+"frames": 24,
+"file": "film/p15.mp4",
+"got": 24
+},
+{
+"i": 16,
+"clip": 2,
+"src": [
+18.0,
+18.4
+],
+"speed": 1,
+"start": 432,
+"frames": 12,
+"file": "film/p16.mp4",
+"got": 12
+},
+{
+"i": 17,
+"clip": 2,
+"src": [
+18.4,
+19.0
+],
+"speed": 0.5,
+"start": 444,
+"frames": 36,
+"file": "film/p17.mp4",
+"got": 36
+},
+{
+"i": 18,
+"clip": 2,
+"src": [
+19.0,
+19.4
+],
+"speed": 1,
+"start": 480,
+"frames": 12,
+"file": "film/p18.mp4",
+"got": 12
+},
+{
+"i": 19,
+"clip": 1,
+"src": [
+26.0,
+26.8
+],
+"speed": 1,
+"start": 492,
+"frames": 24,
+"file": "film/p19.mp4",
+"got": 24
+},
+{
+"i": 20,
+"clip": 2,
+"src": [
+30.0,
+30.8
+],
+"speed": 1,
+"start": 516,
+"frames": 24,
+"file": "film/p20.mp4",
+"got": 24
+},
+{
+"i": 21,
+"clip": 1,
+"src": [
+43.0,
+43.8
+],
+"speed": 1,
+"start": 540,
+"frames": 24,
+"file": "film/p21.mp4",
+"got": 24
+},
+{
+"i": 22,
+"clip": 1,
+"src": [
+53.0,
+53.6
+],
+"speed": 1.5,
+"start": 564,
+"frames": 12,
+"file": "film/p22.mp4",
+"got": 12
+},
+{
+"i": 23,
+"clip": 1,
+"src": [
+53.6,
+54.2
+],
+"speed": 0.5,
+"start": 576,
+"frames": 36,
+"file": "film/p23.mp4",
+"got": 36
+},
+{
+"i": 24,
+"clip": 1,
+"src": [
+54.2,
+54.6
+],
+"speed": 1,
+"start": 612,
+"frames": 12,
+"file": "film/p24.mp4",
+"got": 12
+},
+{
+"i": 25,
+"clip": 1,
+"src": [
+18.2,
+19.4
+],
+"speed": 1,
+"start": 624,
+"frames": 36,
+"file": "film/p25.mp4",
+"got": 36
+},
+{
+"i": 26,
+"clip": 2,
+"src": [
+9.6,
+10.2
+],
+"speed": 1,
+"start": 660,
+"frames": 18,
+"file": "film/p26.mp4",
+"got": 18
+},
+{
+"i": 27,
+"clip": 2,
+"src": [
+34.0,
+34.6
+],
+"speed": 1,
+"start": 678,
+"frames": 18,
+"file": "film/p27.mp4",
+"got": 18
+},
+{
+"i": 28,
+"clip": 1,
+"src": [
+30.0,
+30.6
+],
+"speed": 1,
+"start": 696,
+"frames": 18,
+"file": "film/p28.mp4",
+"got": 18
+},
+{
+"i": 29,
+"clip": 2,
+"src": [
+46.0,
+47.0
+],
+"speed": 0.5,
+"start": 714,
+"frames": 60,
+"file": "film/p29.mp4",
+"got": 60
+},
+{
+"i": 30,
+"clip": 2,
+"src": [
+52.4,
+53.5
+],
+"speed": 0.5,
+"start": 774,
+"frames": 66,
+"file": "film/p30.mp4",
+"got": 66
+},
+{
+"i": 31,
+"clip": "black",
+"src": [
+0,
+2.0
+],
+"speed": 1,
+"start": 840,
+"frames": 60
+}
+]
+}

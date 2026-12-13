@@ -1,0 +1,62 @@
+# Produção de vídeo — tudo o que foi feito e como continuar (handoff entre sessões)
+
+Atualizado em 13/12/2026. Serve para uma sessão nova continuar de onde esta parou **sem perder nada**.
+Regras permanentes continuam em `CLAUDE.md`, `docs/ROTINAS_DE_CONTEUDO.md`, `docs/GANCHOS_E_ROTEIROS_VIRAIS.md` e nas guidelines de cada marca.
+
+## 1. Regras do usuário (resumo do que ele mais cobra)
+- Dono: adolescente brasileiro, dono da GL12 Studios, patrocinado pela SurgiLar. Impaciente e exigente. Fala PT-BR. Conversa **séria e direta**, sem "animaçãozinha". Pagou pelo serviço e espera qualidade profissional.
+- Só 3 formatos: motion graphics de verdade, historinha 2D, anúncio com motion graphics. Proibido: animação simples de texto, stories soltos, enchimento.
+- Antes de produzir: mandar o PLANO e esperar "pode fazer". Ordens diretas ("faz", "fala que foi", "pode fazer") valem como aprovação.
+- CTA mágico no fim de todo vídeo: busca digitando o @ → "Seguir" vira "Seguindo" + "Comenta ___" (GL12) ou "Chame no direct" (SurgiLar).
+- "Se inspire, não copie." Nunca inventar clientes, resultados ou números (marcar "exemplo"/"história ilustrativa"). SurgiLar: só dados do site ou confirmados. Sem preço nos vídeos ("valor de hoje no site").
+- Claude **nunca publica**. Usuário posta (SurgiLar 19h–20h, de preferência pelo adulto).
+- Deixar livres ~140 px à direita e ~400 px embaixo nos vídeos.
+- Dezembro é mês de venda: toda peça termina com chamada para venda. Mãos de Papai Noel, **nunca Grinch**.
+- Contas: SurgiLar `@surgilar` (Puff Comfy = carro-chefe e único produto de fabricação própria) · GL12 Studios `@gl12studios.tec` (azul #2F6BFF) · GL12 Consulting `@gl12.consulting` (vermelho #E8322F, tom mais sério).
+
+## 2. Rotinas agendadas (disparam nesta conversa, fuso America/Sao_Paulo)
+`trig_01HfWVASE7HqiLK8TXnzwAdH` SurgiLar 8:41 · `trig_01A3wPzQ4AxdDsyNeKFkiDny` Studios 8:47 · `trig_0148W4oFoovGikhT8918gMBa` Consulting 8:53.
+A cada disparo: mandar só o PLANO do dia. Cronograma: SEG motion · TER historinha + carrossel · QUA motion · QUI historinha + carrossel · SEX motion · SÁB anúncio · DOM historinha.
+(Os triggers disparam na sessão onde foram criados; em sessão nova, recriar/atualizar com `update_trigger`/`persistent_session_id`.)
+
+## 3. Como reinstalar o ambiente (nada do scratchpad sobrevive)
+1. Kits pedidos pelo usuário (OpenMontage, UI/UX Pro Max, Open Film, Herk Edit Kit, HyperFrames): `bash ferramentas/kits/instalar_kits.sh`.
+2. Biblioteca de efeitos sonoros (1.445 arquivos, Kenney CC0 + Mixkit): `bash ferramentas/sfx/baixar_biblioteca.sh <pasta>`; escolha por marca/tipo em `ferramentas/sfx/sfx.py`. Marcas no catálogo: `gl12_studios_tecnologico`, `gl12_consulting_serio`, `surgilar_elegante`. Tipos: whoosh, impacto, digitacao, papel, clique, pop, notificacao, digital, brilho, tensao, dinheiro, camera…
+3. Python: `pip install kokoro-onnx faster-whisper librosa soundfile scipy opencv-python-headless rembg onnxruntime numpy`. Modelo Kokoro: `kokoro-v1.0.onnx` e `voices-v1.0.bin` (repositório `thewh1teagle/kokoro-onnx`, releases). Vozes pt-BR: `pf_dora` (fem), `pm_alex` e `pm_santa` (masc).
+4. Remotion: `cd producao/remotion && npm install` (Remotion 4.0.546, React 19). Pasta `public/` **não está no Git** (mídia/fontes): ver seção 6.
+5. **Os scripts Python têm caminhos fixos** `/tmp/claude-0/s/815608901319/scratchpad/...` (variáveis `SP`, `ROOT`, `D`). Trocar pelo diretório de trabalho da sessão nova.
+
+## 4. O que existe no repositório (`producao/`)
+- `remotion/src/` — todas as composições (1080×1920, 60 fps):
+  - Kit compartilhado: `UiKit.tsx` (Backdrop, Sc = transição "whip" 3D, KText, Counter, Glass, Cube, Donut), `AdKit.tsx` (fundo claro, Phone 3D, GlassTag/NeonTag, CtaL, fontes), `Story.tsx` (Char 2D, Scene, Phone, Caption palavra a palavra, Cta, Tags, Bokeh), `lib.ts`.
+  - Vídeos "UI motion" (nível do vídeo de referência @eujeanlino): `VSurgiUI`, `VStudiosUI`, `VConsultUI`.
+  - Anúncios de 12/12: `AdMalibu` (SurgiLar), `AdStudios` (Instagram como vitrine), `AdConsult` (CRM sem resposta).
+  - Historinhas/motions anteriores: `HSurgi`, `HStudios`, `HConsult`, `MPuff`, `MIA`, `MProc`; anúncio 2.5D `AdSurgi` (+ `producao/anuncio_2_5d/`, usa profundidade Depth Anything V2 e rembg BiRefNet).
+  - JSONs `h*.json` = timelines de voz (palavra por palavra) das historinhas.
+- `historinhas/` — `defs.py`/`defs3.py` (falas, voz, velocidade, pausas), `voz.py`/`voz3.py` (gera Kokoro + timeline), `mix.py` (função `run`: voz+música sintética+efeitos), `som_*.py` (eventos de efeitos por vídeo).
+- `audio/` — `tts_local.py` (Kokoro + Whisper para alinhar palavras), `audio_ui.py`, `audio_consult.py`, `audio_ads.py` (música Mixkit + efeitos + voz, normaliza −14 LUFS), `tts3.py`, `render_all.sh`.
+
+## 5. Receita de cada tipo
+- **Render:** `npx remotion render src/index.ts <ID> saida.mp4 --concurrency=4 --timeout=120000`. Stills de teste: `npx remotion still ... --frame=N`.
+- **Mux:** `ffmpeg -i video.mp4 -i audio_n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest saida.mp4`. Sempre gerar versão **com música** e **sem música**. Loudnorm −14 LUFS, pico ≤ −1,5 dBTP.
+- **Vídeos UI/anúncios:** músicas Mixkit usadas (não repetir): Jazz 1 (id 639), Digital Clouds (175), 652 (Consulting UI, a partir de 5,83 s), 24 (Malibu, 0,79 s), 570 (Studios anúncio, 9,47 s), 770 (Consulting anúncio, 0,14 s). BPMs: 112,3 / 129,2 / 80,7 / 123 / 117,5. Cenas de 8 batidas.
+- **Historinhas:** `voz3.py <chave>` → `timeline.json` e `aud/*.wav`; copiar `timeline.json` para `remotion/src/<chave>.json`; compor com `Scene`/`Char`/`Caption`/`Cta`; som com `mix.run`.
+- **QA obrigatório antes de enviar:** contact sheet de quadros (inclusive transições), checar LUFS/pico, textos sem corte, nada fora da área segura, selos "exemplo/ilustrativo".
+
+## 6. Mídia que NÃO está no Git (baixar de novo)
+Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surgilar_logo.png`, `g_white.png` da GL12, logo Consulting); fotos dos móveis em `surgilar.com.br/wp-content/uploads/...` (têm marca d'água — usar em tamanho moderado): Malibu `2026/05/Surgilar-Marca-D-agua-_20251220_172805_0000.png`, Capri `..._171647_0000.png`, Vera Cruz `2025/11/IMG-20251119-WA0109-1.jpg`, Medellín `2025/11/IMG-20251119-WA0075-1.jpg`. Música: Mixkit (licença permite anúncios; não permite redistribuir o arquivo solto).
+
+## 7. Estado em 13/12/2026
+**Entregues ao usuário (não repetir):** carrosséis (Consulting "Você esqueceu ele.", Studios "monumento azul" v3, SurgiLar "Guia do Puff"); historinhas de quinta 10/12 (Studios cartão/link da bio, Consulting estoque, SurgiLar varanda Capri); motions de sexta 11/12 (Puff Comfy 160 kg, IA na mão, processos); anúncio 2.5D do Puff Comfy; vídeos UI de 11/12 (SurgiLar "escolha pelo celular", Studios "4 serviços", Consulting "planilha/CRM/consultoria"); anúncios de sábado 12/12 (Malibu, Instagram vitrine, CRM sem resposta).
+**Planos de domingo 13/12 aprovados ("fala que foi") e ainda NÃO produzidos:**
+1. SurgiLar — historinha **Conjunto Medellín – Tricô Náutico Verde** (dados do site em 13/12: 4 poltronas + 1 mesa champanheira; tricô náutico verde, alumínio solda TIG, epóxi preta, cumaru, cuba inox; poltrona 89×61×99 cm, assento 41 cm; mesa 41 cm × Ø70). Foto principal com marca d'água.
+2. Studios — historinha **Clara** (retenção nos primeiros segundos; edição/gravação).
+3. Consulting — historinha **Seu Paulo** (contratou antes de diagnosticar; consultoria).
+Falas, vozes e timelines já estão em `historinhas/defs3.py` e `remotion/src/hmedellin.json`, `hclara.json`, `hpaulo.json`. Falta: compor `HMedellin.tsx`, `HClara.tsx`, `HPaulo.tsx`, os `som_*.py`, renderizar, QA e enviar.
+
+## 8. Pendências que dependem do usuário
+- **ElevenLabs:** o ambiente tem o segredo `api.elevenlabs.io` com o cabeçalho certo (`xi-api-key`), mas a API responde `Invalid API key` (401). Usuário já pagou e já tentou várias vezes. O formulário `request_credential` é recusado em sessões longas ("session too long") — **em sessão nova ele costuma funcionar**. Alternativa combinada: o usuário gera as falas no site (textos numerados já enviados no chat; ver `defs3.py`) e manda os áudios; Claude monta o resto. Enquanto isso a voz é Kokoro, com aviso "Conteúdo gerado por IA". Nunca pedir a chave no chat.
+- 4 imagens de mãos de Papai Noel (campanha "Pedra, papel ou… ___?" nos carrosséis de terça/quinta até 24/12) — ainda não chegaram; carrossel de terça 15/12 depende delas.
+- Foto do Conjunto Malibu e do Medellín sem marca d'água (opcional, melhora o resultado).
+- Confirmar largura do Puff Comfy no site (site 1,00 m; usuário disse 0,90 m).
+- Confirmar como o CRM da Consulting é entregue e se o "diagnóstico" pode ser oferecido no CTA; confirmar que não há promoção de Natal.

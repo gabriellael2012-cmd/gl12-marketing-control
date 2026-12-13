@@ -1,0 +1,76 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {ViralKg, VKG_TOTAL} from './ViralKg';
+import {ViralLoja, VLJ_TOTAL} from './ViralLoja';
+import {ViralSala, VSA_TOTAL} from './ViralSala';
+import {VMeteoro, VMT_TOTAL} from './VMeteoro';
+import {VBala, VBL_TOTAL} from './VBala';
+import {VBox, VBOX_TOTAL} from './VBox';
+import {VGl12Ret, VGR_TOTAL} from './VGl12Ret';
+import {VBoxFilm, VBF_TOTAL} from './VBoxFilm';
+import {VBoxFilm2, VBF2_TOTAL} from './VBoxFilm2';
+import {VBoxFilm3, VBF3_TOTAL} from './VBoxFilm3';
+import {VBoxFilm5, VBF5_TOTAL} from './VBoxFilm5';
+import {VBoxFilm6, VBF6_TOTAL} from './VBoxFilm6';
+import {VGl12Cine, VGC_TOTAL} from './VGl12Cine';
+import {VPuffReel, VPuffStory1, VPuffStory2, PUFF_REEL, PUFF_STORY} from './VPuff';
+import {VAdSurgilar, VAdGl12, AD_LEN} from './VAds';
+import {VAdSurgilar2, AD2_LEN} from './VAdSurgilar2';
+import {VAdSurgilarNeon, NEON_LEN} from './VAdSurgilarNeon';
+import {VAdSurgilarML, ML_LEN} from './VAdSurgilarML';
+import {VAdSurgilarML2, ML2_LEN} from './VAdSurgilarML2';
+import {VCons1, CONS1_LEN} from './VCons1';
+import {HStudios, HSTUDIOS_LEN} from './HStudios';
+import {HConsult, HCONSULT_LEN} from './HConsult';
+import {HSurgi, HSURGI_LEN} from './HSurgi';
+import {MPuff, MPUFF_LEN} from './MPuff';
+import {MIA, MIA_LEN} from './MIA';
+import {MProc, MPROC_LEN} from './MProc';
+import {AdSurgi, AD_LEN} from './AdSurgi';
+import {VSurgiUI, SURGIUI_LEN} from './VSurgiUI';
+import {VStudiosUI, STUDIOSUI_LEN} from './VStudiosUI';
+import {VConsultUI, CONSULTUI_LEN} from './VConsultUI';
+import {AdMalibu, ADMALIBU_LEN} from './AdMalibu';
+import {AdStudios, ADSTUDIOS_LEN} from './AdStudios';
+import {AdConsult, ADCONSULT_LEN} from './AdConsult';
+export const Root: React.FC = () => (
+  <>
+    <Composition id="ViralKg" component={ViralKg} durationInFrames={VKG_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="ViralLoja" component={ViralLoja} durationInFrames={VLJ_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="ViralSala" component={ViralSala} durationInFrames={VSA_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VMeteoro" component={VMeteoro} durationInFrames={VMT_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBala" component={VBala} durationInFrames={VBL_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBox" component={VBox} durationInFrames={VBOX_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VGl12Ret" component={VGl12Ret} durationInFrames={VGR_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBoxFilm" component={VBoxFilm} durationInFrames={VBF_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBoxFilm2" component={VBoxFilm2} durationInFrames={VBF2_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBoxFilm3" component={VBoxFilm3} durationInFrames={VBF3_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBoxFilm5" component={VBoxFilm5} durationInFrames={VBF5_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VBoxFilm6" component={VBoxFilm6} durationInFrames={VBF6_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VGl12Cine" component={VGl12Cine} durationInFrames={VGC_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="VPuffReel" component={VPuffReel} durationInFrames={PUFF_REEL} fps={30} width={1080} height={1920} />
+    <Composition id="VPuffStory1" component={VPuffStory1} durationInFrames={PUFF_STORY} fps={30} width={1080} height={1920} />
+    <Composition id="VPuffStory2" component={VPuffStory2} durationInFrames={PUFF_STORY} fps={30} width={1080} height={1920} />
+    <Composition id="VAdSurgilar" component={VAdSurgilar} durationInFrames={AD_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="VAdGl12" component={VAdGl12} durationInFrames={AD_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="VAdSurgilar2" component={VAdSurgilar2} durationInFrames={AD2_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="VAdSurgilarNeon" component={VAdSurgilarNeon} durationInFrames={NEON_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="VAdSurgilarML" component={VAdSurgilarML} durationInFrames={ML_LEN} fps={30} width={1080} height={1920} />
+    <Composition id="VAdSurgilarML2" component={VAdSurgilarML2} durationInFrames={ML2_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="VStudiosUI" component={VStudiosUI} durationInFrames={STUDIOSUI_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="AdMalibu" component={AdMalibu} durationInFrames={ADMALIBU_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="AdStudios" component={AdStudios} durationInFrames={ADSTUDIOS_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="AdConsult" component={AdConsult} durationInFrames={ADCONSULT_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="VConsultUI" component={VConsultUI} durationInFrames={CONSULTUI_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="VSurgiUI" component={VSurgiUI} durationInFrames={SURGIUI_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="AdBehind" component={AdSurgi} durationInFrames={AD_LEN} fps={60} width={1080} height={1920} defaultProps={{layer: 'behind' as const}} />
+    <Composition id="AdFront" component={AdSurgi} durationInFrames={AD_LEN} fps={60} width={1080} height={1920} defaultProps={{layer: 'front' as const}} />
+    <Composition id="MProc" component={MProc} durationInFrames={MPROC_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MIA" component={MIA} durationInFrames={MIA_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MPuff" component={MPuff} durationInFrames={MPUFF_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HSurgi" component={HSurgi} durationInFrames={HSURGI_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HConsult" component={HConsult} durationInFrames={HCONSULT_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HStudios" component={HStudios} durationInFrames={HSTUDIOS_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />
+  </>
+);
