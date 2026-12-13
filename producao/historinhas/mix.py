@@ -31,7 +31,8 @@ def run(KEY,marca,events,bpm=96,music_db=-24,voice_rms=0.11):
     for i,l in enumerate(tl['lines']):
         x=dec(d+f'/aud/s{i:02d}.wav'); x=x/np.sqrt((x**2).mean()+1e-12)*voice_rms; fo=int(.03*SR); x[-fo:]*=np.linspace(1,0,fo); a=int(l['start']*SR); voice[a:a+len(x)]+=x[:L-a]
     w_=int(.05*SR); env=np.sqrt(np.convolve(voice**2,np.ones(w_)/w_,'same')); env=np.convolve(env,np.ones(int(.3*SR))/int(.3*SR),'same'); env=np.clip(env/0.05,0,1)
-    m=syn.music(L,total,bpm)*(1-0.55*env)[None,:]*10**((music_db+18)/20)
+    sem=os.environ.get('SEM_MUSICA')=='1'
+    m=np.zeros((2,L)) if sem else syn.music(L,total,bpm)*(1-0.55*env)[None,:]*10**((music_db+18)/20)
     fx=np.zeros((2,L))
     for n,(t,tipo,g,*o) in enumerate(events):
         opt=o[0] if o else {}
@@ -42,7 +43,7 @@ def run(KEY,marca,events,bpm=96,music_db=-24,voice_rms=0.11):
     mix=np.vstack([voice,voice])+m+fx; n=int(total*SR); mix=mix[:,:n]; fo=int(.4*SR); mix[:,-fo:]*=np.linspace(1,0,fo)
     mix=np.tanh(mix/np.max(np.abs(mix))*1.1)*.9
     sf.write(d+'/mix.wav',mix.T,SR,subtype='FLOAT')
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',d+'/mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000',d+'/sound.wav'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',d+'/mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000',d+('/sound_sem_musica.wav' if sem else '/sound.wav')],check=True)
     json.dump(usados,open(uf,'w'),ensure_ascii=False,indent=1); print(KEY,'som ok',len(events),'efeitos')
 def T(KEY):
     tl=json.load(open(SP+f'story/{KEY}/timeline.json'))

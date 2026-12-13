@@ -58,14 +58,10 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 
 ## 7. Estado em 13/12/2026
 **Entregues ao usuário (não repetir):** carrosséis (Consulting "Você esqueceu ele.", Studios "monumento azul" v3, SurgiLar "Guia do Puff"); historinhas de quinta 10/12 (Studios cartão/link da bio, Consulting estoque, SurgiLar varanda Capri); motions de sexta 11/12 (Puff Comfy 160 kg, IA na mão, processos); anúncio 2.5D do Puff Comfy; vídeos UI de 11/12 (SurgiLar "escolha pelo celular", Studios "4 serviços", Consulting "planilha/CRM/consultoria"); anúncios de sábado 12/12 (Malibu, Instagram vitrine, CRM sem resposta).
-**Planos de domingo 13/12 aprovados ("fala que foi") e ainda NÃO produzidos:**
-1. SurgiLar — historinha **Conjunto Medellín – Tricô Náutico Verde** (dados do site em 13/12: 4 poltronas + 1 mesa champanheira; tricô náutico verde, alumínio solda TIG, epóxi preta, cumaru, cuba inox; poltrona 89×61×99 cm, assento 41 cm; mesa 41 cm × Ø70). Foto principal com marca d'água.
-2. Studios — historinha **Clara** (retenção nos primeiros segundos; edição/gravação).
-3. Consulting — historinha **Seu Paulo** (contratou antes de diagnosticar; consultoria).
-Falas, vozes e timelines já estão em `historinhas/defs3.py` e `remotion/src/hmedellin.json`, `hclara.json`, `hpaulo.json`. Falta: compor `HMedellin.tsx`, `HClara.tsx`, `HPaulo.tsx`, os `som_*.py`, renderizar, QA e enviar.
+**Historinhas de domingo 13/12 — PRODUZIDAS e entregues (não repetir):** SurgiLar Medellín (36,8 s), Studios Clara (37,5 s), Consulting Seu Paulo (42,7 s). Cada uma em duas versões: com música e sem música (`SEM_MUSICA=1 python3 som_*.py`). 1080×1920, 60 fps, −14 LUFS. Voz Kokoro (mantém as timelines aprovadas). Logos GL12 provisórios (`Logos.tsx`) até chegarem os originais.
 
 ## 8. Pendências que dependem do usuário
-- **ElevenLabs:** o ambiente tem o segredo `api.elevenlabs.io` com o cabeçalho certo (`xi-api-key`), mas a API responde `Invalid API key` (401). Usuário já pagou e já tentou várias vezes. O formulário `request_credential` é recusado em sessões longas ("session too long") — **em sessão nova ele costuma funcionar**. Alternativa combinada: o usuário gera as falas no site (textos numerados já enviados no chat; ver `defs3.py`) e manda os áudios; Claude monta o resto. Enquanto isso a voz é Kokoro, com aviso "Conteúdo gerado por IA". Nunca pedir a chave no chat.
+- **ElevenLabs:** RESOLVIDO em 13/12 (ver atualização acima). Texto antigo: o ambiente tem o segredo `api.elevenlabs.io` com o cabeçalho certo (`xi-api-key`), mas a API responde `Invalid API key` (401). Usuário já pagou e já tentou várias vezes. O formulário `request_credential` é recusado em sessões longas ("session too long") — **em sessão nova ele costuma funcionar**. Alternativa combinada: o usuário gera as falas no site (textos numerados já enviados no chat; ver `defs3.py`) e manda os áudios; Claude monta o resto. Enquanto isso a voz é Kokoro, com aviso "Conteúdo gerado por IA". Nunca pedir a chave no chat.
 - 4 imagens de mãos de Papai Noel (campanha "Pedra, papel ou… ___?" nos carrosséis de terça/quinta até 24/12) — ainda não chegaram; carrossel de terça 15/12 depende delas.
 - Foto do Conjunto Malibu e do Medellín sem marca d'água (opcional, melhora o resultado).
 - Confirmar largura do Puff Comfy no site (site 1,00 m; usuário disse 0,90 m).
