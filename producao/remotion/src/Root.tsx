@@ -23,6 +23,9 @@ import {VCons1, CONS1_LEN} from './VCons1';
 import {HStudios, HSTUDIOS_LEN} from './HStudios';
 import {HConsult, HCONSULT_LEN} from './HConsult';
 import {HSurgi, HSURGI_LEN} from './HSurgi';
+import {HMedellin, HMEDELLIN_LEN} from './HMedellin';
+import {HClara, HCLARA_LEN} from './HClara';
+import {HPaulo, HPAULO_LEN} from './HPaulo';
 import {MPuff, MPUFF_LEN} from './MPuff';
 import {MIA, MIA_LEN} from './MIA';
 import {MProc, MPROC_LEN} from './MProc';
@@ -71,6 +74,9 @@ export const Root: React.FC = () => (
     <Composition id="HSurgi" component={HSurgi} durationInFrames={HSURGI_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HConsult" component={HConsult} durationInFrames={HCONSULT_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HStudios" component={HStudios} durationInFrames={HSTUDIOS_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HMedellin" component={HMedellin} durationInFrames={HMEDELLIN_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HClara" component={HClara} durationInFrames={HCLARA_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HPaulo" component={HPaulo} durationInFrames={HPAULO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />
   </>
 );

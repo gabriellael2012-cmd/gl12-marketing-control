@@ -92,6 +92,10 @@ Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - As 4 imagens de mãos (fechada, aberta, duas apresentando, duas segurando celular) são geradas pelo usuário em IA de imagem com os textos que Claude forneceu; Claude recorta e monta tudo.
 - Promoção de Natal só se o usuário informar; nunca inventar desconto, prazo ou brinde.
 
+## Decisões do usuário em 13/12/2026
+- **Foco de formato:** priorizar **historinhas animadas no formato "Na minha cidade, todo mundo…"** e **motions** (motion graphics de verdade). Os planos diários passam a puxar para esses dois.
+- **Terça, 15/12/2026: pausa de posts.** O dia é dedicado aos **sites, CRMs e planilhas da GL12** (produto, não conteúdo). Não mandar plano de post nem carrossel nesse dia; a campanha "Pedra, papel ou… ___?" de terça fica suspensa nessa data.
+
 ## Pendências
 - @ confirmados (10/12): GL12 Studios **@gl12studios.tec**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
 - Fontes dos carrosséis: o usuário vai enviar uma por conta.

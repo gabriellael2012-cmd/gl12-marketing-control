@@ -1,7 +1,7 @@
 """Mixa voz Kokoro + trilha própria + efeitos da biblioteca (sem repetir entre vídeos)."""
 import sys,os,json,subprocess,random,numpy as np,soundfile as sf
 SP='/tmp/claude-0/s/167829805459/scratchpad/'
-sys.path.insert(0,SP+'viral'); import sfx as syn
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import trilha as syn
 SR=48000; LIB=SP+'sfxlib/'
 MK={'studios':'gl12_studios_tecnologico','consulting':'gl12_consulting_serio','surgilar':'surgilar_elegante'}
 cat=json.load(open(LIB+'catalogo_sfx.json')); uf=LIB+'usados.json'; usados=json.load(open(uf)) if os.path.exists(uf) else {}
@@ -10,10 +10,16 @@ def dec(p):
 def pick(marca,tipo,video,dmax=2.5,dmin=0.05,seed=0):
     mk=MK[marca]
     def cands(m,tp,dx): return [i for i in cat if m in i['marcas'] and i['tipo']==tp and dmin<=i['duracao']<=dx]
-    tries=[(mk,tipo,dmax),(mk,tipo,8),('geral',tipo,dmax),('geral',tipo,8),(mk,'impacto',dmax)]
+    tries=[(mk,tipo,dmax),(mk,tipo,8),('geral',tipo,dmax),('geral',tipo,8)]
+    c=[]
     for m,tp,dx in tries:
         c=cands(m,tp,dx)
         if c: break
+    if not c:
+        if tipo in syn.SYNTH: return syn.synth(tipo,seed=hash((video,tipo,seed))%10**6)
+        for tp in sorted({i['tipo'] for i in cat if mk in i['marcas']}):
+            c=cands(mk,tp,dmax); m=mk
+            if c: break
     path=lambda i:[b for b in i['biblioteca'] if f'/{m}/' in b][0]
     livres=[i for i in c if path(i) not in usados] or c
     random.Random(hash((video,tipo,seed))%10**9).shuffle(livres); p=path(livres[0]); usados[p]=video

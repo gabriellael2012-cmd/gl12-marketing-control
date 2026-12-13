@@ -143,7 +143,7 @@ export const Caption: React.FC<{t: number; tl: TL; accent: string; keys?: string
 };
 
 /* ---------- CTA mágico ---------- */
-export const Cta: React.FC<{t: number; a: number; pressAt: number; callAt: number; handle: string; accent: string; bg: string; logo: React.ReactNode; title: string; sub: string; callA: string; callB: string; btn?: string}> = ({t, a, pressAt, callAt, handle, accent, bg, logo, title, sub, callA, callB, btn}) => {
+export const Cta: React.FC<{t: number; a: number; pressAt: number; callAt: number; handle: string; accent: string; bg: string; logo: React.ReactNode; title: string; sub: string; callA: string; callB: string; btn?: string; callSize?: number}> = ({t, a, pressAt, callAt, handle, accent, bg, logo, title, sub, callA, callB, btn, callSize = 140}) => {
   if (t < a - 0.02) return null;
   const ki = P(t, a, a + 0.4, E.io);
   const tt = t - a; const ts = a + 0.4, te = Math.max(ts + 0.4, pressAt - 0.2); const n = Math.min(handle.length, Math.max(0, Math.floor(handle.length * clamp((t - ts) / (te - ts)))));
@@ -158,7 +158,7 @@ export const Cta: React.FC<{t: number; a: number; pressAt: number; callAt: numbe
     </Abs>
     {pt >= 0 && pt < 0.4 && <Abs style={{left: 790 - pt * 300, top: 915 - pt * 300, width: pt * 600, height: pt * 600, borderRadius: '50%', border: `5px solid ${accent}`, opacity: 1 - pt / 0.4}} />}
     <Abs style={{left: 0, right: 0, top: 1030, textAlign: 'center', color: '#9a9ca3', fontWeight: 700, fontSize: 50, opacity: P(t, callAt - 0.1, callAt + 0.15)}}>{callA}</Abs>
-    <Abs style={{left: 0, right: 0, top: 1100, textAlign: 'center', color: accent, fontWeight: 900, fontSize: 140, letterSpacing: '-0.04em', transform: `scale(${P(t, callAt + 0.2, callAt + 0.55, E.back)})`}}>{callB}</Abs>
+    <Abs style={{left: 0, right: 0, top: 1100, textAlign: 'center', color: accent, fontWeight: 900, fontSize: callSize, letterSpacing: '-0.04em', transform: `scale(${P(t, callAt + 0.2, callAt + 0.55, E.back)})`}}>{callB}</Abs>
   </AbsoluteFill>;
 };
 
