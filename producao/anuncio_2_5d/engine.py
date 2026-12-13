@@ -1,7 +1,7 @@
 """Motor do anúncio: câmera 2.5D sobre a foto real (profundidade), recoloração dos puffs com a luz da própria foto."""
 import numpy as np, cv2, json
 from scipy.interpolate import PchipInterpolator
-D='/tmp/claude-0/s/815608901319/scratchpad/ad/'
+D='/tmp/claude-0/s/167829805459/scratchpad/ad/'
 OW,OH=1080,1920; FPS=60; DUR=30.0; NF=int(DUR*FPS)
 rgb=cv2.cvtColor(cv2.imread(D+'scene.jpg'),cv2.COLOR_BGR2RGB); H,W=rgb.shape[:2]; S0=OW/W
 bg0=cv2.cvtColor(cv2.imread(D+'bg_clean.png'),cv2.COLOR_BGR2RGB)

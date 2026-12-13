@@ -1,6 +1,6 @@
 """Mixa voz Kokoro + trilha própria + efeitos da biblioteca (sem repetir entre vídeos)."""
 import sys,os,json,subprocess,random,numpy as np,soundfile as sf
-SP='/tmp/claude-0/s/815608901319/scratchpad/'
+SP='/tmp/claude-0/s/167829805459/scratchpad/'
 sys.path.insert(0,SP+'viral'); import sfx as syn
 SR=48000; LIB=SP+'sfxlib/'
 MK={'studios':'gl12_studios_tecnologico','consulting':'gl12_consulting_serio','surgilar':'surgilar_elegante'}

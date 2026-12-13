@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); from mix import *
+import sys; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); from mix import *
 K='hstudios'; L,LE,W,tl=T(K)
 ev=[]
 for i in (1,2,3,4,5,6,7,8): ev.append((L(i)-0.18,'whoosh',-15))

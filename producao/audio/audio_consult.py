@@ -1,7 +1,7 @@
 import sys,os,json,subprocess,numpy as np,soundfile as sf
-sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); import mix
+sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); import mix
 from mix import pick,dec,SR,usados,uf
-D='/tmp/claude-0/s/815608901319/scratchpad/ui/'
+D='/tmp/claude-0/s/167829805459/scratchpad/ui/'
 N=int(30.0*SR)
 def music(path,t0,gain=0.11):
     m=dec(path)[int(t0*SR):int(t0*SR)+N+SR][:N].copy()
@@ -35,4 +35,4 @@ a=S(3); ev+=[(a+0.5,'dinheiro',-20,{'dmax':1.6})]+[(a+0.9+i*0.1,'digitacao',-30,
 a=S(4); ev+=[(a+0.6+i*0.55,'impacto',-21,{'dmax':0.7}) for i in range(4)]+[(a+0.55+i*0.55,'papel',-27,{'cut':0.2}) for i in range(4)]
 a=S(5); ev+=[(a+0.1,'impacto',-12,{'dmax':2.0}),(a+0.15,'tensao',-19,{'dmax':2.0}),(a+0.9,'impacto',-17,{'dmax':1.6})]
 a=S(6); ev+=[(a+0.45+i*0.14,'digitacao',-30,{'cut':0.06}) for i in range(16)]+[(a+3-0.1,'impacto',-14,{'dmax':0.5}),(a+3+0.7,'impacto',-15,{'dmax':1.6}),(a+3+0.75,'dinheiro',-20,{'dmax':1.2})]
-build('ui_consult','consulting',ev,'/tmp/claude-0/s/815608901319/scratchpad/ad/music/652.mp3',5.83,0.10)
+build('ui_consult','consulting',ev,'/tmp/claude-0/s/167829805459/scratchpad/ad/music/652.mp3',5.83,0.10)

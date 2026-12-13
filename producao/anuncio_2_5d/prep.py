@@ -1,6 +1,6 @@
 import numpy as np, cv2
 from PIL import Image
-S='/tmp/claude-0/s/815608901319/scratchpad/'
+S='/tmp/claude-0/s/167829805459/scratchpad/'
 rgb=cv2.cvtColor(cv2.imread('scene.jpg'),cv2.COLOR_BGR2RGB); H,W=rgb.shape[:2]
 depth=np.load('depth.npy')
 # máscara dos puffs (recorte BiRefNet feito antes sobre a região 150,1120)

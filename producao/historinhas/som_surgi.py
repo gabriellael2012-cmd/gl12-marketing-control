@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); from mix import *
+import sys; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); from mix import *
 K='hsurgi'; L,LE,W,tl=T(K)
 ev=[(L(i)-0.18,'whoosh',-17) for i in (1,2,3,4,5,6,7,8)]
 ev+=[(0.4,'notificacao',-22),(1.0,'notificacao',-24),(1.5,'notificacao',-24),

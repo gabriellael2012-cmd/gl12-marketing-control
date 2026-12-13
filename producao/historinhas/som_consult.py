@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); from mix import *
+import sys; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); from mix import *
 K='hconsult'; L,LE,W,tl=T(K)
 ev=[(L(i)-0.18,'whoosh',-16) for i in (1,2,3,4,5,6,8)]
 ev+=[(0.3,'digitacao',-24,{'cut':0.25}),(W(0,'vendeu'),'digitacao',-22,{'cut':0.25}),(W(0,'não'),'impacto',-13),

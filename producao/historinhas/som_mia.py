@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); from mix import *
+import sys; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); from mix import *
 K='mia'; L,LE,W,tl=T(K)
 ev=[(L(i)-0.18,'whoosh',-16) for i in (2,3,4,5)]
 ev+=[(0.15+i*0.22+0.4,'pop',-19) for i in range(6)]+[(W(0,'mão'),'digital',-13,{'cut':0.6})]

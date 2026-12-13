@@ -1,5 +1,5 @@
 import sys,os,json
-SP='/tmp/claude-0/s/815608901319/scratchpad/'; sys.path.insert(0,SP); sys.path.insert(0,SP+'story')
+SP='/tmp/claude-0/s/167829805459/scratchpad/'; sys.path.insert(0,SP); sys.path.insert(0,SP+'story')
 import tts_local, defs3
 for KEY in sys.argv[1:]:
     D=defs3.S3[KEY]; d=SP+f'story/{KEY}'; os.makedirs(d,exist_ok=True); os.chdir(d)

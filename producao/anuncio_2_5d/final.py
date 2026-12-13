@@ -1,7 +1,7 @@
-import sys,os,subprocess; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/ad')
+import sys,os,subprocess; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/ad')
 import numpy as np, cv2
 from multiprocessing import Pool
-D='/tmp/claude-0/s/815608901319/scratchpad/ad/'
+D='/tmp/claude-0/s/167829805459/scratchpad/ad/'
 def load(p):
     if not os.path.exists(p): return None
     im=cv2.imread(p,cv2.IMREAD_UNCHANGED)

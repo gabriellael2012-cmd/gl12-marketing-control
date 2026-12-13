@@ -1,7 +1,7 @@
 import sys,os,json,subprocess,numpy as np,soundfile as sf
-sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); import mix
+sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); import mix
 from mix import pick,dec,SR,usados,uf
-ROOT='/tmp/claude-0/s/815608901319/scratchpad/'; V=ROOT+'ad3/voz/'; O=ROOT+'ad3/out/'
+ROOT='/tmp/claude-0/s/167829805459/scratchpad/'; V=ROOT+'ad3/voz/'; O=ROOT+'ad3/out/'
 N=int(32.0*SR)
 def music(path,t0,gain):
     m=dec(path)[int(t0*SR):int(t0*SR)+N+SR][:N].copy()

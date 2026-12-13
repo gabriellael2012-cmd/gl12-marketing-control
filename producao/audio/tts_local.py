@@ -1,7 +1,7 @@
 import json, os, subprocess, numpy as np, soundfile as sf, re
 from kokoro_onnx import Kokoro
 from faster_whisper import WhisperModel
-M='/tmp/claude-0/s/815608901319/scratchpad/kokoro_model/'
+M='/tmp/claude-0/s/167829805459/scratchpad/kokoro_model/'
 def run(SEGS, speed=1.05):
     os.makedirs('aud',exist_ok=True)
     k=Kokoro(M+'kokoro-v1.0.onnx',M+'voices-v1.0.bin'); wm=WhisperModel('base',device='cpu',compute_type='int8')

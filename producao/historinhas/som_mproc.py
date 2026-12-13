@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); from mix import *
+import sys; sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); from mix import *
 K='mproc'; L,LE,W,tl=T(K)
 ev=[(L(i)-0.18,'whoosh',-16) for i in (2,3,5)]
 ev+=[(0.1,'impacto',-14),(W(0,'férias'),'tensao',-20,{'dmax':3})]+[(0.2+i*0.1,'digitacao',-25,{'cut':0.12}) for i in range(6)]

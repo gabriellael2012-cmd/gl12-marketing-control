@@ -1,7 +1,7 @@
 import sys,os,json,subprocess,numpy as np,soundfile as sf
-sys.path.insert(0,'/tmp/claude-0/s/815608901319/scratchpad/story'); import mix
+sys.path.insert(0,'/tmp/claude-0/s/167829805459/scratchpad/story'); import mix
 from mix import pick,dec,SR,usados,uf
-D='/tmp/claude-0/s/815608901319/scratchpad/ui/'
+D='/tmp/claude-0/s/167829805459/scratchpad/ui/'
 N=int(30.0*SR)
 def music(path,t0,gain=0.11):
     m=dec(path)[int(t0*SR):int(t0*SR)+N+SR][:N].copy()
@@ -34,7 +34,7 @@ a=S(3); ev+=[(a+0.4+i*0.15,'notificacao',-24,{'dmax':0.8}) for i in range(5)]+[(
 a=S(4); ev+=[(a+0.9+i*0.22,'notificacao',-20,{'dmax':1.0}) for i in range(4)]
 a=S(5); ev+=[(a+0.1,'impacto',-13,{'dmax':2.0}),(a+0.15,'brilho',-17,{'dmax':2.4}),(a+0.9,'impacto',-17,{'dmax':1.6})]
 a=S(6); ev+=[(a+0.5+i*0.07,'digitacao',-31,{'cut':0.06}) for i in range(8)]+[(a+8*BP-0.2,'notificacao',-12,{'dmax':1.6}),(a+6*BP+0.4,'impacto',-17,{'dmax':1.6}),(a+6*BP+0.55,'brilho',-17,{'dmax':2.2})]
-build('ui_surgilar','surgilar',ev,'/tmp/claude-0/s/815608901319/scratchpad/ad/music/639.mp3',2.25,0.11)
+build('ui_surgilar','surgilar',ev,'/tmp/claude-0/s/167829805459/scratchpad/ad/music/639.mp3',2.25,0.11)
 
 # ---------- GL12 Studios (129,2 BPM) ----------
 BP=60/129.2; SL=8*BP; S=lambda i:i*SL
@@ -48,4 +48,4 @@ a=S(4); ev+=[(a+0.6,'clique',-14,{'dmax':0.5}),(a+1.2,'digital',-17,{'cut':0.6})
 a=S(5); ev+=[(a+0.3+i*0.2,'clique',-26,{'cut':0.05}) for i in range(6)]+[(a+0.9+i*0.15,'pop',-19,{'dmax':0.5}) for i in range(4)]+[(a+1.3,'impacto',-17,{'dmax':1.4})]
 a=S(6); ev+=[(a+0.1,'impacto',-12,{'dmax':2.0}),(a+0.15,'digital',-16,{'cut':0.9}),(a+0.8,'impacto',-16,{'dmax':1.4})]
 a=S(7); ev+=[(a+0.5+i*0.07,'digitacao',-30,{'cut':0.06}) for i in range(10)]+[(a+4*BP*1.5-0.1,'clique',-11,{'dmax':0.6}),(a+4*BP*1.5+0.5,'impacto',-15,{'dmax':1.6}),(a+4*BP*1.5+0.6,'digital',-17,{'cut':0.8})]
-build('ui_studios','studios',ev,'/tmp/claude-0/s/815608901319/scratchpad/ad/music/175.mp3',0.19,0.10)
+build('ui_studios','studios',ev,'/tmp/claude-0/s/167829805459/scratchpad/ad/music/175.mp3',0.19,0.10)
