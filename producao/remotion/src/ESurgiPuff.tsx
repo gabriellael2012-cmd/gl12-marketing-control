@@ -124,7 +124,7 @@ const Black: React.FC<{t: number}> = ({t}) => { const a = 22.8, b = 24.05; if (t
     <Abs style={{left: 0, right: 0, top: 790, fontFamily: THIN, fontWeight: 300, fontSize: 132, letterSpacing: '-0.06em', lineHeight: 0.95, background: `linear-gradient(90deg, ${GOLD}, #F7E3B5 40%, #7FB0FF)`, WebkitBackgroundClip: 'text', color: 'transparent', backgroundClip: 'text'}}>
       {line('puff não é', a + 0.05)}{line('tudo igual', 23.5)}
     </Abs>
-    <Abs style={{left: 170, top: 1150, display: 'flex', flexDirection: 'column', gap: 10, opacity: 0.8}}><IgIcon s={48} /><span style={{fontFamily: '"Inter",sans-serif', fontWeight: 600, fontSize: 26, color: '#fff', transform: 'scaleX(.86)', transformOrigin: '0 50%'}}>@SURGILAR</span></Abs>
+    
   </AbsoluteFill>; };
 
 /* ---------- 1 2 3 ---------- */
@@ -159,7 +159,6 @@ const Cta: React.FC<{t: number}> = ({t}) => { if (t < CTA_A) return null;
 
 export const ESurgiPuff: React.FC = () => {
   const t = useCurrentFrame() / 60;
-  const dimHandle = (t > 22.75 && t < 24.05 ? 1 : 0) || (t > CTA_A ? 1 : 0);
   return <AbsoluteFill style={{background: '#000'}}>
     <Footage t={t} />
     <PhotoCard t={t} a={5.1} b={6.75} src="edit/f0.jpg" chip="o melhor tecido" />
@@ -171,7 +170,6 @@ export const ESurgiPuff: React.FC = () => {
     <Tiles t={t} />
     {!(t > 5.1 && t < 6.75) && !(t > 12.75 && t < 14.25) && <Cap t={t} />}
     <Sec t={t} />
-    <Handle t={t} dim={dimHandle} />
     <Black t={t} />
     <Cta t={t} />
     <AbsoluteFill style={{background: '#000', zIndex: 999, opacity: Math.max(1 - P(t, 0, 0.12), P(t, 31.5, 31.8))}} />
