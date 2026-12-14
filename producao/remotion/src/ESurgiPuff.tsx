@@ -46,7 +46,7 @@ const Cap: React.FC<{t: number}> = ({t}) => {
 /* ---------- etiqueta de seção + @ fixo ---------- */
 const SECS: [number, number, string][] = [[0.1, 3.4, '01 / DIFERENCIAL'], [3.5, 12.7, '02 / MATERIAL'], [12.75, 14.2, '03 / ACABAMENTO'], [14.26, 18.45, '04 / CUSTO-BENEFÍCIO'], [18.5, 22.75, '05 / PRATICIDADE']];
 const Sec: React.FC<{t: number}> = ({t}) => { const s = SECS.find(([a, b]) => t >= a && t < b); if (!s) return null; const k = P(t, s[0], s[0] + 0.35) * (1 - P(t, s[1] - 0.2, s[1]));
-  return <Abs style={{left: 0, right: 0, top: 170, textAlign: 'center', fontFamily: THIN, fontWeight: 300, fontSize: 30, letterSpacing: '.08em', color: 'rgba(255,246,230,.82)', opacity: k, zIndex: 50, textShadow: '0 2px 14px rgba(0,0,0,.4)'}}>{s[2]}</Abs>; };
+  return <Abs style={{left: 0, right: 0, top: 170, textAlign: 'center', fontFamily: THIN, fontWeight: 400, fontSize: 34, letterSpacing: '.1em', color: 'rgba(255,246,230,.95)', opacity: k, zIndex: 50, textShadow: '0 2px 14px rgba(0,0,0,.4)'}}>{s[2]}</Abs>; };
 const IgIcon: React.FC<{s: number; c?: string}> = ({s, c = '#fff'}) => <svg width={s} height={s} viewBox="0 0 24 24"><rect x={2.5} y={2.5} width={19} height={19} rx={5.5} stroke={c} strokeWidth={1.8} fill="none" /><circle cx={12} cy={12} r={4.4} stroke={c} strokeWidth={1.8} fill="none" /><circle cx={17.4} cy={6.6} r={1.2} fill={c} /></svg>;
 const Handle: React.FC<{t: number; dim: number}> = ({t, dim}) => <Abs style={{right: 60, top: 300, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, zIndex: 50, opacity: (1 - dim) * P(t, 0.2, 0.6)}}>
   <IgIcon s={58} /><span style={{fontFamily: '"Inter",sans-serif', fontWeight: 600, fontSize: 28, color: '#fff', letterSpacing: '.02em', transform: 'scaleX(.86)', transformOrigin: '100% 50%', textShadow: '0 2px 10px rgba(0,0,0,.4)'}}>@SURGILAR</span></Abs>;
@@ -88,7 +88,7 @@ const Litros: React.FC<{t: number}> = ({t}) => { const a = 7.9, b = 9.5; if (t <
   </Abs>; };
 
 /* ---------- gráfico custo-benefício ---------- */
-const Chart: React.FC<{t: number}> = ({t}) => { const a = 16.3, b = 18.4; if (t < a || t > b + 0.3) return null;
+const Chart: React.FC<{t: number}> = ({t}) => { const a = 16.3, b = 18.1; if (t < a || t > b + 0.3) return null;
   const k = P(t, a, a + 0.45, E.back), o = P(t, b, b + 0.3, E.inq); const d = cl((t - a - 0.25) / 1.1);
   const pts = Array.from({length: 40}).map((_, i) => { const x = i / 39; const y = 0.75 - 0.2 * Math.sin(x * 3.2) * (1 - x) - 0.55 * Math.pow(x, 2.2); return [40 + x * 620, 40 + y * 300]; });
   const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
