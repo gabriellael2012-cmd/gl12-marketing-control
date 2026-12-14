@@ -12,6 +12,7 @@ PAULO='Qrdut83w0Cr152Yb4Xn3'; MARCOS='vg59CKS3V0y1IGGzYVgn'
 VOZES={
  'hclara':{'pm_alex':('eleven',PAULO),'pf_dora':('kokoro','pf_dora',True)},
  'hpaulo':{'pf_dora':('eleven',MARCOS),'pm_alex':('eleven',PAULO)},
+ 'msite':{'pm_alex':('eleven',PAULO)},
 }
 SR=24000
 

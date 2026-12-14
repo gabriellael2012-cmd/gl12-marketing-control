@@ -36,3 +36,14 @@ S3['hpaulo']=dict(speed=1.0,marca='consulting',gap=0.3,gaps={0:0.55,2:0.45,5:0.5
  ('Era o caminho do pedido.',None,F),
  ('Agora, cada pedido tem um lugar, um responsável e uma etapa.',None,F),
  ('Segue a GL12 Consulting e comenta DIAGNÓSTICO.','Segue a GL Doze Consulting. E comenta diagnóstico.',F)])
+# Motion de segunda 14/12 — GL12 Studios · tema Sites (voz ElevenLabs "Paulo", via voz_eleven.py)
+S3['msite']=dict(speed=1.0,marca='studios',gap=0.5,gaps={0:0.8,1:0.7,2:0.7,5:0.7,6:0.7,7:0.8},lines=[
+ ('Seu cliente te procurou no Google. O que ele encontrou?',None,M),
+ ('Um perfil sem link. Um número que ninguém atende.',None,M),
+ ('Um site de verdade começa pela estrutura.',None,M),
+ ('Primeiro, a mensagem: o que você faz e pra quem.',None,M),
+ ('Depois, a prova: fotos reais, serviços e depoimentos.',None,M),
+ ('E um botão que leva direto pro seu WhatsApp.',None,M),
+ ('Tudo leve, rápido e pronto pro celular.',None,M),
+ ('Seu site atende enquanto você dorme.',None,M),
+ ('Segue a GL12 Studios e comenta SITE.','Segue a GL Doze Studios. E comenta site.',M)])

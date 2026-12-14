@@ -162,8 +162,8 @@ export const Cta: React.FC<{t: number; a: number; pressAt: number; callAt: numbe
   </AbsoluteFill>;
 };
 
-export const Tags: React.FC<{t: number; total: number; label?: string; color?: string}> = ({t, total, label = 'Conteúdo gerado por IA · história ilustrativa', color = '#ffffff66'}) => <>
-  <Abs style={{left: 40, top: 1830, color, fontSize: 22, zIndex: 900, fontFamily: SANS}}>{label}</Abs>
+export const Tags: React.FC<{t: number; total: number; label?: string; color?: string}> = ({t, total, label = '', color = '#ffffff66'}) => <>
+  {label && <Abs style={{left: 40, top: 1830, color, fontSize: 22, zIndex: 900, fontFamily: SANS}}>{label}</Abs>}
   <AbsoluteFill style={{background: '#000', zIndex: 999, opacity: Math.max(1 - P(t, 0, 0.15), P(t, total - 0.3, total))}} />
 </>;
 

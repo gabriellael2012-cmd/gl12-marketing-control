@@ -28,6 +28,8 @@ import {HClara, HCLARA_LEN} from './HClara';
 import {HPaulo, HPAULO_LEN} from './HPaulo';
 import {MPuff, MPUFF_LEN} from './MPuff';
 import {MIA, MIA_LEN} from './MIA';
+import {MSite, MSITE_LEN} from './MSite';
+import {ESurgiPuff, ESURGI_LEN} from './ESurgiPuff';
 import {MProc, MPROC_LEN} from './MProc';
 import {AdSurgi, AD_LEN} from './AdSurgi';
 import {VSurgiUI, SURGIUI_LEN} from './VSurgiUI';
@@ -70,6 +72,8 @@ export const Root: React.FC = () => (
     <Composition id="AdFront" component={AdSurgi} durationInFrames={AD_LEN} fps={60} width={1080} height={1920} defaultProps={{layer: 'front' as const}} />
     <Composition id="MProc" component={MProc} durationInFrames={MPROC_LEN} fps={60} width={1080} height={1920} />
     <Composition id="MIA" component={MIA} durationInFrames={MIA_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MSite" component={MSite} durationInFrames={MSITE_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="ESurgiPuff" component={ESurgiPuff} durationInFrames={ESURGI_LEN} fps={60} width={1080} height={1920} />
     <Composition id="MPuff" component={MPuff} durationInFrames={MPUFF_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HSurgi" component={HSurgi} durationInFrames={HSURGI_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HConsult" component={HConsult} durationInFrames={HCONSULT_LEN} fps={60} width={1080} height={1920} />
