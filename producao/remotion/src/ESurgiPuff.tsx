@@ -44,7 +44,7 @@ const Cap: React.FC<{t: number}> = ({t}) => {
 };
 
 /* ---------- etiqueta de seção + @ fixo ---------- */
-const SECS: [number, number, string][] = [[0.1, 3.4, '01 / DIFERENCIAL'], [3.5, 12.7, '02 / MATERIAL'], [12.75, 14.2, '03 / ACABAMENTO'], [14.26, 18.45, '04 / CUSTO-BENEFÍCIO'], [18.5, 22.75, '05 / PRATICIDADE'], [24.05, 27.3, 'RESUMO']];
+const SECS: [number, number, string][] = [[0.1, 3.4, '01 / DIFERENCIAL'], [3.5, 12.7, '02 / MATERIAL'], [12.75, 14.2, '03 / ACABAMENTO'], [14.26, 18.45, '04 / CUSTO-BENEFÍCIO'], [18.5, 22.75, '05 / PRATICIDADE']];
 const Sec: React.FC<{t: number}> = ({t}) => { const s = SECS.find(([a, b]) => t >= a && t < b); if (!s) return null; const k = P(t, s[0], s[0] + 0.35) * (1 - P(t, s[1] - 0.2, s[1]));
   return <Abs style={{left: 0, right: 0, top: 170, textAlign: 'center', fontFamily: THIN, fontWeight: 300, fontSize: 30, letterSpacing: '.08em', color: 'rgba(255,246,230,.82)', opacity: k, zIndex: 50, textShadow: '0 2px 14px rgba(0,0,0,.4)'}}>{s[2]}</Abs>; };
 const IgIcon: React.FC<{s: number; c?: string}> = ({s, c = '#fff'}) => <svg width={s} height={s} viewBox="0 0 24 24"><rect x={2.5} y={2.5} width={19} height={19} rx={5.5} stroke={c} strokeWidth={1.8} fill="none" /><circle cx={12} cy={12} r={4.4} stroke={c} strokeWidth={1.8} fill="none" /><circle cx={17.4} cy={6.6} r={1.2} fill={c} /></svg>;
@@ -81,7 +81,7 @@ const PhotoCard: React.FC<{t: number; a: number; b: number; src: string; chip: s
 /* ---------- 400 L ---------- */
 const Litros: React.FC<{t: number}> = ({t}) => { const a = 7.9, b = 9.5; if (t < a || t > b + 0.3) return null;
   const k = P(t, a, a + 0.45, E.back), o = P(t, b, b + 0.3, E.inq); const n = Math.round(400 * E.out(cl((t - 8.04) / 0.9)));
-  return <Abs style={{left: 150, top: 640, width: 780, height: 560, borderRadius: 64, zIndex: 40, background: `linear-gradient(135deg, ${GOLD} 0%, #F7E3B5 45%, #9CC3FF 100%)`, boxShadow: '0 40px 90px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.6)', transform: `scale(${Math.max(0, Math.min(1.03, k)) * (1 - o * 0.1)})`, opacity: 1 - o, filter: o > 0 ? `blur(${o * 12}px)` : undefined, padding: 46, boxSizing: 'border-box', fontFamily: THIN, color: '#2A2018'}}>
+  return <Abs style={{left: 150, top: 1060, width: 780, height: 560, borderRadius: 64, zIndex: 40, background: `linear-gradient(135deg, ${GOLD} 0%, #F7E3B5 45%, #9CC3FF 100%)`, boxShadow: '0 40px 90px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.6)', transform: `scale(${Math.max(0, Math.min(1.03, k)) * (1 - o * 0.1)})`, opacity: 1 - o, filter: o > 0 ? `blur(${o * 12}px)` : undefined, padding: 46, boxSizing: 'border-box', fontFamily: THIN, color: '#2A2018'}}>
     <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 24, fontWeight: 500, letterSpacing: '.12em', opacity: 0.75}}><span>VOLUME</span><span>01 /</span></div>
     <div style={{fontSize: 280, fontWeight: 300, letterSpacing: '-0.07em', lineHeight: 1, marginTop: 40, fontVariantNumeric: 'tabular-nums', filter: t < 8.9 ? `blur(${(1 - cl((t - 8.04) / 0.9)) * 3}px)` : undefined}}>{n}<span style={{fontSize: 140, marginLeft: 10}}>L</span></div>
     <div style={{fontSize: 40, fontWeight: 300, letterSpacing: '-0.03em', marginTop: 6}}>quatrocentos litros</div>
@@ -132,9 +132,9 @@ const TRI: [number, string][] = [[24.74, 'conforto'], [25.32, 'praticidade'], [2
 const Tiles: React.FC<{t: number}> = ({t}) => { if (t < 24.6 || t > 27.75) return null; const out = P(t, 27.3, 27.6, E.io);
   const cur = [...TRI].reverse().find(([s]) => t >= s);
   return <>
-    <Abs style={{left: 0, right: 0, top: 330, display: 'flex', justifyContent: 'center', gap: 20, zIndex: 40}}>
+    <Abs style={{left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', gap: 18, zIndex: 40}}>
       {TRI.map(([s], i) => { const k = P(t, s - 0.05, s + 0.3, E.back); const on = cur && cur[0] === s;
-        return <div key={i} style={{position: 'relative', width: 200, height: 250, borderRadius: 44, background: on ? `linear-gradient(150deg, #FFE7A8, ${GOLD})` : 'linear-gradient(150deg, rgba(255,231,168,.55), rgba(233,194,122,.45))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: THIN, fontWeight: 300, fontSize: 150, color: on ? '#3A2A1C' : 'rgba(58,42,28,.55)', transform: `scale(${Math.max(0, Math.min(1.05, k)) * (1 - out)}) translateY(${out * -60}px)`, boxShadow: '0 30px 60px rgba(0,0,0,.25)', overflow: 'hidden'}}>
+        return <div key={i} style={{position: 'relative', width: 160, height: 205, borderRadius: 38, background: on ? `linear-gradient(150deg, #FFE7A8, ${GOLD})` : 'linear-gradient(150deg, rgba(255,231,168,.55), rgba(233,194,122,.45))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: THIN, fontWeight: 300, fontSize: 120, color: on ? '#3A2A1C' : 'rgba(58,42,28,.55)', transform: `scale(${Math.max(0, Math.min(1.05, k)) * (1 - out)}) translateY(${out * -60}px)`, boxShadow: '0 30px 60px rgba(0,0,0,.25)', overflow: 'hidden'}}>
           {i + 1}<div style={{position: 'absolute', left: -20, right: -20, top: '50%', height: 2, background: 'rgba(58,42,28,.25)', transform: 'rotate(-52deg)'}} /></div>; })}
     </Abs>
     {cur && t < 27.3 && (() => { const q = P(t, cur[0], cur[0] + 0.25); return <Abs style={{left: 0, right: 0, top: 1010, textAlign: 'center', fontFamily: THIN, fontWeight: 300, fontSize: 104, letterSpacing: '-0.06em', color: CREAM, opacity: q, filter: q < 1 ? `blur(${(1 - q) * 10}px)` : undefined, textShadow: '0 4px 30px rgba(0,0,0,.5)', zIndex: 50}}>{cur[1]}</Abs>; })()}
