@@ -24,7 +24,7 @@ S3['hclara']=dict(speed=1.04,marca='studios',gap=0.28,gaps={0:0.55,2:0.5,4:0.5,7
  ('Mesmo doce. Outro começo.',None,M),
  ('Dessa vez, assistiram até o fim. E os pedidos de Natal começaram a chegar.',None,M),
  ('Segue a GL12 Studios e comenta EDITAR.','Segue a GL Doze Studios. E comenta editar.',M)])
-S3['hpaulo']=dict(speed=1.0,marca='consulting',gap=0.3,gaps={0:0.55,2:0.45,5:0.5,8:0.5},lines=[
+S3['hpaulo']=dict(speed=1.0,marca='consulting',gap=0.3,gaps={0:0.55,2:0.45,5:0.5,7:0.65,8:0.9},lines=[
  ('Ele contratou mais um funcionário. O problema continuou.',None,F),
  ('Seu Paulo tem uma loja de materiais, e os pedidos estavam atrasando.',None,F),
  ('Falta gente. Só pode ser isso.',None,M),
