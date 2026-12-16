@@ -53,7 +53,7 @@ Nenhum dado comercial (produto, cliente, venda, resultado) foi inventado neste p
 | C. Marketplace Studio | Cadastro e divulgação de produtos/serviços por empresa | Não iniciado. Spec em `MARKETPLACE_STUDIO_SPEC.md`. |
 | D. WhatsApp IA | Atendimento via WhatsApp Cloud API + Claude API, com estados DESLIGADA/APROVAÇÃO/AUTOMÁTICA | Não iniciado. Primeiro ambiente de teste será GL12 Studios. Regras em `SECURITY_AND_APPROVAL_RULES.md`. |
 | E. Meta Ads | Planejamento e acompanhamento de campanhas, sem ativação/orçamento automático | Não iniciado. |
-| F. CRM | Cadastro de leads, funil, histórico de interações, tarefas | Não iniciado. |
+| F. CRM | Cadastro de leads, funil, histórico de interações, tarefas | **Desenho pronto (16/12/2026), aguardando aprovação:** `CRM_SPEC.md`. Nenhum código ainda. Interno primeiro, depois produto da GL12 Consulting. |
 
 Nenhum módulo foi implementado em código ainda. Esta é a Primeira Etapa: inspeção do ambiente e criação da documentação persistente.
 
