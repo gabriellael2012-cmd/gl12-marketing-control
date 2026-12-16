@@ -10,10 +10,11 @@ Responder, por empresa e sem planilha solta: **quem é o contato, em que etapa e
 ## 2. Entidades (Firestore, todas com `companyId`)
 | Coleção | O que guarda | Campos principais |
 |---|---|---|
-| `crm_contacts` | pessoa ou empresa | nome, telefone (WhatsApp), e-mail, @Instagram, empresa/cargo, cidade, origem, etiquetas, `ownerId`, `consent` (consentimento de contato), criado/atualizado |
+| `crm_contacts` | pessoa ou empresa | nome, telefone (WhatsApp), e-mail, @Instagram, empresa/cargo, cidade, origem (canal) e `contentSourceId` (vídeo/post de onde veio, opcional), etiquetas, `ownerId`, `consent` (consentimento de contato), criado/atualizado |
 | `crm_deals` | oportunidade de venda ligada a um contato | `contactId`, `pipelineId`, `stageId`, título, **valor (opcional, informado por pessoa)**, produto/serviço de interesse, motivo de perda, data prevista, `ownerId` |
 | `crm_pipelines` | funil, **configurável por empresa** | nome, lista ordenada de etapas (`stageId`, nome, tipo: aberta/ganha/perdida) |
 | `crm_activities` | histórico: ligação, mensagem, reunião, nota, mudança de etapa | `contactId`/`dealId`, tipo, texto, quem, quando |
+| `crm_content_sources` | catálogo de **origens de conteúdo** (vídeo/post/anúncio) por empresa | nome (ex.: "Seu Paulo", "Sites"), tipo, data de publicação, link opcional, ativo |
 | `crm_tasks` | próximos passos e lembretes | `contactId`/`dealId`, título, vencimento, responsável, status (aberta/feita) |
 | `crm_audit` | auditoria, só inserção | quem, quando, o quê, antes/depois |
 
@@ -22,13 +23,27 @@ Funis iniciais **sugeridos** (editáveis, ainda a confirmar com o usuário — n
 - **GL12 Consulting:** Novo contato → Diagnóstico agendado → Diagnóstico feito → Proposta → Fechado / Perdido.
 - **SurgiLar:** Novo contato → Atendimento → Orçamento enviado → Negociação → Venda / Perdido.
 
+## 2.1 Origem por vídeo (incluído em 16/12)
+- Cada contato pode ter, além do canal (Instagram, WhatsApp, indicação…), o **conteúdo de origem**: de qual vídeo/post ele veio, escolhido numa lista da empresa (`crm_content_sources`). Também pode ficar "não sei".
+- Quem cadastra escolhe a origem na hora (ou a empresa define link/código por vídeo, ex.: "SITE" na palavra do CTA; a ligação automática com o formulário/WhatsApp é fase futura).
+- **Só dado registrado:** o painel mostra "contatos por vídeo" e "negócios ganhos por vídeo" contando apenas o que foi informado. Sem origem = aparece como "sem origem". Nunca estimamos nem preenchemos.
+- Valor ganho por vídeo só aparece se a pessoa informou o valor do negócio.
+
+## 2.2 Próxima melhor ação (incluído em 16/12)
+O sistema **sugere** o próximo passo de cada contato/negócio; um humano decide. Nada é enviado.
+- **Versão 1, por regras simples e transparentes (sem IA, sem enviar dados para fora):** negócio parado há X dias na etapa (X configurável por etapa), tarefa atrasada, contato novo sem resposta, proposta enviada sem retorno. Cada sugestão mostra **o motivo** ("parado há 4 dias em Proposta enviada").
+- Ações do humano: **aceitar** (cria a tarefa), **adiar** ou **dispensar** (com motivo opcional). Tudo vai para `crm_audit`.
+- **Rascunho de mensagem:** modelo de texto da etapa preenchido com o nome do contato, para copiar ou abrir no WhatsApp com a mensagem pronta. Quem envia é sempre a pessoa.
+- **Versão 2 (depois, só com sua autorização específica):** Claude API redige a sugestão olhando o histórico do contato. Isso envia dados do contato para fora, então exige aprovação sua, por empresa, e fica em modo `APROVAÇÃO`.
+- Coleção nova: `crm_suggestions` (contato/negócio, regra que disparou, motivo, estado: pendente/aceita/adiada/dispensada, quem decidiu, quando), com `companyId`.
+
 ## 3. Telas
 1. **Funil (kanban):** colunas = etapas; cartões arrastáveis; filtro por responsável, etiqueta e origem.
 2. **Contato:** dados, linha do tempo de atividades, negócios e tarefas; botão "abrir no WhatsApp" (abre o app, **não envia nada sozinho**).
-3. **Tarefas de hoje:** atrasadas e do dia, por responsável. É aqui que o "lembrete" mora.
+3. **Tarefas de hoje:** atrasadas e do dia, por responsável, mais o bloco **"Próximas melhores ações"** (sugestões com motivo; aceitar/adiar/dispensar). É aqui que o "lembrete" mora.
 4. **Lista / busca:** todos os contatos, busca por nome/telefone/@, filtros e etiquetas.
 5. **Importar planilha:** CSV com o mapeamento das colunas, prévia e detecção de duplicados (telefone/e-mail) antes de gravar.
-6. **Painel simples:** contatos novos, por etapa, negócios parados há X dias, tarefas atrasadas. **Só números reais do sistema**; vazio aparece como vazio.
+6. **Painel simples:** contatos novos, **por vídeo de origem**, por etapa, negócios parados há X dias, tarefas atrasadas. **Só números reais do sistema**; vazio aparece como vazio.
 7. **Configurações:** editar etapas do funil, etiquetas e origens da empresa.
 
 ## 4. Permissões (RBAC, checado no backend em cada rota)
@@ -38,7 +53,7 @@ Funis iniciais **sugeridos** (editáveis, ainda a confirmar com o usuário — n
 - Nenhum usuário vê dados de outra empresa. O `companyId` vem sempre do usuário autenticado (middleware já existente), nunca de parâmetro do cliente. As regras do Firestore reforçam o mesmo isolamento.
 
 ## 5. API (`/api/crm`, Express)
-`GET/POST /contacts`, `GET/PATCH /contacts/:id`, `POST /contacts/import` (prévia + confirmação), `GET/POST /deals`, `PATCH /deals/:id/stage`, `GET/POST /tasks`, `PATCH /tasks/:id`, `POST /activities`, `GET/PUT /pipelines`. Validação de entrada com esquema, erros sem detalhes internos, paginação. Toda escrita grava em `crm_audit`.
+`GET/POST /contacts`, `GET/PATCH /contacts/:id`, `POST /contacts/import` (prévia + confirmação), `GET/POST /deals`, `PATCH /deals/:id/stage`, `GET/POST /tasks`, `PATCH /tasks/:id`, `POST /activities`, `GET/PUT /pipelines`, `GET/POST /content-sources`, `GET /suggestions`, `PATCH /suggestions/:id` (aceitar/adiar/dispensar). Validação de entrada com esquema, erros sem detalhes internos, paginação. Toda escrita grava em `crm_audit`.
 
 ## 6. Privacidade (LGPD)
 Guardamos só o necessário; campo de **origem** e de **consentimento** obrigatórios para contato comercial; exportar e **apagar um contato a pedido** (função de admin, com auditoria); sem dados sensíveis (saúde, documentos etc.); sem enviar dados do CRM para fora (nem para IA) sem autorização específica.
@@ -53,9 +68,9 @@ O núcleo não tem nada de marca fixo: funis, etapas, etiquetas, campos extras, 
 
 ## 9. Fases (uma por vez, com teste e sua aprovação entre elas)
 1. **Base:** esquema das coleções, regras do Firestore, permissões, auditoria, testes do isolamento entre empresas (rodando nos **emuladores do Firebase**, sem credencial real).
-2. **Contatos:** cadastro, busca, etiquetas, histórico.
+2. **Contatos:** cadastro, busca, etiquetas, histórico, **origem por vídeo**.
 3. **Funil:** pipelines, kanban, mudança de etapa com auditoria.
-4. **Tarefas e lembretes:** tela "hoje" e atrasadas.
+4. **Tarefas e lembretes:** tela "hoje" e atrasadas, **próxima melhor ação (v1 por regras)**.
 5. **Importar CSV** com prévia e duplicados.
 6. **Painel e configurações.**
 7. Depois: integrações (D) e adaptação white-label.
@@ -71,5 +86,7 @@ Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exi
 - Quem usa o sistema (só você, ou equipe?) e os papéis de cada um.
 - Origens de lead que vocês realmente têm (Instagram, WhatsApp, indicação, site…).
 - Texto de consentimento para contato comercial.
+- Lista inicial de vídeos/posts para `crm_content_sources` e prazos (X dias) por etapa para a próxima melhor ação.
+- Autorização para a v2 da próxima melhor ação com IA (envia dados do contato à Claude API) — não assumida.
 - Credenciais do Firebase para testar de verdade (só quando chegarmos nessa etapa; hoje usamos emulador).
 - Modelo de entrega/cobrança para os clientes da Consulting.
