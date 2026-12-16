@@ -13,6 +13,7 @@ VOZES={
  'hclara':{'pm_alex':('eleven',PAULO),'pf_dora':('kokoro','pf_dora',True)},
  'hpaulo':{'pf_dora':('eleven',MARCOS),'pm_alex':('eleven',PAULO)},
  'msite':{'pm_alex':('eleven',PAULO)},
+ 'medicao':{'pm_alex':('eleven',PAULO)},
 }
 SR=24000
 

@@ -47,3 +47,15 @@ S3['msite']=dict(speed=1.0,marca='studios',gap=0.5,gaps={0:0.8,1:0.7,2:0.7,5:0.7
  ('Tudo leve, rápido e pronto pro celular.',None,M),
  ('Seu site atende enquanto você dorme.',None,M),
  ('Segue a GL12 Studios e comenta SITE.','Segue a GL Doze Studios. E comenta site.',M)])
+
+# Motion de quarta 16/12 — GL12 Studios · Edição de vídeo: 3 erros (voz ElevenLabs "Paulo", via voz_eleven.py)
+S3['medicao']=dict(speed=1.0,marca='studios',gap=0.5,gaps={0:0.7,1:0.8,3:0.8,5:0.8,7:0.8},lines=[
+ ('Três erros que deixam seu vídeo com cara de amador.',None,M),
+ ('Erro um: o áudio.',None,M),
+ ('Som abafado cansa, e a pessoa vai embora antes do fim.',None,M),
+ ('Erro dois: a legenda.',None,M),
+ ('Muita gente assiste sem som. Legenda pequena não segura ninguém.',None,M),
+ ('Erro três: o começo lento.',None,M),
+ ('Os primeiros segundos decidem se a pessoa fica.',None,M),
+ ('Corrige os três, e o mesmo vídeo parece outro.',None,M),
+ ('Segue a GL12 Studios e comenta EDIÇÃO.','Segue a GL Doze Studios. E comenta edição.',M)])
