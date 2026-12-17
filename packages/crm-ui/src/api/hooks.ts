@@ -2,6 +2,7 @@ import type { ContactListQuery, Deal, DealListQuery, MemberListItem, TaskScope }
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useCompany, useCrmConfig } from '../context/crm-context'
+import { memberLabel } from '../lib/member'
 
 /** Chaves de cache: tudo que é da empresa começa com ['crm', companyId] (trocar de empresa não mistura dados). */
 export const keys = {
@@ -37,6 +38,10 @@ export function useContactsInfinite(q: Omit<ContactListQuery, 'after'>, opts: { 
     getNextPageParam: (last) => last.next,
     placeholderData: (prev) => prev,
     enabled: opts.enabled ?? true,
+    // Cada página pode custar até 1000 leituras no Firestore: nada de recarregar só porque a janela ganhou foco.
+    // Criar, editar, apagar e importar invalidam 'contacts', então a lista se atualiza depois dessas ações.
+    staleTime: 2 * 60_000,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -141,7 +146,7 @@ export function useMemberName() {
       if (!uid) return 'Sem responsável'
       if (uid === user.uid && opts.you !== false) return 'Você'
       const m = byUid.get(uid)
-      return m?.displayName || m?.email || 'Outro membro'
+      return memberLabel(m)
     },
     [byUid, user.uid],
   )

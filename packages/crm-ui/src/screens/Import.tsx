@@ -10,6 +10,7 @@ import { useCrmConfig } from '../context/crm-context'
 import { guessMapping, MAPPABLE_FIELDS, MAX_COMMIT_ROWS, MAX_CSV_BYTES, readCsvHeader } from '../lib/csv'
 import { formatInt, formatPhone } from '../lib/format'
 import { rowStatus, rowsToCommit } from '../lib/import'
+import { memberLabel } from '../lib/member'
 
 type Step = 'upload' | 'map' | 'preview' | 'done'
 type Defaults = ImportPreviewRequest['defaults']
@@ -330,7 +331,7 @@ function MapStep({
                     .filter((m) => m.uid !== user.uid)
                     .map((m) => (
                       <option key={m.uid} value={m.uid}>
-                        {m.displayName || m.email}
+                        {memberLabel(m, 'Membro')}
                       </option>
                     ))}
                 </Select>

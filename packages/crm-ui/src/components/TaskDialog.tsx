@@ -10,6 +10,7 @@ import { Dialog } from './Dialog'
 import { useToast } from './toast-context'
 import { Button, Field, InlineError, Input, Select } from './ui'
 import { useOnChange } from '../lib/useOnChange'
+import { memberLabel } from '../lib/member'
 
 /** Converte data (AAAA-MM-DD) + hora (HH:MM) no fuso de São Paulo para ISO UTC. */
 function saoPauloToIso(date: string, time: string): string {
@@ -107,7 +108,7 @@ export function TaskDialog({ open, onClose, contact, dealId }: { open: boolean; 
                   .filter((m) => m.uid !== user.uid)
                   .map((m) => (
                     <option key={m.uid} value={m.uid}>
-                      {m.displayName || m.email}
+                      {memberLabel(m, 'Membro')}
                     </option>
                   ))}
             </Select>

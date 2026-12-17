@@ -10,6 +10,7 @@ import { type ContactFormValues, type FieldErrors, mapServerFields, toContactInp
 import { TagInput } from './TagInput'
 import { Button, Field, InlineError, Input, Select, Textarea } from './ui'
 import { cx } from '../lib/cx'
+import { memberLabel } from '../lib/member'
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -184,7 +185,7 @@ export function ContactForm({
                     .filter((m) => m.uid !== user.uid)
                     .map((m) => (
                       <option key={m.uid} value={m.uid}>
-                        {m.displayName || m.email || 'Membro'}
+                        {memberLabel(m, 'Membro')}
                       </option>
                     ))}
                 {v.ownerId && v.ownerId !== user.uid && !(members.data ?? []).some((m) => m.uid === v.ownerId) && <option value={v.ownerId}>Outro membro</option>}

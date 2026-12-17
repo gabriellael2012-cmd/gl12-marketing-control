@@ -66,6 +66,7 @@ step('primeiro admin: cria a conta pelo link, confirma o e-mail, vê a marca no 
   const page = await newPage()
   await page.goto(ctx.inviteLink)
   await page.getByRole('heading', { name: 'Criar conta' }).waitFor()
+  await page.getByLabel(/Seu nome/).fill('Admin Teste E2E')
   await page.getByLabel('E-mail').fill(ctx.admin.email)
   await page.getByLabel('Senha', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Repita a senha').fill(PASSWORD)

@@ -113,6 +113,12 @@ export async function signInRest(email, password = PASSWORD) {
   return (await authPost('accounts:signInWithPassword', { email, password, returnSecureToken: true })).idToken
 }
 
+/** Nome (displayName) da conta no Auth do emulador. */
+export async function authDisplayName(email, password = PASSWORD) {
+  const idToken = await signInRest(email, password)
+  return (await authPost('accounts:lookup', { idToken })).users?.[0]?.displayName ?? null
+}
+
 /** Links que o emulador "enviaria" por e-mail (confirmação, nova senha). */
 export async function oobCodes() {
   const r = await fetch(`${STACK.authUrl}/emulator/v1/projects/${STACK.project}/oobCodes`)

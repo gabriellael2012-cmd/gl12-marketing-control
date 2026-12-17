@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { FieldValue, type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import type { Invite, InviteAcceptResponse, InviteBlocker, InvitePreview, InviteStatus, Member, MemberListItem, Role } from '@gl12/crm-contract'
+import type { Invite, InviteAcceptInput, InviteAcceptResponse, InviteBlocker, InvitePreview, InviteStatus, Member, MemberListItem, Role } from '@gl12/crm-contract'
 import type { Ctx, CrmDeps } from './context.js'
 import { companyAllowed, readCompany } from './context.js'
 import { assertRole, rolesFromUserDoc } from './permissions.js'
@@ -55,7 +55,10 @@ export function teamService(ctx: Ctx) {
         .map((d) => toMember(d.id, d.data(), actor.companyId))
         .filter((m): m is Member => !!m)
         .sort((a, b) => (a.displayName ?? a.email ?? a.uid).localeCompare(b.displayName ?? b.email ?? b.uid, 'pt-BR'))
-      return actor.role === 'atendente' ? all.map((m) => ({ uid: m.uid, displayName: m.displayName })) : all
+      // sem nome cadastrado (conta antiga): o atendente vê o e-mail MASCARADO ("m•••@dominio.com"), nunca o inteiro
+      return actor.role === 'atendente'
+        ? all.map((m) => ({ uid: m.uid, displayName: m.displayName, ...(!m.displayName && m.email ? { emailHint: maskEmail(m.email) } : {}) }))
+        : all
     },
 
     /** Muda o papel (admin). Nunca deixa a empresa sem administrador. */
@@ -185,7 +188,7 @@ export async function previewInvite(deps: CrmDeps, user: AuthenticatedUser, code
  * logado for o MESMO do convite e estiver VERIFICADO (exceto uids em EMAIL_VERIFICATION_EXEMPT_UIDS). Convite expirado, revogado ou já usado → 410.
  * Tudo numa transação: o convite só pode ser usado uma vez, mesmo com cliques simultâneos.
  */
-export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code: string): Promise<InviteAcceptResponse> {
+export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code: string, input: InviteAcceptInput = {}): Promise<InviteAcceptResponse> {
   if (!isInviteCode(code)) throw new CrmError(404, 'Convite não encontrado.')
   const { db } = deps
   const result = await db.runTransaction(async (tx) => {
@@ -212,7 +215,7 @@ export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code:
     tx.set(userRef, {
       ...rolesWrite({ ...roles, [companyId]: role }),
       email: user.email.toLowerCase(),
-      ...(user.displayName ? { displayName: user.displayName } : {}),
+      ...((input.displayName ?? user.displayName) ? { displayName: input.displayName ?? user.displayName } : {}),
       companyJoinedAt: { [companyId]: at },
     }, { merge: true })
     tx.update(inviteDoc.ref, { acceptedBy: user.uid, acceptedAt: at, updatedAt: at }, { lastUpdateTime: inviteDoc.updateTime })

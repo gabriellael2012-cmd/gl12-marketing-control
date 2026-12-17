@@ -29,6 +29,7 @@ import { useCompany, useCrmConfig } from '../context/crm-context'
 import { daysSince, formatMoney } from '../lib/format'
 import { can, canSeeValues } from '../lib/permissions'
 import { applyStageChange, defaultPipeline, isStale, STAGE_KIND_LABELS, staleLimit } from '../lib/pipeline'
+import { memberLabel } from '../lib/member'
 
 type DealsData = { items: Deal[]; truncated: boolean }
 type MoveVars = { deal: Deal; stage: Stage; lostReason?: string }
@@ -197,7 +198,7 @@ function Board({ pipeline, pipelines, onPipeline }: { pipeline: Pipeline; pipeli
                 .filter((m) => m.uid !== user.uid)
                 .map((m) => (
                   <option key={m.uid} value={m.uid}>
-                    {m.displayName || m.email}
+                    {memberLabel(m, 'Membro')}
                   </option>
                 ))}
             </Select>

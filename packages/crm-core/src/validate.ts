@@ -1,7 +1,9 @@
 import {
   CHANNELS,
   CONTENT_KINDS,
+  displayNameProblem,
   MANUAL_ACTIVITY_TYPES,
+  normalizeDisplayName,
   type Branding,
   type Channel,
   type CompanyCreateInput,
@@ -9,6 +11,7 @@ import {
   type ContentKind,
   type DealInput,
   type DealPatch,
+  type InviteAcceptInput,
   type Role,
   type StageKind,
   type SuggestionDecision,
@@ -380,6 +383,17 @@ export function parseInvite(body: unknown): { email: string; role: Role } {
   const email = typeof b.email === 'string' ? normalizeEmail(b.email) : ''
   if (!email || email.length > 120 || !EMAIL_RE.test(email)) throw fail(['E-mail do convite inválido.'])
   return { email, role: parseRole(b.role) }
+}
+
+/** v1.5 — aceitar convite: `displayName` opcional (o cliente antigo não manda), mas se vier precisa ser válido. */
+export function parseInviteAccept(body: unknown): InviteAcceptInput {
+  if (body === undefined || body === null || (typeof body === 'object' && !Array.isArray(body) && Object.keys(body).length === 0)) return {}
+  const b = obj(body)
+  if (b.displayName === undefined || b.displayName === null) return {}
+  if (typeof b.displayName !== 'string' || b.displayName.length > 500) throw fail(['Nome inválido.'])
+  const problem = displayNameProblem(b.displayName)
+  if (problem) throw fail([problem])
+  return { displayName: normalizeDisplayName(b.displayName) }
 }
 
 export const PIPELINE_TEMPLATE_NAMES = ['vendas', 'servicos', 'pedidos', 'vazio'] as const

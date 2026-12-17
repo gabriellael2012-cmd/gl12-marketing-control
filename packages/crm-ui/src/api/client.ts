@@ -27,6 +27,7 @@ import type {
   ImportPreviewRequest,
   ImportPreviewResponse,
   Invite,
+  InviteAcceptInput,
   InviteAcceptResponse,
   InviteInput,
   InvitePreview,
@@ -272,7 +273,7 @@ export function createCrmClient(config: CrmClientConfig) {
       revoke: (id: Id) => del(`/invites/${enc(id)}`),
       /** Prévia do convite (empresa, papel, validade, e-mail mascarado) antes de aceitar. Não exige empresa. */
       preview: (code: string) => get<InvitePreview>(`/invites/${enc(code)}`, undefined, false),
-      accept: (code: string) => post<InviteAcceptResponse>(`/invites/${enc(code)}/accept`, {}, false),
+      accept: (code: string, input: InviteAcceptInput = {}) => post<InviteAcceptResponse>(`/invites/${enc(code)}/accept`, input, false),
     },
 
     audit: (after?: string) => get<Page<AuditEntry>>('/audit', { after }),

@@ -31,8 +31,8 @@ export default function Login() {
       }}
       onSignUp={
         fromInvite
-          ? async (email, password) => {
-              await signup(email, password)
+          ? async (email, password, displayName) => {
+              await signup(email, password, displayName)
               navigate(target, { replace: true })
             }
           : undefined

@@ -1,3 +1,4 @@
+import { displayNameProblem, DISPLAY_NAME_MAX, normalizeDisplayName } from '@gl12/crm-contract'
 import { Eye, EyeOff, MailCheck, Moon, Sun } from 'lucide-react'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { Button, Field, IconButton, InlineError, Input } from '../components/ui'
@@ -33,8 +34,8 @@ export function PasswordStrengthMeter({ password, email }: { password: string; e
 
 /**
  * Tela de entrada (e-mail e senha). Quem chama faz o login de verdade (Firebase Auth).
- *   - `onSignUp` (opcional) habilita "Criar conta" — usado para aceitar convites. Exige senha forte
- *     (mín. 12 caracteres, fora da lista de senhas comuns) e mostra a força.
+ *   - `onSignUp` (opcional) habilita "Criar conta" — usado para aceitar convites. Pede "Seu nome" (obrigatório,
+ *     validado; vira o displayName) e exige senha forte (mín. 12 caracteres, fora da lista de senhas comuns).
  *   - `onResetPassword` (opcional) habilita "Esqueci minha senha", com resposta sempre neutra.
  *   - `notice`: aviso no topo (ex.: sessão encerrada por inatividade).
  */
@@ -53,7 +54,7 @@ export function SignInScreen({
   subtitle?: ReactNode
   mark?: ReactNode
   onSignIn: (email: string, password: string) => Promise<void>
-  onSignUp?: (email: string, password: string) => Promise<void>
+  onSignUp?: (email: string, password: string, displayName: string) => Promise<void>
   onResetPassword?: (email: string) => Promise<void>
   initialMode?: 'signin' | 'signup'
   notice?: ReactNode
@@ -62,12 +63,13 @@ export function SignInScreen({
   const theme = useColorScheme()
   const [mode, setMode] = useState<Mode>(onSignUp ? initialMode : 'signin')
   const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [resetSent, setResetSent] = useState(false)
-  const [fieldErr, setFieldErr] = useState<{ email?: string; password?: string; confirm?: string }>({})
+  const [fieldErr, setFieldErr] = useState<{ name?: string; email?: string; password?: string; confirm?: string }>({})
   const [busy, setBusy] = useState(false)
 
   const go = (m: Mode) => {
@@ -83,6 +85,10 @@ export function SignInScreen({
     e.preventDefault()
     const fe: typeof fieldErr = {}
     const mail = email.trim()
+    if (mode === 'signup') {
+      const problem = displayNameProblem(name)
+      if (problem) fe.name = problem
+    }
     if (!EMAIL_RE.test(mail)) fe.email = 'Informe um e-mail válido.'
     if (mode !== 'reset') {
       if (!password) fe.password = 'Informe a senha.'
@@ -105,7 +111,7 @@ export function SignInScreen({
           if (isNetworkAuthError(err)) throw err
         }
         setResetSent(true)
-      } else if (mode === 'signup' && onSignUp) await onSignUp(mail, password)
+      } else if (mode === 'signup' && onSignUp) await onSignUp(mail, password, normalizeDisplayName(name))
       else await onSignIn(mail, password)
     } catch (err) {
       setError(authErrorMessage(err))
@@ -137,8 +143,13 @@ export function SignInScreen({
           </div>
         )}
         <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 shadow-subtle sm:p-7">
+          {mode === 'signup' && (
+            <Field label="Seu nome" required error={fieldErr.name} hint="É assim que a equipe vai ver você no CRM.">
+              {(p) => <Input {...p} autoComplete="name" maxLength={DISPLAY_NAME_MAX + 20} value={name} onChange={(e) => setName(e.target.value)} autoFocus />}
+            </Field>
+          )}
           <Field label="E-mail" error={fieldErr.email}>
-            {(p) => <Input {...p} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />}
+            {(p) => <Input {...p} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus={mode !== 'signup'} />}
           </Field>
           {mode !== 'reset' && (
             <Field label="Senha" error={fieldErr.password} hint={mode === 'signup' ? `Pelo menos ${PASSWORD_MIN} caracteres. Uma frase com palavras soltas é fácil de lembrar e difícil de adivinhar.` : undefined}>

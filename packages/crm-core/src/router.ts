@@ -11,6 +11,7 @@ import { PRIVATE_COMPANIES, type FixedCompany } from './editions.js'
 import { crmErrorHandler, rateLimiter } from './http.js'
 import { importService } from './importer.js'
 import { assertCan, assertRole, resolveActor } from './permissions.js'
+import { logError } from './log.js'
 import { pipelinesService } from './pipelines.js'
 import { createCompany, listCompanies } from './platform.js'
 import { auditEntry, crmRepo } from './repo.js'
@@ -19,7 +20,7 @@ import { suggestionsService } from './suggestions.js'
 import { tasksService } from './tasks.js'
 import { acceptInvite, previewInvite, teamService } from './team.js'
 import { AUDIT_COLLECTION, CrmError } from './types.js'
-import { parseContentSource } from './validate.js'
+import { parseContentSource, parseInviteAccept } from './validate.js'
 
 export type CrmRouterOptions = {
   db: Firestore
@@ -49,6 +50,8 @@ export type CrmRouterOptions = {
   wallClockMs?: () => number
   /** "Sair de todos os dispositivos": revoga os refresh tokens do usuário (Admin Auth `revokeRefreshTokens`). */
   revokeSessions?: (uid: string) => Promise<void>
+  /** v1.5 — grava o nome informado ao aceitar convite também no Firebase Auth (Admin Auth `updateUser`). */
+  updateDisplayName?: (uid: string, displayName: string) => Promise<void>
 }
 
 /** Rotas sensíveis com limite próprio de tentativas. */
@@ -133,7 +136,7 @@ export function createCrmRouter(opts: CrmRouterOptions) {
     if (!opts.revokeSessions) throw new CrmError(501, 'Indisponível neste servidor.')
     recent(req)
     const user = req.user!
-    await opts.revokeSessions(user.uid)
+    // Auditoria ANTES de revogar: se a gravação falhar, nada é revogado e a pessoa vê o erro (não fica ação sem registro).
     const companies = Object.keys(user.companyRoles).filter(allowed)
     if (companies.length) {
       const at = deps.now()
@@ -142,10 +145,18 @@ export function createCrmRouter(opts: CrmRouterOptions) {
         batch.create(deps.db.collection(AUDIT_COLLECTION).doc(), auditEntry({ uid: user.uid, companyId }, at, { action: 'update', collection: 'crm_sessions', docId: user.uid, before: null, after: { revokedAllDevices: true } }))
       await batch.commit()
     }
+    await opts.revokeSessions(user.uid)
     res.status(204).end()
   }))
   r.get('/invites/:code', h(async (req, res) => { res.json(await previewInvite(deps, req.user!, id(req, 'code'))) }))
-  r.post('/invites/:code/accept', h(async (req, res) => { res.json(await acceptInvite(deps, req.user!, id(req, 'code'))) }))
+  r.post('/invites/:code/accept', h(async (req, res) => {
+    const input = parseInviteAccept(req.body)
+    const out = await acceptInvite(deps, req.user!, id(req, 'code'), input)
+    // O nome já ficou na equipe (users/{uid}); no Auth é complemento: se falhar, registra e segue.
+    if (input.displayName && opts.updateDisplayName)
+      await opts.updateDisplayName(req.user!.uid, input.displayName).catch((e: unknown) => logError('updateDisplayName', e))
+    res.json(out)
+  }))
   r.get('/platform/companies', h(async (req, res) => { res.json({ items: await listCompanies(deps, req.user!) }) }))
   r.post('/platform/companies', h(async (req, res) => {
     if (deps.edition === 'universal' && deps.platformAdminUids.has(req.user!.uid)) recent(req)

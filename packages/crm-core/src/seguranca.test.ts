@@ -102,6 +102,26 @@ test('sair de todos os dispositivos: exige login recente, revoga as sessões do 
   assert.equal((await semSuporte.as('ges')('POST', '/session/revoke')).status, 501)
 })
 
+test('sair de todos os dispositivos: se a auditoria falhar, nada é revogado e a pessoa vê o erro', async () => {
+  const revogados: string[] = []
+  // banco de teste em que só o commit de lote falha (simula indisponibilidade ao gravar a auditoria)
+  const dbFalha = new Proxy(db, {
+    get(target, prop) {
+      if (prop === 'batch') return () => {
+        const b = target.batch()
+        return new Proxy(b, { get: (t, p) => (p === 'commit' ? async () => { throw new Error('falha simulada ao gravar') } : (Reflect.get(t, p) as (...a: unknown[]) => unknown).bind?.(t) ?? Reflect.get(t, p)) })
+      }
+      const v = Reflect.get(target, prop)
+      return typeof v === 'function' ? v.bind(target) : v
+    },
+  })
+  const s = await startTestServer({ edition: 'universal', db: dbFalha, revokeSessions: async (uid) => { revogados.push(uid) } })
+  const r = await s.as('adm2')('POST', '/session/revoke')
+  assert.equal(r.status, 500)
+  assert.ok(typeof r.body.error === 'string' && r.body.error.length > 0)
+  assert.deepEqual(revogados, [], 'não pode revogar sem registrar na auditoria')
+})
+
 test('limite próprio nas rotas sensíveis → 429 (leituras comuns não contam)', async () => {
   const s = await startTestServer({ edition: 'universal', rateLimit: { sensitivePer15Min: 2, writesPerMinute: 1000 }, revokeSessions: async () => {} })
   const st: number[] = []

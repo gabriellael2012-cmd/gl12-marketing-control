@@ -9,6 +9,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
   type User,
 } from 'firebase/auth'
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -43,9 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     markActivityNow() // o relógio de inatividade recomeça a cada login
   }, [])
 
-  const signup = useCallback(async (email: string, password: string) => {
+  const signup = useCallback(async (email: string, password: string, displayName: string) => {
     const cred = await createUserWithEmailAndPassword(requireAuth(), email, password)
     markActivityNow()
+    // "Seu nome" vira o displayName no Auth (a tela de aceitar convite também o grava na equipe).
+    try {
+      await updateProfile(cred.user, { displayName })
+    } catch {
+      /* não impede a conta; o nome é pedido de novo ao aceitar o convite */
+    }
     // E-mail de confirmação (no emulador nada é enviado: o link fica na API do emulador).
     try {
       await sendEmailVerification(cred.user)

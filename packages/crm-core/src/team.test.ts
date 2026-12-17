@@ -183,6 +183,32 @@ test('convite aceito ao mesmo tempo (vários cliques e duas contas com o mesmo e
   assert.equal(linhas.length, 1, 'uma única linha de aceite na auditoria')
 })
 
+test('aceitar convite com "Seu nome": validado, gravado na equipe e no Auth; atendente vê e-mail mascarado de quem não tem nome', async () => {
+  const nomes: Array<[string, string]> = []
+  const s = await startTestServer({ edition: 'universal', now: clock.now, updateDisplayName: async (uid, name) => { nomes.push([uid, name]) } })
+  const inv = (await adm('POST', '/members/invite', { email: 'comnome@teste.invalid', role: 'atendente' })).body
+  const aceitar = (body: unknown) => s.call(tokenFor('comnome', { name: undefined }), 'POST', `/invites/${inv.code}/accept`, body)
+  for (const ruim of ['', ' ', 'A', '12345', 'ana@teste.invalid', '<b>Ana</b>', 'x'.repeat(81), 42]) {
+    const r = await aceitar({ displayName: ruim })
+    assert.equal(r.status, 400, `nome ${JSON.stringify(ruim)} deveria ser recusado`)
+  }
+  assert.equal((await db.collection('crm_invites').doc(inv.id).get()).data()!.acceptedAt, undefined, 'nome inválido não gasta o convite')
+  assert.deepEqual(nomes, [])
+  const ok = await aceitar({ displayName: '  Ana   Teste Convite ' })
+  assert.equal(ok.status, 200, JSON.stringify(ok.body))
+  assert.equal((await db.collection('users').doc('comnome').get()).data()!.displayName, 'Ana Teste Convite')
+  assert.deepEqual(nomes, [['comnome', 'Ana Teste Convite']])
+  // conta antiga sem nome: o atendente recebe só o e-mail mascarado
+  await db.collection('users').doc('semnome').set({ email: 'sem.nome@teste.invalid', companyRoles: { 'e-a': 'gestor' }, companyIds: ['e-a'] })
+  const lista = (await at1('GET', '/members')).body.items as Array<Record<string, unknown>>
+  assert.deepEqual(lista.find((m) => m.uid === 'semnome'), { uid: 'semnome', displayName: null, emailHint: 's•••@teste.invalid' })
+  assert.deepEqual(lista.find((m) => m.uid === 'comnome'), { uid: 'comnome', displayName: 'Ana Teste Convite' })
+  assert.equal(JSON.stringify(lista).includes('sem.nome@'), false)
+  // admin/gestor continuam vendo o e-mail
+  assert.equal(((await ges('GET', '/members')).body.items as Array<Record<string, unknown>>).find((m) => m.uid === 'semnome')!.email, 'sem.nome@teste.invalid')
+  await db.collection('users').doc('semnome').delete()
+})
+
 test('auditoria (admin): paginada, mais recente primeiro; gestor 403; outra empresa não aparece', async () => {
   assert.equal((await ges('GET', '/audit')).status, 403)
   const p1 = await adm('GET', '/audit?limit=3')

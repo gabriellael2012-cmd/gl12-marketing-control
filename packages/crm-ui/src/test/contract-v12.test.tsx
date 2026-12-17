@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { rowStatus, rowsToCommit } from '../lib/import'
-import { baseRoutes, deal, json, renderCrm, session } from './utils'
+import { baseRoutes, deal, json, renderCrm, session, TEST_USER } from './utils'
 
 /** Contrato v1.2: prévia do convite, lista de empresas da plataforma, apagar valor do negócio, situação das linhas importadas. */
 
@@ -34,6 +34,29 @@ describe('Aceitar convite com prévia (GET /invites/:code)', () => {
     await user.click(screen.getByRole('button', { name: 'Aceitar convite' }))
     expect(await screen.findByRole('heading', { name: 'Convite aceito' })).toBeInTheDocument()
     expect(find('POST', '/invites/CODIGO-TESTE-1/accept')).toHaveLength(1)
+    expect(find('POST', '/invites/CODIGO-TESTE-1/accept')[0]!.body).toEqual({ displayName: TEST_USER.displayName }) // nome da conta, já preenchido
+  })
+
+  it('"Seu nome" é obrigatório e validado antes de aceitar; vai no corpo do aceite', async () => {
+    const user = userEvent.setup()
+    const { find } = renderCrm({
+      routes: { ...baseRoutes('admin', []), 'GET /session': session([]), 'GET /invites/:code': preview(), 'POST /invites/:code/accept': json(200, { companyId: 'c9', role: 'atendente' }) },
+      path: '/crm/convite/CODIGO-TESTE-1',
+      config: { user: { ...TEST_USER, displayName: null } },
+    })
+    const nome = await screen.findByLabelText(/Seu nome/)
+    expect(nome).toHaveValue('')
+    await user.click(screen.getByRole('button', { name: 'Aceitar convite' }))
+    expect(await screen.findByText('Informe o seu nome.')).toBeInTheDocument()
+    await user.type(nome, '123')
+    await user.click(screen.getByRole('button', { name: 'Aceitar convite' }))
+    expect(await screen.findByText('O nome precisa ter letras.')).toBeInTheDocument()
+    expect(find('POST', '/invites/CODIGO-TESTE-1/accept')).toHaveLength(0)
+    await user.clear(nome)
+    await user.type(nome, ' Nova   Pessoa Teste ')
+    await user.click(screen.getByRole('button', { name: 'Aceitar convite' }))
+    expect(await screen.findByRole('heading', { name: 'Convite aceito' })).toBeInTheDocument()
+    expect(find('POST', '/invites/CODIGO-TESTE-1/accept')[0]!.body).toEqual({ displayName: 'Nova Pessoa Teste' })
   })
 
   it.each([

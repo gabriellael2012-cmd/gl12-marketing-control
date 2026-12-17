@@ -9,6 +9,10 @@ import { useCompany, useCrmConfig } from '../context/crm-context'
 import { formatDateShort, formatPhone } from '../lib/format'
 import { can } from '../lib/permissions'
 import { useDebounced } from '../lib/useDebounced'
+import { memberLabel } from '../lib/member'
+
+/** Páginas vazias seguidas que a tela busca sozinha antes de perguntar se continua. */
+export const AUTO_SEARCH_PAGES = 5
 
 export function ContactsScreen() {
   const { path, user } = useCrmConfig()
@@ -54,6 +58,25 @@ export function ContactsScreen() {
 
   const list = useContactsInfinite(filters)
   const items = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data])
+  // Com filtros combinados o servidor lê no máximo 1000 contatos por página: uma página pode vir vazia e ainda
+  // ter `next`. Continua sozinho até AUTO_SEARCH_PAGES páginas vazias seguidas; depois a pessoa decide.
+  const pages = list.data?.pages ?? []
+  let emptyTail = 0
+  for (let i = pages.length - 1; i >= 0 && pages[i]!.items.length === 0; i--) emptyTail++
+  const filtersKey = JSON.stringify(filters)
+  const [searchBudget, setSearchBudget] = useState({ key: filtersKey, pages: AUTO_SEARCH_PAGES })
+  const budget = searchBudget.key === filtersKey ? searchBudget.pages : AUTO_SEARCH_PAGES
+  const canAutoSearch = list.hasNextPage && emptyTail > 0 && emptyTail < budget && !list.isPlaceholderData && !list.isError
+  const { fetchNextPage, isFetchingNextPage } = list
+  useEffect(() => {
+    if (canAutoSearch && !isFetchingNextPage) void fetchNextPage()
+  }, [canAutoSearch, isFetchingNextPage, fetchNextPage, pages.length])
+  const searching = items.length === 0 && list.hasNextPage && (canAutoSearch || isFetchingNextPage)
+  const searchPaused = items.length === 0 && list.hasNextPage && !searching
+  const continueSearching = () => {
+    setSearchBudget({ key: filtersKey, pages: emptyTail + AUTO_SEARCH_PAGES })
+    void fetchNextPage()
+  }
   const sourceName = useMemo(() => new Map((sources.data ?? []).map((s) => [s.id, s.name])), [sources.data])
 
   return (
@@ -137,7 +160,7 @@ export function ContactsScreen() {
               .filter((m) => m.uid !== user.uid)
               .map((m) => (
                 <option key={m.uid} value={m.uid}>
-                  {m.displayName || m.email}
+                  {memberLabel(m, 'Membro')}
                 </option>
               ))}
           </Select>
@@ -155,6 +178,22 @@ export function ContactsScreen() {
           <ListSkeleton />
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        ) : searching ? (
+          <div role="status" className="flex items-center justify-center gap-2 px-5 py-12 text-sm text-muted">
+            <Search className="size-4" aria-hidden /> Procurando…
+          </div>
+        ) : searchPaused ? (
+          <EmptyState
+            icon={<Search aria-hidden />}
+            title="Ainda não encontramos"
+            description="Já olhamos uma boa parte dos contatos e nada combinou com a busca e os filtros até agora. Ainda há contatos para olhar."
+            actions={
+              <>
+                <Button variant="primary" onClick={continueSearching}>Continuar procurando</Button>
+                <Button onClick={clearAll}>Limpar busca e filtros</Button>
+              </>
+            }
+          />
         ) : items.length === 0 ? (
           hasAnyFilter ? (
             <EmptyState icon={<Search aria-hidden />} title="Nenhum contato encontrado" description="Nada corresponde à busca ou aos filtros." actions={<Button onClick={clearAll}>Limpar busca e filtros</Button>} />
@@ -243,7 +282,7 @@ export function ContactsScreen() {
           </>
         )}
       </Card>
-      {list.hasNextPage && (
+      {list.hasNextPage && items.length > 0 && (
         <div className="mt-4 flex justify-center">
           <Button onClick={() => void list.fetchNextPage()} loading={list.isFetchingNextPage}>
             Carregar mais

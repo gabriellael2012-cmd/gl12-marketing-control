@@ -79,7 +79,13 @@ describe('tela de entrada: esqueci minha senha e cadastro', () => {
     expect(screen.getByTestId('password-strength')).toHaveTextContent(/Força: (Muito fraca|Fraca)/)
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
     expect(await screen.findByText('Essa senha é muito comum. Escolha outra.')).toBeInTheDocument()
+    expect(screen.getByText('Informe o seu nome.')).toBeInTheDocument() // "Seu nome" é obrigatório
     expect(onSignUp).not.toHaveBeenCalled()
+    await user.type(screen.getByLabelText(/Seu nome/), 'ana@exemplo.test')
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }))
+    expect(await screen.findByText(/Use só o seu nome/)).toBeInTheDocument()
+    await user.clear(screen.getByLabelText(/Seu nome/))
+    await user.type(screen.getByLabelText(/Seu nome/), '  Pessoa   Teste ')
 
     await user.clear(screen.getByLabelText('Senha'))
     await user.type(screen.getByLabelText('Senha'), 'Tr3s-Gatos.Azuis-no-Telhado')
@@ -92,7 +98,7 @@ describe('tela de entrada: esqueci minha senha e cadastro', () => {
     await user.clear(screen.getByLabelText('Repita a senha'))
     await user.type(screen.getByLabelText('Repita a senha'), 'Tr3s-Gatos.Azuis-no-Telhado')
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
-    await waitFor(() => expect(onSignUp).toHaveBeenCalledWith('pessoa.teste@exemplo.test', 'Tr3s-Gatos.Azuis-no-Telhado'))
+    await waitFor(() => expect(onSignUp).toHaveBeenCalledWith('pessoa.teste@exemplo.test', 'Tr3s-Gatos.Azuis-no-Telhado', 'Pessoa Teste'))
   })
 
   it('aviso de saída (inatividade) aparece na entrada', () => {

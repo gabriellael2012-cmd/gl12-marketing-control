@@ -37,8 +37,8 @@ export default function Login() {
         await login(email, password)
         navigate(target, { replace: true })
       }}
-      onSignUp={async (email, password) => {
-        await signup(email, password)
+      onSignUp={async (email, password, displayName) => {
+        await signup(email, password, displayName)
         navigate(target, { replace: true })
       }}
       onResetPassword={resetPassword}

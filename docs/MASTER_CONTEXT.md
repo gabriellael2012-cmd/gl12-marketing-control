@@ -131,3 +131,4 @@ Nenhuma etapa além da Primeira foi iniciada.
 - Atendente não recebe mais o e-mail dos colegas (só nome). Apagar contato (LGPD) leva também as decisões de sugestões. Auditoria mascara o texto do consentimento e o motivo de perda.
 - `TRUST_PROXY` virou número de saltos (Hosting → Cloud Run: em geral 2, confirmar no 1º deploy). Site: `no-cache` em tudo menos `/assets`.
 - **Pendente do dono antes de publicar:** rodar `create-first-user` com as 3 empresas (o usuário real está no formato antigo, sem GL12 Consulting) e atualizar `csv-parse` para 7.x à mão — ver `CRM_SEGURANCA.md`.
+- (v1.5) Criar conta/aceitar convite pede "Seu nome" (vira o nome na equipe e no login); colega antigo sem nome aparece ao atendente pelo e-mail mascarado. Lista de contatos continua a busca sozinha quando o servidor devolve página vazia com continuação ("Procurando…" / "Continuar procurando") e não recarrega ao voltar o foco da janela.

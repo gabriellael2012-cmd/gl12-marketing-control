@@ -7,6 +7,7 @@ import path from 'node:path'
 import {
   api,
   completePasswordReset,
+  authDisplayName,
   confirmPasswordIfAsked,
   crmPath,
   lastOob,
@@ -294,7 +295,10 @@ export function defineCommonFlows(ctx) {
     await p2.getByLabel('Senha', { exact: true }).fill('senha123456789')
     await p2.getByLabel('Repita a senha').fill('senha123456789')
     await p2.getByRole('button', { name: 'Criar conta' }).click()
+    await p2.getByText('Informe o seu nome.').waitFor() // "Seu nome" é obrigatório
     await p2.getByText('Essa senha é muito comum. Escolha outra.').waitFor()
+    const nome = `Atendente Teste E2E ${tag}`
+    await p2.getByLabel(/Seu nome/).fill(nome)
     await p2.getByLabel('Senha', { exact: true }).fill(PASSWORD)
     await p2.getByLabel('Repita a senha').fill(PASSWORD)
     await p2.getByTestId('password-strength').getByText(/Boa|Forte/).waitFor()
@@ -314,8 +318,13 @@ export function defineCommonFlows(ctx) {
     await p2.getByRole('button', { name: 'Já confirmei' }).click()
     await p2.getByRole('heading', { name: /convidou você/ }).waitFor()
     await p2.locator('dd', { hasText: 'Atendente' }).waitFor()
+    assert.equal(await p2.getByLabel(/Seu nome/).inputValue(), nome, 'o nome da criação da conta já vem preenchido')
     await p2.getByRole('button', { name: 'Aceitar convite' }).click()
     await p2.getByRole('heading', { name: 'Convite aceito' }).waitFor()
+    // o nome ficou na equipe (o admin vê) e no Auth
+    const equipe = await api(await signInRest(ctx.admin.email), 'GET', '/members', { company: ctx.companyId })
+    assert.equal(equipe.body.items.find((m) => m.email === email)?.displayName, nome)
+    assert.equal(await authDisplayName(email), nome)
     await p2.getByRole('button', { name: 'Abrir o CRM' }).click()
 
     // o que o atendente NÃO vê/faz

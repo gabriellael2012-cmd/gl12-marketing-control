@@ -354,13 +354,31 @@ export type CompanySettings = {
 export type CompanySettingsPatch = Partial<CompanySettings>
 
 export type Member = { uid: string; email: string | null; displayName: string | null; role: Role; joinedAt?: ISODate }
-/** v1.4 — o que o ATENDENTE recebe em GET /members: só uid e nome (sem e-mail nem papel). */
-export type MemberSummary = { uid: string; displayName: string | null }
+/**
+ * v1.4 — o que o ATENDENTE recebe em GET /members: só uid e nome (sem e-mail nem papel).
+ * v1.5 — `emailHint` (ex.: "m•••@dominio.com") só quando a pessoa não tem nome cadastrado (contas antigas).
+ */
+export type MemberSummary = { uid: string; displayName: string | null; emailHint?: string }
 /** v1.4 — item de GET /members: Member completo para admin/gestor; MemberSummary (sem os demais campos) para atendente. */
 export type MemberListItem = MemberSummary & Partial<Omit<Member, 'uid' | 'displayName'>>
 /** POST /members/invite — gera um código/link de convite para COPIAR (o sistema não envia e-mail). Válido 7 dias. */
 export type InviteInput = { email: string; role: Role }
 export type Invite = ServerFields & { email: string; role: Role; code: string; expiresAt: ISODate; acceptedBy?: string; acceptedAt?: ISODate; revoked?: boolean }
+/** v1.5 — corpo de POST /invites/:code/accept: o nome da pessoa (vira o displayName no Auth e na equipe). */
+export type InviteAcceptInput = { displayName?: string }
+export const DISPLAY_NAME_MIN = 2
+export const DISPLAY_NAME_MAX = 80
+/** v1.5 — "Seu nome": espaços normalizados. Use junto com displayNameProblem. */
+export const normalizeDisplayName = (raw: string) => raw.normalize('NFC').replace(/\s+/g, ' ').trim()
+/** v1.5 — validação do nome (tela e servidor): devolve a mensagem do problema ou null se estiver ok. */
+export function displayNameProblem(raw: string): string | null {
+  const name = normalizeDisplayName(raw)
+  if (!name) return 'Informe o seu nome.'
+  if (name.length < DISPLAY_NAME_MIN || name.length > DISPLAY_NAME_MAX) return `O nome deve ter de ${DISPLAY_NAME_MIN} a ${DISPLAY_NAME_MAX} caracteres.`
+  if (!/\p{L}/u.test(name)) return 'O nome precisa ter letras.'
+  if (/[@<>\p{Cc}]/u.test(name)) return 'Use só o seu nome (sem e-mail ou símbolos como @, < e >).'
+  return null
+}
 /** POST /invites/:code/accept — usuário logado com o MESMO e-mail do convite entra na empresa. */
 export type InviteAcceptResponse = { companyId: Id; role: Role }
 
@@ -470,7 +488,7 @@ export type AuditEntry = {
   POST   /members/invite                  → 201 Invite (admin; v1.4 login recente)
   DELETE /invites/:id                     → 204 (admin; revoga)
   GET    /invites/:code                   → InvitePreview (v1.2; qualquer usuário logado; não exige empresa)
-  POST   /invites/:code/accept            → InviteAcceptResponse (qualquer usuário logado; não exige empresa)
+  POST   /invites/:code/accept            → InviteAcceptResponse (qualquer usuário logado; não exige empresa; v1.5 corpo InviteAcceptInput)
   GET    /audit?after=                    → Page<AuditEntry> (admin)
   GET    /platform/companies              → { items: PlatformCompany[] } (v1.2; universal; admin da plataforma; mais recentes primeiro)
   POST   /platform/companies              → 201 CompanyCreateResponse (universal; admin da plataforma)
@@ -489,3 +507,6 @@ export type AuditEntry = {
 // 2026-12-17  v1.4 (revisão) — POST /members/invite exige login recente; POST /session/revoke passa a exigir de fato
 //             (já estava documentado) e gera auditoria (collection 'crm_sessions'); GET /members devolve
 //             MemberListItem (atendente: só uid + nome, sem e-mail); + tipos MemberSummary e MemberListItem.
+// 2026-12-17  v1.5 (revisão, só aditivo) — POST /invites/:code/accept aceita { displayName } (InviteAcceptInput;
+//             validado por displayNameProblem; grava o nome na equipe e no Auth); MemberSummary.emailHint? para o
+//             atendente quando o colega não tem nome (e-mail mascarado, nunca o e-mail inteiro).

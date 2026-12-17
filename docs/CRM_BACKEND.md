@@ -114,8 +114,12 @@ exata (telefone, e-mail ou @) → dono (no atendente, `ownerId in [ele, '']`) �
 por nome (prefixo) vai sempre ao Firestore como intervalo em `searchName`. Assim bastam os 8 índices
 `companyId + <campo> + searchName` que já existem. Com filtro em memória, cada página lê em lotes de 200 e para
 em no máximo **1000 documentos lidos por página** (`CONTACT_SCAN`); se o teto chegar antes de completar a página,
-a resposta traz o que achou e um `next` que continua do ponto em que parou (nada é perdido nem repetido; a tela
-só mostra "carregar mais"). O teste `src/indices.test.ts` monta **todas** as combinações de filtros para admin e
+a resposta traz o que achou (pode ser uma página **vazia**) e um `next` que continua do ponto em que parou (nada
+é perdido nem repetido). Página vazia com `next` **não** quer dizer "nada encontrado": a tela continua buscando
+sozinha ("Procurando…") por até 5 páginas vazias seguidas e, se ainda houver `next`, mostra "Ainda não
+encontramos" com o botão "Continuar procurando"; "Nenhum contato encontrado" só aparece quando não há mais `next`.
+A consulta da lista na tela não recarrega ao voltar o foco para a janela e fica válida por 2 min; criar, editar,
+apagar e importar contatos a atualizam na hora. O teste `src/indices.test.ts` monta **todas** as combinações de filtros para admin e
 atendente (360 consultas de contatos), confere que cada uma usa índice exato e devolve exatamente o resultado
 esperado, testa a paginação com lotes e teto pequenos, e faz o mesmo levantamento para negócios (só igualdades,
 ordem pelo id: nenhum índice composto), tarefas (todos os escopos × dono × contato), sugestões e painel.
@@ -156,8 +160,14 @@ ordem pelo id: nenhum índice composto), tarefas (todos os escopos × dono × co
 - **Importação (v1.2)**: cada linha da prévia traz `status` (`valid`/`duplicate`/`invalid`); `ok: true` também em
   duplicado (a linha é válida, mas nunca é gravada: com `skipDuplicates` é pulada, sem ele vira erro).
 - **Último admin**: mudar papel/remover que deixaria a empresa sem admin → 409 (em transação).
-- **Equipe (v1.4)**: `GET /members` devolve o membro completo para admin/gestor; para o atendente, só `uid` e
-  nome (sem e-mail nem papel). `POST /members/invite` exige login recente.
+- **Equipe (v1.4/v1.5)**: `GET /members` devolve o membro completo para admin/gestor; para o atendente, só `uid` e
+  nome (sem e-mail nem papel) e, para contas antigas sem nome, `emailHint` com o e-mail mascarado (`m•••@dominio`).
+  `POST /members/invite` exige login recente. Ao criar a conta e ao aceitar o convite, a tela pede "Seu nome"
+  (obrigatório; 2 a 80 caracteres, com letras, sem @ < >, validado também no servidor por `displayNameProblem` do
+  contrato); o nome vai no corpo de `POST /invites/:code/accept` e é gravado em `users/{uid}` e no Firebase Auth
+  (`updateDisplayName`, que usa `updateUser` do Admin SDK; se só essa parte falhar, o aceite vale e o erro vai ao log).
+- **Sair de todos os aparelhos**: a linha de auditoria é gravada ANTES de revogar; se a gravação falhar, nada é
+  revogado e a pessoa vê o erro.
 - **Funil × negócio (v1.4)**: editar o funil (contar negócios nas etapas removidas e gravar) e criar/mover
   negócio (conferir a etapa no funil e gravar) rodam em transações que leem o mesmo funil (`repo.transaction`):
   se as duas coisas acontecem ao mesmo tempo, uma delas é repetida com o estado novo e nunca sobra negócio numa

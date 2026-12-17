@@ -30,6 +30,8 @@ export function createApp(fb: FirebaseFromEnv, env: NodeJS.ProcessEnv = process.
       recentLoginMaxAgeSec: recentLoginMaxAge(env.RECENT_LOGIN_MAX_AGE_SEC),
       // "Sair de todos os dispositivos" (POST /api/crm/session/revoke)
       revokeSessions: (uid) => fb.auth.revokeRefreshTokens(uid),
+      // Nome informado ao aceitar convite também no Firebase Auth (v1.5).
+      updateDisplayName: async (uid, displayName) => { await fb.auth.updateUser(uid, { displayName }) },
     }))
   } else {
     app.use('/api', (_req, res) => { res.status(503).json({ error: 'Autenticação não configurada no servidor.' }) })

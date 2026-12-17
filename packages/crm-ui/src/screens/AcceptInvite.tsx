@@ -1,12 +1,12 @@
-import type { InvitePreview } from '@gl12/crm-contract'
+import { displayNameProblem, DISPLAY_NAME_MAX, normalizeDisplayName, type InvitePreview } from '@gl12/crm-contract'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MailCheck } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CrmApiError } from '../api/client'
 import { keys } from '../api/hooks'
 import { CompanyMark, type CrmBranding } from '../components/CompanyMark'
-import { Button, Card, ErrorState, InlineError, Skeleton } from '../components/ui'
+import { Button, Card, ErrorState, Field, InlineError, Input, Skeleton } from '../components/ui'
 import { lastCompanyKey, useCrmConfig } from '../context/crm-context'
 import { BareLayout } from '../layout/AppShell'
 import { formatDateTime } from '../lib/format'
@@ -35,8 +35,11 @@ export function AcceptInviteScreen() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const preview = useQuery({ queryKey: ['crm', 'invite', code], queryFn: () => client.invites.preview(code), enabled: Boolean(code), retry: false })
+  // "Seu nome" (obrigatório): vira o nome da pessoa na equipe e no login (quem criou a conta agora já o informou)
+  const [name, setName] = useState(user.displayName ?? '')
+  const [nameError, setNameError] = useState<string | null>(null)
   const accept = useMutation({
-    mutationFn: () => client.invites.accept(code),
+    mutationFn: () => client.invites.accept(code, { displayName: normalizeDisplayName(name) }),
     onSuccess: async (res) => {
       storage.set(lastCompanyKey(edition, user.uid), res.companyId)
       await qc.invalidateQueries({ queryKey: keys.session })
@@ -125,6 +128,13 @@ export function AcceptInviteScreen() {
           <dt className="text-muted">Vale até</dt>
           <dd className="text-fg">{formatDateTime(p.expiresAt)}</dd>
         </dl>
+        {canAccept && (
+          <div className="mt-4">
+            <Field label="Seu nome" required error={nameError ?? undefined} hint="É assim que a equipe vai ver você no CRM.">
+              {(fp) => <Input {...fp} autoComplete="name" maxLength={DISPLAY_NAME_MAX + 20} value={name} onChange={(e) => { setName(e.target.value); setNameError(null) }} />}
+            </Field>
+          </div>
+        )}
         {blocked && (
           <div className="mt-4">
             <InlineError>{blocked}</InlineError>
@@ -137,7 +147,13 @@ export function AcceptInviteScreen() {
         )}
         <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
           {canAccept ? (
-            <Button variant="primary" className="sm:flex-1" loading={accept.isPending} onClick={() => accept.mutate()}>
+            <Button variant="primary" className="sm:flex-1" loading={accept.isPending}
+              onClick={() => {
+                const problem = displayNameProblem(name)
+                setNameError(problem)
+                if (!problem) accept.mutate()
+              }}
+            >
               Aceitar convite
             </Button>
           ) : p.blocker === 'already_member' || p.status === 'accepted' ? (

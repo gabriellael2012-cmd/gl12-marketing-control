@@ -13,6 +13,7 @@ import { ConfirmDialog, Dialog, Sheet } from './Dialog'
 import { useToast } from './toast-context'
 import { Badge, Button, ErrorState, Field, InlineError, Input, Select, Skeleton } from './ui'
 import { useOnChange } from '../lib/useOnChange'
+import { memberLabel } from '../lib/member'
 
 type DealFormValues = { title: string; value: string; productInterest: string; expectedCloseDate: string; ownerId: string }
 
@@ -58,7 +59,7 @@ function DealFields({ v, set, errors, showValue }: { v: DealFormValues; set: (k:
                 .filter((m) => m.uid !== user.uid)
                 .map((m) => (
                   <option key={m.uid} value={m.uid}>
-                    {m.displayName || m.email}
+                    {memberLabel(m, 'Membro')}
                   </option>
                 ))}
             {v.ownerId && v.ownerId !== user.uid && !(members.data ?? []).some((m) => m.uid === v.ownerId) && <option value={v.ownerId}>Outro membro</option>}

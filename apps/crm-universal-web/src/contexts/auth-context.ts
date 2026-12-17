@@ -5,8 +5,8 @@ export type AuthContextValue = {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
-  /** Criar conta com e-mail e senha (para aceitar convite) e enviar o e-mail de confirmação. */
-  signup: (email: string, password: string) => Promise<void>
+  /** Criar conta com nome, e-mail e senha (para aceitar convite) e enviar o e-mail de confirmação. */
+  signup: (email: string, password: string, displayName: string) => Promise<void>
   /** "Esqueci minha senha": o Firebase envia o link (se a conta existir; a tela responde sempre igual). */
   resetPassword: (email: string) => Promise<void>
   /** Reenviar o e-mail de confirmação. */
