@@ -4,12 +4,14 @@ export { createCrmRouter, type CrmRouterOptions } from './router.js'
 export { createRequireAuth, userFromDoc, type VerifiedToken, type VerifyIdToken } from './auth.js'
 export { applyHttpHardening, cors, crmErrorHandler, parseOrigins, rateLimiter, securityHeaders, DEV_ORIGINS } from './http.js'
 export { initFirebaseFromEnv, parseServiceAccount, parseUidList, type FirebaseFromEnv } from './firebase-env.js'
-export { PRIVATE_COMPANIES, PIPELINE_TEMPLATES, PRIVATE_PIPELINE_SUGGESTIONS, type FixedCompany } from './editions.js'
-export { seedPrivateCompanies, createCompany } from './platform.js'
+export { PRIVATE_COMPANIES, PIPELINE_TEMPLATES, PRIVATE_PIPELINE_SUGGESTIONS, PRIVATE_LOST_REASONS, type FixedCompany } from './editions.js'
+export { PRIVATE_FUNNEL_PROPOSALS, type FunnelProposal, type FunnelStageProposal } from './funis-privados.js'
+export { seedPrivateCompanies, createCompany, provisionCompany } from './platform.js'
 export { can, assertCan, resolveActor, rolesFromUserDoc, isRole, visibleTo, type Action } from './permissions.js'
 export { crmRepo, maskForAudit, PII_MASK, type CrmRepo } from './repo.js'
 export { rolesWrite } from './team.js'
 export { businessDayBounds } from './time.js'
+export { parseCompanyCreate } from './validate.js'
 export {
   AUDIT_COLLECTION,
   CRM_COLLECTIONS,

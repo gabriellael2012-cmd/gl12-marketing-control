@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "CRM Universal — interface (white-label)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "@gl12/crm-ui": "*",
     "firebase": "^13.1.0",

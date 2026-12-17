@@ -18,10 +18,18 @@ Responder, por empresa e sem planilha solta: **quem é o contato, em que etapa e
 | `crm_tasks` | próximos passos e lembretes | `contactId`/`dealId`, título, vencimento, responsável, status (aberta/feita) |
 | `crm_audit` | auditoria, só inserção | quem, quando, o quê, antes/depois |
 
-Funis iniciais **sugeridos** (editáveis, ainda a confirmar com o usuário — nada é fato do negócio):
-- **GL12 Studios:** Novo contato → Conversa iniciada → Proposta enviada → Negociação → Fechado / Perdido.
-- **GL12 Consulting:** Novo contato → Diagnóstico agendado → Diagnóstico feito → Proposta → Fechado / Perdido.
-- **SurgiLar:** Novo contato → Atendimento → Orçamento enviado → Negociação → Venda / Perdido.
+Funis do CRM Privado: **aprovados pelo dono em 17/12/2026**, exatamente como escritos em `docs/crm-funis/`
+(etapas, critério de entrada, dias parado por etapa, mensagens de lembrete e motivos de perda). Detalhes e
+justificativas em cada arquivo:
+- **GL12 Studios** (`docs/crm-funis/gl12-studios.md`): Novo contato → Em conversa → Briefing → Proposta enviada → Negociação → Aguardando início → Fechado / Perdido.
+- **GL12 Consulting** (`docs/crm-funis/gl12-consulting.md`): Novo contato → Diagnóstico agendado → Diagnóstico feito → Proposta enviada → Negociação → Contrato enviado → Fechado / Perdido.
+- **SurgiLar** (`docs/crm-funis/surgilar.md`): Novo contato → Em atendimento → Orçamento enviado → Fechando o pedido → Pedido confirmado → Entregue (ganho) / Perdido.
+
+O seed grava esses funis com `suggested: false` e os motivos de perda nas configurações de cada empresa. Funil
+que já existe não é sobrescrito; depois o dono edita no app. A regra "proposta sem retorno" reconhece as etapas
+"Proposta enviada" e "Orçamento enviado" pelo nome. Funis antigos (sugestão anterior, provisória):
+Studios Novo contato → Conversa iniciada → Proposta enviada → Negociação; Consulting … → Proposta; SurgiLar
+… → Atendimento → Orçamento enviado → Negociação → Venda.
 
 ## 2.1 Origem por vídeo (incluído em 16/12)
 - Cada contato pode ter, além do canal (Instagram, WhatsApp, indicação…), o **conteúdo de origem**: de qual vídeo/post ele veio, escolhido numa lista da empresa (`crm_content_sources`). Também pode ficar "não sei".
@@ -81,7 +89,7 @@ Cada fase termina com testes automatizados, uma checagem manual e um resumo em p
 Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exige abrir o código de qualquer versão modificada oferecida a terceiros, então **não** servem de base para um produto fechado). O plano é **criar sobre a nossa stack** (React + Express + Firestore), usando o atomic-crm só como **referência de telas e fluxo**, sem copiar código sem revisão de licença.
 
 ## 11. Pendente de confirmação (nada disso foi assumido)
-- Etapas reais dos funis de cada marca.
+- ~~Etapas reais dos funis de cada marca.~~ Aprovadas em 17/12/2026 (`docs/crm-funis/`).
 - Campos obrigatórios do contato por marca (ex.: Consulting pede segmento e tamanho da empresa?).
 - Quem usa o sistema (só você, ou equipe?) e os papéis de cada um.
 - Origens de lead que vocês realmente têm (Instagram, WhatsApp, indicação, site…).
@@ -131,6 +139,9 @@ Decisão do usuário em 17/12: dois CRMs (privado e universal) sobre o mesmo nú
 - **Testes:** `cd apps/api && PATH=$PWD/node_modules/.bin:$PWD/../../node_modules/.bin:$PATH npm test` →
   74 passando (núcleo, servidor privado com token REAL do emulador de Auth, servidor universal, regras).
   Cada arquivo confere que as consultas feitas têm índice em `firestore.indexes.json`.
-- **Ainda pendente de confirmação do usuário:** etapas reais e prazos por etapa; textos de mensagem; se o
-  atendente deve ver o painel; exigência de e-mail verificado nos convites; modelo de entrega/cobrança da universal.
+- **Decidido em 17/12/2026:** atendente vê o painel (só os próprios números e os sem dono); aceitar convite exige
+  e-mail verificado para todos, menos os uids de `EMAIL_VERIFICATION_EXEMPT_UIDS` (o dono); funis da privada
+  aprovados (`docs/crm-funis/`, aplicados no seed); "Universal" é a base para montar o CRM de cada cliente
+  (`docs/PLAYBOOK_NOVO_CRM.md`, script `novo-cliente`).
+- **Ainda pendente:** modelo de entrega/cobrança dos CRMs de clientes.
 

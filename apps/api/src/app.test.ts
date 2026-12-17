@@ -41,7 +41,8 @@ before(async () => {
   const dono = await fb.auth.createUser({ email: 'dono@teste.invalid', password: 'senha-de-teste-123', emailVerified: true, displayName: 'Dono Teste' })
   await fb.db.collection('users').doc(dono.uid).set({ email: 'dono@teste.invalid', companyRoles: { 'gl12-studios': 'admin', surgilar: 'gestor' }, companyIds: ['gl12-studios', 'surgilar'] })
   donoToken = await signIn('dono@teste.invalid', 'senha-de-teste-123')
-  server = createApp(fb, { NODE_ENV: 'test' }).listen(0)
+  await fb.auth.createUser({ uid: 'dono-isento', email: 'isento@teste.invalid', password: 'senha-de-teste-123', emailVerified: false })
+  server = createApp(fb, { NODE_ENV: 'test', EMAIL_VERIFICATION_EXEMPT_UIDS: 'dono-isento' }).listen(0)
   await new Promise<void>((r) => server.once('listening', () => r()))
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
@@ -101,6 +102,19 @@ test('convite ponta a ponta com token real: usuário novo entra na empresa só c
   assert.deepEqual(ok.body, { companyId: 'gl12-studios', role: 'atendente' })
   assert.equal((await api(t, 'GET', '/api/crm/contacts')).status, 200) // agora tem uma empresa
   assert.equal((await api(t, 'GET', '/api/crm/contacts', undefined, { 'x-company-id': 'surgilar' })).status, 403)
+})
+
+test('e-mail verificado ao aceitar convite (também no emulador): só o uid isento (dono) dispensa', async () => {
+  if (!fb.ok) return
+  const h = { 'x-company-id': 'gl12-studios' }
+  const invA = await api(donoToken, 'POST', '/api/crm/members/invite', { email: 'nao.verificado@teste.invalid', role: 'gestor' }, h)
+  const invB = await api(donoToken, 'POST', '/api/crm/members/invite', { email: 'isento@teste.invalid', role: 'admin' }, h)
+  await fb.auth.createUser({ email: 'nao.verificado@teste.invalid', password: 'senha-de-teste-123', emailVerified: false })
+  const recusado = await api(await signIn('nao.verificado@teste.invalid', 'senha-de-teste-123'), 'POST', `/api/crm/invites/${invA.body.code}/accept`)
+  assert.equal(recusado.status, 403)
+  assert.match(recusado.body.error, /Confirme o seu e-mail/)
+  const isento = await api(await signIn('isento@teste.invalid', 'senha-de-teste-123'), 'POST', `/api/crm/invites/${invB.body.code}/accept`)
+  assert.deepEqual(isento.body, { companyId: 'gl12-studios', role: 'admin' })
 })
 
 test('limites: corpo grande demais → 413; JSON inválido → 400; rota desconhecida → 404 em JSON', async () => {

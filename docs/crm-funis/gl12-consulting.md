@@ -1,6 +1,8 @@
 # Funil de vendas do CRM: GL12 Consulting (proposta)
 
-Status: **proposta para aprovação do dono, 17/12/2026.** Nada aqui foi aplicado no sistema. O funil que hoje vem do seed (`packages/crm-core/src/editions.ts`, `PRIVATE_PIPELINE_SUGGESTIONS['gl12-consulting']`) continua o mesmo até você aprovar e alguém editar em Configurações ou no seed.
+> **Aprovado pelo dono em 17/12/2026**, exatamente como está abaixo (etapas, prazos, mensagens e motivos de perda). Aplicado como funil padrão do CRM Privado: `packages/crm-core/src/funis-privados.ts` + seed (`suggested: false`). O teste `funis-privados.test.ts` confere que o bloco json deste arquivo e o código são iguais. Depois disso, o dono pode editar o funil no app (Configurações); o seed não sobrescreve.
+
+Status anterior à aprovação (histórico): **proposta para aprovação do dono, 17/12/2026.** Nada aqui foi aplicado no sistema. O funil que hoje vem do seed (`packages/crm-core/src/editions.ts`, `PRIVATE_PIPELINE_SUGGESTIONS['gl12-consulting']`) continua o mesmo até você aprovar e alguém editar em Configurações ou no seed.
 
 Base usada: `docs/CRM_SPEC.md` (§2 funil sugerido, §2.2 próxima melhor ação), `docs/CRM_PRODUTO.md`, `docs/GL12_CONSULTING_BRAND_GUIDELINES.md`, o tipo `Stage` em `packages/crm-contract/src/index.ts`, as regras reais do servidor em `packages/crm-core/src/suggestions.ts` e `validate.ts`, e a skill `.claude/skills/humanizer/` (com o ajuste para pt-BR).
 

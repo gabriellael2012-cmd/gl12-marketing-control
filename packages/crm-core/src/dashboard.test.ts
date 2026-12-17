@@ -78,7 +78,9 @@ test('números reais: contatos 7/30 dias, negócios por etapa com soma, parados,
 
   // atendente: só o que é dele ou sem dono (o contato v2 e o negócio d3 são dele; os do admin são sem dono)
   await adm('PATCH', `/deals/${d2.id}`, { ownerId: 'adm' })
-  const a = (await at1('GET', '/dashboard')).body
+  const aRes = await at1('GET', '/dashboard')
+  assert.equal(aRes.status, 200) // decisão do dono: atendente vê o painel (só com os números dele e os sem dono)
+  const a = aRes.body
   const aGanho = a.dealsByStage.find((x: { stageId: string }) => x.stageId === ganho.id)
   assert.equal(aGanho.count, 1); assert.equal(aGanho.valueCents, 70000)
   // valores ocultos para atendente

@@ -1,0 +1,29 @@
+import { type CrmEditionConfig, CrmApp, CrmProvider } from '@gl12/crm-ui'
+import { useMemo } from 'react'
+import { useAuth } from '../contexts/auth-context'
+
+const apiBaseUrl = import.meta.env.VITE_CRM_API_URL || '/api/crm'
+
+/** CRM Universal: marca neutra; nome, cor e logo de cada empresa vêm de /session. */
+export default function CrmRoot() {
+  const { user, logout, getIdToken } = useAuth()
+  const config = useMemo<CrmEditionConfig>(
+    () => ({
+      edition: 'universal',
+      basePath: '',
+      apiBaseUrl,
+      getToken: getIdToken,
+      user: { uid: user?.uid ?? '', email: user?.email ?? null, displayName: user?.displayName ?? null },
+      signOut: logout,
+      productName: 'CRM',
+      inviteUrl: (code) => `${window.location.origin}/convite/${encodeURIComponent(code)}`,
+      brandingEditable: true,
+    }),
+    [user?.uid, user?.email, user?.displayName, logout, getIdToken],
+  )
+  return (
+    <CrmProvider config={config}>
+      <CrmApp />
+    </CrmProvider>
+  )
+}

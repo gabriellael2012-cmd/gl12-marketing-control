@@ -10,8 +10,9 @@ Produto e divisão de pastas: `docs/CRM_PRODUTO.md`. Desenho e fases: `docs/CRM_
 | `packages/crm-core/src` | Núcleo: `createCrmRouter({ db, auth \| authenticate, edition, ... })`, regras, permissões, repositório, serviços, testes |
 | `packages/crm-core/firebase` | **Arquivos do Firebase das duas edições**: `firestore.rules`, `firestore.indexes.json`, `firebase.privado.json`, `firebase.universal.json` |
 | `packages/crm-core/scripts/emulador-usuario.ts` | Cria usuário de login **só no emulador** (com papéis por empresa) para testar telas/E2E |
+| `packages/crm-core/scripts/novo-cliente.ts` | Cria a empresa de um cliente novo (universal): configurações com nome/cor/logo, funil de um modelo e convite do 1º admin. Por padrão **só no emulador**; projeto real só com `--projeto-real` e autorização. `npm run novo-cliente` em `apps/crm-universal-api`. Ver `docs/PLAYBOOK_NOVO_CRM.md` |
 | `apps/api` | Servidor do Marketing Control + **CRM Privado** (`edition: 'privado'`), porta 3001 |
-| `apps/api/scripts/seed-privado.ts` | Seed idempotente das 3 empresas + funil SUGERIDO (sem contato/negócio) |
+| `apps/api/scripts/seed-privado.ts` | Seed idempotente das 3 empresas + funil e motivos de perda aprovados em `docs/crm-funis/` (sem contato/negócio; nunca sobrescreve funil existente; `--reaplicar-sugestoes` atualiza só sugestão antiga sem negócio) |
 | `apps/crm-universal-api` | Servidor do **CRM Universal** (`edition: 'universal'`), porta 3002 |
 
 Por que os arquivos do Firebase ficam no `crm-core`: as regras e os índices são **os mesmos** para as duas
@@ -73,7 +74,7 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | `FIREBASE_SERVICE_ACCOUNT` | as duas | **segredo** (JSON ou base64) — só no gerenciador de segredos; projetos diferentes em cada edição |
 | `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST` + `FIREBASE_PROJECT_ID`/`GCLOUD_PROJECT` = `demo-*` | as duas | modo emulador: inicializa sem credencial. Se os hosts estiverem definidos e o projeto não for `demo-*`, o servidor recusa |
 | `PLATFORM_ADMIN_UIDS` | universal | uids que podem criar empresas (`POST /platform/companies`). Vazio = ninguém |
-| `INVITE_REQUIRE_VERIFIED_EMAIL` | as duas | `true`/`false`. Padrão: `true` fora do emulador, `false` no emulador |
+| `EMAIL_VERIFICATION_EXEMPT_UIDS` | as duas | uids isentos de e-mail verificado ao aceitar convite (decisão do dono: só ele). Vazio = ninguém. Para todos os outros, **sempre** exigido — inclusive no emulador |
 | `TRUST_PROXY` | as duas | `1` atrás de proxy (Cloud Run), para o limite por IP usar o IP real |
 
 ## 4. Coleções (Firestore; todas com `companyId`, exceto `users`)
@@ -85,7 +86,7 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | `crm_contacts` | contatos (+ `searchName` sem acento para busca) |
 | `crm_activities` | histórico (nota, ligação, mensagem, reunião; `etapa` e `tarefa` gerados pelo sistema) |
 | `crm_content_sources` | origens de conteúdo (vídeo/post/anúncio) |
-| `crm_pipelines` | funis com etapas (`id` estável, `kind` open/won/lost, `staleDays`, `messageTemplate`); `suggested: true` quando nasceu de seed/modelo |
+| `crm_pipelines` | funis com etapas (`id` estável, `kind` open/won/lost, `staleDays`, `messageTemplate`); `suggested: true` quando nasceu de modelo ainda não revisado (universal); os funis da privada vêm aprovados (`false`); editar no app grava `false` |
 | `crm_deals` | negócios (`valueCents`, `status` = kind da etapa, `stageEnteredAt`, `contactName` e `contentSourceId` desnormalizados do contato) |
 | `crm_tasks` | tarefas (`dueAt`, `status`, `doneAt`, `suggestionKey`) |
 | `crm_suggestions/{sha256(companyId+chave)}` | decisões da próxima melhor ação (accepted/snoozed/dismissed, `until`, `taskId`) |
@@ -122,7 +123,8 @@ A lista de negócios usa só igualdades (ordem pelo id), então nenhuma combina�
   gera outra. `{nome}` = primeiro nome do contato, `{empresa}` = nome de exibição da empresa, `{responsavel}` =
   nome do responsável. Aceitar sem `dueAt` → vence em 1 hora. Decidir uma sugestão que não está mais valendo → 404.
 - **Concorrência**: toda atualização usa a versão lida do documento; se alguém mudou no meio, 409 (não sobrescreve).
-- **Convites**: aceitar exige login com o **mesmo e-mail** (e e-mail verificado, ver variável); expirado,
+- **Convites**: aceitar exige login com o **mesmo e-mail** e **e-mail verificado** (exceto uids em
+  `EMAIL_VERIFICATION_EXEMPT_UIDS`; no emulador, o script `emulador-usuario` cria usuários já verificados); expirado,
   revogado ou já usado → 410; tudo em transação (uso único). Nada é enviado: o admin copia o código/link.
 - **Último admin**: mudar papel/remover que deixaria a empresa sem admin → 409 (em transação).
 - **Apagar contato (LGPD)**: só admin; leva atividades, negócios e tarefas; exportação (admin/gestor) fica

@@ -19,7 +19,8 @@ export function createApp(fb: FirebaseFromEnv, env: NodeJS.ProcessEnv = process.
       edition: 'universal',
       // Quem pode criar empresas: uids do Firebase Auth, separados por vírgula (sem valor = ninguém).
       platformAdminUids: parseUidList(env.PLATFORM_ADMIN_UIDS),
-      inviteRequiresVerifiedEmail: env.INVITE_REQUIRE_VERIFIED_EMAIL ? env.INVITE_REQUIRE_VERIFIED_EMAIL === 'true' : fb.mode !== 'emulator',
+      // Aceitar convite exige e-mail verificado para todos (inclusive no emulador), menos estes uids (o dono).
+      emailVerificationExemptUids: parseUidList(env.EMAIL_VERIFICATION_EXEMPT_UIDS),
     }))
   } else {
     app.use('/api', (_req, res) => { res.status(503).json({ error: 'Autenticação não configurada no servidor.' }) })

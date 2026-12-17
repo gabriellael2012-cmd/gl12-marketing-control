@@ -1,6 +1,8 @@
 # Funil de vendas — GL12 Studios (proposta)
 
-Status: **proposta para o dono aprovar (17/12/2026).** Nada aqui foi aplicado no sistema. O funil que existe hoje no CRM é o sugerido pelo seed (`Novo contato → Conversa iniciada → Proposta enviada → Negociação → Fechado / Perdido`, ver `docs/CRM_SPEC.md` §2). Este documento propõe o substituto.
+> **Aprovado pelo dono em 17/12/2026**, exatamente como está abaixo (etapas, prazos, mensagens e motivos de perda). Aplicado como funil padrão do CRM Privado: `packages/crm-core/src/funis-privados.ts` + seed (`suggested: false`). O teste `funis-privados.test.ts` confere que o bloco json deste arquivo e o código são iguais. Depois disso, o dono pode editar o funil no app (Configurações); o seed não sobrescreve.
+
+Status anterior à aprovação (histórico): **proposta para o dono aprovar (17/12/2026).** Nada aqui foi aplicado no sistema. O funil que existe hoje no CRM é o sugerido pelo seed (`Novo contato → Conversa iniciada → Proposta enviada → Negociação → Fechado / Perdido`, ver `docs/CRM_SPEC.md` §2). Este documento propõe o substituto.
 
 Base usada: `CLAUDE.md`, `docs/CRM_SPEC.md`, `docs/CRM_PRODUTO.md`, `docs/GL12_BRAND_GUIDELINES.md`, `docs/PRODUCTS_AND_COMMERCIAL_INFORMATION.md`, `docs/ROTINAS_DE_CONTEUDO.md`, o tipo `Stage` de `packages/crm-contract/src/index.ts`, as regras de sugestão de `packages/crm-core/src/suggestions.ts` e a skill `.claude/skills/humanizer/`.
 

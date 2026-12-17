@@ -138,7 +138,7 @@ const rethrow = (e: unknown): never => {
 
 /**
  * POST /invites/:code/accept — qualquer usuário logado; não exige empresa. Só aceita se o e-mail do usuário
- * logado for o MESMO do convite (e, se configurado, verificado). Convite expirado, revogado ou já usado → 410.
+ * logado for o MESMO do convite e estiver VERIFICADO (exceto uids em EMAIL_VERIFICATION_EXEMPT_UIDS). Convite expirado, revogado ou já usado → 410.
  * Tudo numa transação: o convite só pode ser usado uma vez, mesmo com cliques simultâneos.
  */
 export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code: string): Promise<InviteAcceptResponse> {
@@ -157,7 +157,7 @@ export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code:
     if (String(inv.expiresAt) <= now.toISOString()) throw new CrmError(410, 'Este convite expirou. Peça um novo ao administrador.')
     if (!user.email || user.email.toLowerCase() !== String(inv.email).toLowerCase())
       throw new CrmError(403, 'Este convite é para outro e-mail. Entre com a conta do e-mail convidado.')
-    if (deps.inviteRequiresVerifiedEmail && !user.emailVerified) throw new CrmError(403, 'Confirme o seu e-mail antes de aceitar o convite.')
+    if (!user.emailVerified && !deps.emailVerificationExemptUids.has(user.uid)) throw new CrmError(403, 'Confirme o seu e-mail antes de aceitar o convite.')
     const userRef = db.collection(USERS_COLLECTION).doc(user.uid)
     const userSnap = await tx.get(userRef)
     const roles = rolesFromUserDoc(userSnap.data())

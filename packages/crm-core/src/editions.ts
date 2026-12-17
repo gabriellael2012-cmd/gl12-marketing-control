@@ -1,6 +1,7 @@
 // Configuração por edição: empresas fixas e marca da edição privada, modelos de funil da universal,
 // e valores padrão das configurações. Nada aqui é dado de negócio: etapas são SUGESTÕES editáveis.
 import type { Branding, CompanyCreateInput, CompanySettings, StageKind } from '@gl12/crm-contract'
+import { PRIVATE_FUNNEL_PROPOSALS } from './funis-privados.js'
 
 export type FixedCompany = { name: string; branding: Branding }
 
@@ -20,7 +21,7 @@ export function defaultSettings(branding: Branding): CompanySettings {
   return { tags: [], lostReasons: [], hideValuesFromAtendente: false, defaultStaleDays: DEFAULT_STALE_DAYS, branding }
 }
 
-type StageSeed = { name: string; kind: StageKind; messageTemplate?: string }
+type StageSeed = { name: string; kind: StageKind; staleDays?: number; messageTemplate?: string }
 const won = (name: string): StageSeed => ({ name, kind: 'won' })
 const lost = (name: string): StageSeed => ({ name, kind: 'lost' })
 const open = (name: string, messageTemplate?: string): StageSeed => ({ name, kind: 'open', ...(messageTemplate ? { messageTemplate } : {}) })
@@ -38,11 +39,13 @@ export const PIPELINE_TEMPLATES: Record<CompanyCreateInput['pipelineTemplate'], 
 }
 
 /**
- * Edição privada: funil inicial de cada empresa (docs/CRM_SPEC.md §2). SUGESTÃO, ainda a confirmar com o
- * usuário — gravado com `suggested: true` e editável em Configurações.
+ * Edição privada: funil inicial e motivos de perda de cada empresa, de docs/crm-funis/ (ver funis-privados.ts).
+ * Aprovados pelo dono em 17/12/2026: o seed grava com `suggested: false`; continuam editáveis em Configurações.
+ * O seed nunca sobrescreve um funil que já exista.
  */
-export const PRIVATE_PIPELINE_SUGGESTIONS: Record<string, { name: string; stages: StageSeed[] }> = {
-  'gl12-studios': { name: 'Funil principal', stages: [open('Novo contato'), open('Conversa iniciada'), open('Proposta enviada', FOLLOW_UP), open('Negociação'), won('Fechado'), lost('Perdido')] },
-  'gl12-consulting': { name: 'Funil principal', stages: [open('Novo contato'), open('Diagnóstico agendado'), open('Diagnóstico feito'), open('Proposta', FOLLOW_UP), won('Fechado'), lost('Perdido')] },
-  surgilar: { name: 'Funil principal', stages: [open('Novo contato'), open('Atendimento'), open('Orçamento enviado', FOLLOW_UP), open('Negociação'), won('Venda'), lost('Perdido')] },
-}
+export const PRIVATE_PIPELINE_SUGGESTIONS: Record<string, { name: string; stages: StageSeed[] }> = Object.fromEntries(
+  Object.entries(PRIVATE_FUNNEL_PROPOSALS).map(([id, f]) => [id, { name: f.pipelineName, stages: f.stages.map((st) => ({ ...st })) }]),
+)
+export const PRIVATE_LOST_REASONS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(PRIVATE_FUNNEL_PROPOSALS).map(([id, f]) => [id, [...f.lostReasons]]),
+)

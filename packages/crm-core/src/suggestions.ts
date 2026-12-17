@@ -26,7 +26,7 @@ const MAX_RETURNED = 100
 const b36 = (isoDate: unknown) => Date.parse(String(isoDate)).toString(36)
 const daysSince = (now: Date, isoDate: unknown) => Math.max(0, Math.floor((now.getTime() - Date.parse(String(isoDate))) / DAY_MS))
 const plural = (n: number) => `${n} dia${n === 1 ? '' : 's'}`
-const isProposalStage = (s: Stage) => /proposta|orcamento/.test(normalizeText(s.name))
+export const isProposalStage = (s: Stage) => /proposta|orcamento/.test(normalizeText(s.name))
 const fmtDay = (iso: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 
 export const suggestionDocId = (companyId: string, key: string) => createHash('sha256').update(`${companyId}\n${key}`).digest('hex')

@@ -4,17 +4,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth'
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
-
-type AuthContextValue = {
-  user: User | null
-  loading: boolean
-  login: (email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -29,25 +21,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return unsubscribe
   }, [])
 
-  async function login(email: string, password: string) {
+  const login = useCallback(async (email: string, password: string) => {
     if (!auth) throw new Error('Firebase não está configurado.')
     await signInWithEmailAndPassword(auth, email, password)
-  }
+  }, [])
 
-  async function logout() {
+  const logout = useCallback(async () => {
     if (!auth) return
     await signOut(auth)
-  }
+  }, [])
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  )
-}
+  const getIdToken = useCallback(async (forceRefresh = false) => {
+    const current = auth?.currentUser
+    return current ? current.getIdToken(forceRefresh) : null
+  }, [])
 
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth precisa ser usado dentro de um AuthProvider.')
-  return ctx
+  const value = useMemo(() => ({ user, loading, login, logout, getIdToken }), [user, loading, login, logout, getIdToken])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

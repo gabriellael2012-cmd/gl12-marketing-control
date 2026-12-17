@@ -13,7 +13,8 @@ export type CrmDeps = {
   /** Edição privada: empresas fixas (com marca). Universal: null (empresas vêm do banco). */
   fixedCompanies: Readonly<Record<string, FixedCompany>> | null
   platformAdminUids: ReadonlySet<string>
-  inviteRequiresVerifiedEmail: boolean
+  /** Aceitar convite exige e-mail verificado, exceto para estes uids (o dono; env EMAIL_VERIFICATION_EXEMPT_UIDS). */
+  emailVerificationExemptUids: ReadonlySet<string>
 }
 
 /** Contexto de uma requisição já ligada a uma empresa. */

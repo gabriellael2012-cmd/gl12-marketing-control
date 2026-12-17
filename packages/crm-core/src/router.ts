@@ -32,8 +32,11 @@ export type CrmRouterOptions = {
   platformAdminUids?: readonly string[]
   /** Privado: empresas fixas (padrão: GL12 Studios, GL12 Consulting, SurgiLar). Ignorado na universal. */
   fixedCompanies?: Readonly<Record<string, FixedCompany>>
-  /** Aceitar convite exige e-mail verificado no Firebase Auth (padrão: true). */
-  inviteRequiresVerifiedEmail?: boolean
+  /**
+   * Aceitar convite SEMPRE exige e-mail verificado no Firebase Auth, exceto para estes uids (decisão do dono em
+   * 17/12/2026: só ele fica isento). Env: EMAIL_VERIFICATION_EXEMPT_UIDS. Padrão: nenhum.
+   */
+  emailVerificationExemptUids?: readonly string[]
   /** Limites por usuário (em memória). `false` desliga (só testes). */
   rateLimit?: false | { writesPerMinute?: number; invitesAcceptPer15Min?: number }
   now?: () => Date
@@ -52,7 +55,7 @@ export function createCrmRouter(opts: CrmRouterOptions) {
     now: opts.now ?? (() => new Date()),
     fixedCompanies: opts.edition === 'privado' ? opts.fixedCompanies ?? PRIVATE_COMPANIES : null,
     platformAdminUids: new Set(opts.edition === 'universal' ? opts.platformAdminUids ?? [] : []),
-    inviteRequiresVerifiedEmail: opts.inviteRequiresVerifiedEmail ?? true,
+    emailVerificationExemptUids: new Set(opts.emailVerificationExemptUids ?? []),
   }
   const authenticate = opts.authenticate ?? (opts.auth ? createRequireAuth({ db: opts.db, verifyIdToken: (t) => opts.auth!.verifyIdToken(t, true) }) : undefined)
   if (!authenticate) throw new Error('createCrmRouter: informe `auth` (Firebase Admin Auth) ou `authenticate`.')

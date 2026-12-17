@@ -1,5 +1,5 @@
 import express from 'express'
-import { applyHttpHardening, createCrmRouter, createRequireAuth, crmErrorHandler, parseOrigins, type FirebaseFromEnv } from '@gl12/crm-core'
+import { applyHttpHardening, createCrmRouter, createRequireAuth, crmErrorHandler, parseOrigins, parseUidList, type FirebaseFromEnv } from '@gl12/crm-core'
 
 /**
  * App HTTP do GL12 Marketing Control + CRM Privado (edição "privado"). Separado do `index.ts` (que só faz o
@@ -20,8 +20,8 @@ export function createApp(fb: FirebaseFromEnv, env: NodeJS.ProcessEnv = process.
       db: fb.db,
       authenticate: requireAuth,
       edition: 'privado',
-      // Aceitar convite exige e-mail verificado (padrão). No emulador o padrão é não exigir, para testes locais.
-      inviteRequiresVerifiedEmail: env.INVITE_REQUIRE_VERIFIED_EMAIL ? env.INVITE_REQUIRE_VERIFIED_EMAIL === 'true' : fb.mode !== 'emulator',
+      // Aceitar convite exige e-mail verificado para todos (inclusive no emulador), menos estes uids (o dono).
+      emailVerificationExemptUids: parseUidList(env.EMAIL_VERIFICATION_EXEMPT_UIDS),
     }))
   } else {
     app.use('/api', (_req, res) => { res.status(503).json({ error: 'Autenticação não configurada no servidor.' }) })

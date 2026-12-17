@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../../../packages/crm-ui/src/styles.css";
+
+body {
+  margin: 0;
+}

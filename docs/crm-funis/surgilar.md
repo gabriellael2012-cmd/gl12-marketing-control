@@ -1,6 +1,8 @@
 # Funil de vendas proposto — SurgiLar
 
-Status: **SUGESTÃO (17/12/2026), aguardando aprovação do dono.** Escrito pelo agente consultor de vendas/CRM da SurgiLar. Substitui, se aprovado, o funil provisório do seed (`packages/crm-core/src/editions.ts`: Novo contato → Atendimento → Orçamento enviado → Negociação → Venda / Perdido).
+> **Aprovado pelo dono em 17/12/2026**, exatamente como está abaixo (etapas, prazos, mensagens e motivos de perda). Aplicado como funil padrão do CRM Privado: `packages/crm-core/src/funis-privados.ts` + seed (`suggested: false`). O teste `funis-privados.test.ts` confere que o bloco json deste arquivo e o código são iguais. Depois disso, o dono pode editar o funil no app (Configurações); o seed não sobrescreve.
+
+Status anterior à aprovação (histórico): **SUGESTÃO (17/12/2026), aguardando aprovação do dono.** Escrito pelo agente consultor de vendas/CRM da SurgiLar. Substitui, se aprovado, o funil provisório do seed (`packages/crm-core/src/editions.ts`: Novo contato → Atendimento → Orçamento enviado → Negociação → Venda / Perdido).
 
 Base usada (só fatos já registrados no repositório):
 

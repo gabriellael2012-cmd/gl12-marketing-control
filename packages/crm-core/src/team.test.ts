@@ -18,7 +18,7 @@ before(async () => {
   await db.collection('crm_companies').doc('e-a').set({ companyId: 'e-a', name: 'Empresa A Teste' })
   await seedUser('adm', { 'e-a': 'admin' }); await seedUser('ges', { 'e-a': 'gestor' }); await seedUser('at1', { 'e-a': 'atendente' })
   await seedUser('plat', {})
-  uni = await startTestServer({ edition: 'universal', now: clock.now, platformAdminUids: ['plat'] })
+  uni = await startTestServer({ edition: 'universal', now: clock.now, platformAdminUids: ['plat'], emailVerificationExemptUids: ['isento'] })
   priv = await startTestServer({ edition: 'privado', now: clock.now })
   adm = uni.as('adm'); ges = uni.as('ges'); at1 = uni.as('at1')
 })
@@ -52,7 +52,7 @@ test('sessão (privado): marca fixa por empresa; empresa fora da lista fixa é i
   assert.equal(s.companies[1].branding.primaryColor, '#B8892D')
   assert.equal(s.companies[1].role, 'admin')
   assert.equal((await priv.as('dono', 'intrusa')('GET', '/contacts')).status, 403)
-  assert.equal((await priv.as('dono', 'surgilar')('GET', '/pipelines')).body.items[0].suggested, true)
+  assert.equal((await priv.as('dono', 'surgilar')('GET', '/pipelines')).body.items[0].suggested, false) // funil aprovado pelo dono (17/12/2026)
   // marca é somente leitura na privada
   assert.equal((await priv.as('dono', 'surgilar')('PATCH', '/settings', { branding: { primaryColor: '#000000' } })).status, 400)
   assert.equal((await priv.as('dono', 'surgilar')('PATCH', '/settings', { tags: ['Móveis'] })).body.branding.primaryColor, '#B8892D')
@@ -69,7 +69,8 @@ test('seed da privada é idempotente e não cria contato/negócio', async () => 
     assert.equal((await db.collection('crm_deals').where('companyId', '==', id).get()).size, 0)
   }
   const consulting = (await db.collection('crm_pipelines').where('companyId', '==', 'gl12-consulting').get()).docs[0].data()
-  assert.deepEqual(consulting.stages.map((s: { name: string }) => s.name), ['Novo contato', 'Diagnóstico agendado', 'Diagnóstico feito', 'Proposta', 'Fechado', 'Perdido'])
+  assert.deepEqual(consulting.stages.map((s: { name: string }) => s.name), ['Novo contato', 'Diagnóstico agendado', 'Diagnóstico feito', 'Proposta enviada', 'Negociação', 'Contrato enviado', 'Fechado', 'Perdido'])
+  assert.equal(consulting.suggested, false)
 })
 
 test('configurações: todos leem; só admin altera; validação (hex, https, números); etiquetas normalizadas', async () => {
@@ -130,7 +131,12 @@ test('convites: só admin; código forte; duplicado/membro → 409; aceitar exig
   assert.equal((await adm('GET', '/invites')).body.items[0].code, inv.body.code)
   const accept = (uid: string, code: string, extra = {}) => uni.call(tokenFor(uid, extra), 'POST', `/invites/${code}/accept`)
   assert.equal((await accept('intruso', inv.body.code)).status, 403) // e-mail diferente
-  assert.equal((await accept('novo', inv.body.code, { email: 'novo@teste.invalid', email_verified: false })).status, 403) // e-mail não verificado
+  const naoVerificado = await accept('novo', inv.body.code, { email: 'novo@teste.invalid', email_verified: false })
+  assert.equal(naoVerificado.status, 403) // e-mail não verificado (uid não isento)
+  assert.match(naoVerificado.body.error, /Confirme o seu e-mail/)
+  // uid isento (o dono, por EMAIL_VERIFICATION_EXEMPT_UIDS) aceita sem e-mail verificado
+  const invIsento = (await adm('POST', '/members/invite', { email: 'isento@teste.invalid', role: 'gestor' })).body
+  assert.equal((await accept('isento', invIsento.code, { email: 'isento@teste.invalid', email_verified: false })).status, 200)
   assert.equal((await accept('novo', 'codigoQueNaoExiste12345678')).status, 404)
   const ok = await accept('novo', inv.body.code, { email: 'novo@teste.invalid' })
   assert.equal(ok.status, 200)

@@ -1,0 +1,170 @@
+/*
+ * Estilos do CRM (@gl12/crm-ui). Importe DEPOIS de `@import "tailwindcss";` no CSS da app:
+ *   @import "tailwindcss";
+ *   @import "../../../packages/crm-ui/src/styles.css";
+ * O `@source` abaixo faz o Tailwind ler as classes usadas nos componentes deste pacote.
+ *
+ * Tema por variáveis CSS: neutros (claro/escuro) + cor de destaque da empresa
+ * (--crm-accent*, definida em tempo de execução por applyAccent()).
+ */
+@source ".";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --crm-bg: #fafafb;
+  --crm-surface: #ffffff;
+  --crm-sunken: #f4f5f7;
+  --crm-elevated: #ffffff;
+  --crm-hover: #f1f2f4;
+  --crm-fg: #101217;
+  --crm-muted: #5b616d;
+  --crm-faint: #8b919c;
+  --crm-border: #e7e8eb;
+  --crm-border-strong: #d6d8dd;
+  --crm-overlay: rgb(16 18 23 / 0.32);
+  --crm-shadow: 0 1px 2px rgb(16 18 23 / 0.04), 0 1px 1px rgb(16 18 23 / 0.03);
+  --crm-shadow-lg: 0 12px 32px -8px rgb(16 18 23 / 0.18), 0 2px 6px rgb(16 18 23 / 0.06);
+
+  --crm-success: #15803d;
+  --crm-success-soft: #e9f7ee;
+  --crm-warning: #a15c07;
+  --crm-warning-soft: #fdf3e2;
+  --crm-danger: #c42b2b;
+  --crm-danger-soft: #fdeceb;
+  --crm-info: #2459c9;
+  --crm-info-soft: #eaf1fd;
+
+  /* destaque padrão (neutro) até a empresa ser carregada */
+  --crm-accent: #3b5bdb;
+  --crm-accent-hover: #3451c4;
+  --crm-accent-fg: #ffffff;
+  --crm-accent-text: #3451c4;
+  --crm-accent-soft: color-mix(in srgb, var(--crm-accent) 11%, transparent);
+  --crm-ring: var(--crm-accent-text);
+}
+
+.dark {
+  color-scheme: dark;
+  --crm-bg: #0d0e11;
+  --crm-surface: #141518;
+  --crm-sunken: #101114;
+  --crm-elevated: #1a1c20;
+  --crm-hover: #1e2025;
+  --crm-fg: #ecedf0;
+  --crm-muted: #9da3ae;
+  --crm-faint: #6e747f;
+  --crm-border: #24262b;
+  --crm-border-strong: #33363d;
+  --crm-overlay: rgb(0 0 0 / 0.55);
+  --crm-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --crm-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
+
+  --crm-success: #4ade80;
+  --crm-success-soft: rgb(74 222 128 / 0.12);
+  --crm-warning: #fbbf24;
+  --crm-warning-soft: rgb(251 191 36 / 0.12);
+  --crm-danger: #f87171;
+  --crm-danger-soft: rgb(248 113 113 / 0.12);
+  --crm-info: #7aa2ff;
+  --crm-info-soft: rgb(122 162 255 / 0.12);
+  --crm-accent-soft: color-mix(in srgb, var(--crm-accent) 18%, transparent);
+}
+
+@theme inline {
+  --font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: var(--crm-bg);
+  --color-surface: var(--crm-surface);
+  --color-sunken: var(--crm-sunken);
+  --color-elevated: var(--crm-elevated);
+  --color-hover: var(--crm-hover);
+  --color-fg: var(--crm-fg);
+  --color-muted: var(--crm-muted);
+  --color-faint: var(--crm-faint);
+  --color-line: var(--crm-border);
+  --color-line-strong: var(--crm-border-strong);
+  --color-overlay: var(--crm-overlay);
+  --color-accent: var(--crm-accent);
+  --color-accent-hover: var(--crm-accent-hover);
+  --color-accent-fg: var(--crm-accent-fg);
+  --color-accent-text: var(--crm-accent-text);
+  --color-accent-soft: var(--crm-accent-soft);
+  --color-success: var(--crm-success);
+  --color-success-soft: var(--crm-success-soft);
+  --color-warning: var(--crm-warning);
+  --color-warning-soft: var(--crm-warning-soft);
+  --color-danger: var(--crm-danger);
+  --color-danger-soft: var(--crm-danger-soft);
+  --color-info: var(--crm-info);
+  --color-info-soft: var(--crm-info-soft);
+  --shadow-subtle: var(--crm-shadow);
+  --shadow-pop: var(--crm-shadow-lg);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01", "ss03";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--crm-bg);
+    color: var(--crm-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--crm-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--crm-accent) 24%, transparent);
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--crm-border-strong) transparent;
+  }
+}
+
+@keyframes crm-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.crm-skeleton {
+  background: linear-gradient(90deg, var(--crm-sunken) 25%, var(--crm-hover) 50%, var(--crm-sunken) 75%);
+  background-size: 200% 100%;
+  animation: crm-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes crm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes crm-pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes crm-slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes crm-slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes crm-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.crm-anim-fade { animation: crm-fade-in 140ms ease-out; }
+.crm-anim-pop { animation: crm-pop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.crm-anim-right { animation: crm-slide-in-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.crm-anim-left { animation: crm-slide-in-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.crm-anim-toast { animation: crm-toast-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Campo de etiquetas usa datalist: esconde a seta nativa, que destoa do resto. */
+.crm-no-picker::-webkit-calendar-picker-indicator { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
