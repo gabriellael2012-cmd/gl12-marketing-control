@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { CompanyMark } from '../components/CompanyMark'
-import { useCrmConfig, useSession } from '../context/CrmContext'
+import { useCrmConfig, useSession } from '../context/crm-context'
 import { ROLE_LABELS } from '../lib/permissions'
 
 /** Escolha da empresa (a última escolhida fica lembrada neste navegador). */

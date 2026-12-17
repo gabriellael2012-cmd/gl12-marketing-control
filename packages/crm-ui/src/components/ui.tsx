@@ -9,9 +9,9 @@ import {
   useId,
 } from 'react'
 import { errorMessage } from '../api/client'
+import { cx } from '../lib/cx'
 import { initials } from '../lib/format'
 
-export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(' ')
 
 /* ---------------- botões ---------------- */
 
@@ -161,7 +161,7 @@ export function Field({
             *
           </span>
         )}
-        {optional && <span className="ml-1.5 font-normal text-muted">(opcional)</span>}
+        {optional && <> <span className="ml-1 font-normal text-muted">(opcional)</span></>}
       </label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, invalid: Boolean(error), required })}
       {error ? (

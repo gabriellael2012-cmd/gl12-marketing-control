@@ -4,11 +4,12 @@ import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CrmApiError } from '../api/client'
 import { useContentSources, useMembers, useSettings } from '../api/hooks'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { can } from '../lib/permissions'
 import { type ContactFormValues, type FieldErrors, mapServerFields, toContactInput, validateContact } from '../lib/validation'
 import { TagInput } from './TagInput'
-import { Button, Field, InlineError, Input, Select, Textarea, cx } from './ui'
+import { Button, Field, InlineError, Input, Select, Textarea } from './ui'
+import { cx } from '../lib/cx'
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (

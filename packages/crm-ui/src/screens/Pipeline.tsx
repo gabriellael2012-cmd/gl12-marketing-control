@@ -21,10 +21,11 @@ import { keys, useAllDeals, useCid, useMemberName, useMembers, usePipelines, use
 import { DealSheet, NewDealDialog } from '../components/DealDialogs'
 import { LostReasonDialog } from '../components/LostReasonDialog'
 import { Menu } from '../components/Menu'
-import { useToast } from '../components/Toast'
-import { Avatar, Badge, Button, Card, EmptyState, ErrorState, IconButton, PageHeader, Select, Skeleton, cx } from '../components/ui'
+import { useToast } from '../components/toast-context'
+import { Avatar, Badge, Button, Card, EmptyState, ErrorState, IconButton, PageHeader, Select, Skeleton } from '../components/ui'
+import { cx } from '../lib/cx'
 import { SuggestedPipelineBadge } from '../components/SuggestedPipelineBadge'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { daysSince, formatMoney } from '../lib/format'
 import { can, canSeeValues } from '../lib/permissions'
 import { applyStageChange, defaultPipeline, isStale, STAGE_KIND_LABELS, staleLimit } from '../lib/pipeline'
@@ -33,7 +34,7 @@ type DealsData = { items: Deal[]; truncated: boolean }
 type MoveVars = { deal: Deal; stage: Stage; lostReason?: string }
 
 /** Mudança de etapa com atualização otimista e volta ao estado anterior se o servidor recusar. */
-export function useMoveDeal(pipelineId: string | undefined) {
+function useMoveDeal(pipelineId: string | undefined) {
   const { client } = useCrmConfig()
   const cid = useCid()
   const qc = useQueryClient()

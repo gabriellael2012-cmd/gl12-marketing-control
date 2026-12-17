@@ -33,7 +33,7 @@ export async function seedUser(uid: string, companyRoles: Record<string, Role>, 
 
 /** Token de TESTE (não é JWT): "test:" + JSON. Só é aceito pelo verificador falso do app de teste. */
 export const tokenFor = (uid: string, extra: Partial<VerifiedToken> = {}) =>
-  'test:' + Buffer.from(JSON.stringify({ uid, email: `${uid}@teste.invalid`, email_verified: true, ...extra })).toString('base64url')
+  'test:' + Buffer.from(JSON.stringify({ uid, email: `${uid}@teste.invalid`, email_verified: true, auth_time: Math.floor(Date.now() / 1000), ...extra })).toString('base64url')
 
 /** Relógio controlável (próxima melhor ação, tarefas de hoje, expiração de convite). */
 export function testClock(start = '2026-12-10T15:00:00.000Z') {
@@ -50,6 +50,7 @@ export async function startTestServer(opts: Partial<CrmRouterOptions> & Pick<Crm
   const app = express()
   const authenticate = createRequireAuth({
     db,
+    emailVerificationExemptUids: opts.emailVerificationExemptUids,
     verifyIdToken: async (t) => {
       if (!t.startsWith('test:')) throw new Error('token inválido')
       return JSON.parse(Buffer.from(t.slice(5), 'base64url').toString('utf8')) as VerifiedToken

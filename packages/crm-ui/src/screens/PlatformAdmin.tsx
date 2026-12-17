@@ -1,14 +1,53 @@
 import type { CompanyCreateInput, CompanyCreateResponse } from '@gl12/crm-contract'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Building2, CheckCircle2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { keys } from '../api/hooks'
 import { CompanyMark } from '../components/CompanyMark'
 import { CopyField } from '../components/CopyField'
-import { Button, Card, Field, InlineError, Input, PageHeader, Select } from '../components/ui'
-import { useCrmConfig } from '../context/CrmContext'
-import { formatDateTime } from '../lib/format'
+import { Button, Card, CardHeader, EmptyState, ErrorState, Field, InlineError, Input, PageHeader, Select, Skeleton } from '../components/ui'
+import { useCrmConfig } from '../context/crm-context'
+import { formatDate, formatDateTime, plural } from '../lib/format'
 import { parseHex } from '../lib/theme'
+
+const PLATFORM_COMPANIES_KEY = ['crm', 'platform', 'companies'] as const
+
+/** Lista das empresas da plataforma (GET /platform/companies): marca, data de criação, membros e convites pendentes. */
+function CompanyList() {
+  const { client } = useCrmConfig()
+  const list = useQuery({ queryKey: PLATFORM_COMPANIES_KEY, queryFn: async () => (await client.platform.listCompanies()).items })
+  return (
+    <Card as="section" className="mt-6 overflow-hidden">
+      <CardHeader title="Empresas" description="Só o resumo de cada uma. Contatos e negócios ficam dentro de cada empresa." />
+      {list.isPending ? (
+        <div className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Carregando empresas">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+      ) : list.data.length === 0 ? (
+        <EmptyState icon={<Building2 aria-hidden />} title="Nenhuma empresa criada ainda" description="A primeira que você criar aparece aqui." />
+      ) : (
+        <ul className="divide-y divide-line" aria-label="Empresas da plataforma">
+          {list.data.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+              <CompanyMark branding={c.branding} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-fg">{c.branding.displayName || c.name}</p>
+                <p className="text-[12px] text-muted">Criada em {formatDate(c.createdAt)}</p>
+              </div>
+              <div className="text-right text-[12px] text-muted">
+                <p className="tabular">{c.memberCount === 0 ? 'Ninguém entrou ainda' : plural(c.memberCount, 'pessoa', 'pessoas')}</p>
+                {c.pendingInvites > 0 && <p className="tabular text-warning">{plural(c.pendingInvites, 'convite pendente', 'convites pendentes')}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
 
 const TEMPLATES: Array<{ value: CompanyCreateInput['pipelineTemplate']; label: string; hint: string }> = [
   { value: 'vendas', label: 'Vendas', hint: 'Funil de vendas consultivas. As etapas podem ser editadas depois.' },
@@ -34,6 +73,7 @@ export function PlatformAdminScreen() {
     onSuccess: (res, input) => {
       setCreated({ ...res, name: input.name })
       void qc.invalidateQueries({ queryKey: keys.session })
+      void qc.invalidateQueries({ queryKey: PLATFORM_COMPANIES_KEY })
     },
   })
 
@@ -136,6 +176,7 @@ export function PlatformAdminScreen() {
           </form>
         </Card>
       )}
+      <CompanyList />
     </div>
   )
 }

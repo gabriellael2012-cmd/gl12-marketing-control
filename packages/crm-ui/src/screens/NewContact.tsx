@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useInvalidateCompany } from '../api/hooks'
 import { ContactForm } from '../components/ContactForm'
-import { useToast } from '../components/Toast'
+import { useToast } from '../components/toast-context'
 import { Card, PageHeader } from '../components/ui'
-import { useCrmConfig } from '../context/CrmContext'
+import { useCrmConfig } from '../context/crm-context'
 import { emptyContactForm } from '../lib/validation'
 
 export function NewContactScreen() {

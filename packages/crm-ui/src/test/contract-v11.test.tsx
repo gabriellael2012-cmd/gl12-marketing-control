@@ -2,7 +2,7 @@ import type { Dashboard, Task } from '@gl12/crm-contract'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { inviteCodeFrom } from '../CrmApp'
+import { inviteCodeFrom } from '../lib/invite'
 import { baseRoutes, company, contact, deal, pipeline, renderCrm, session, TEST_USER } from './utils'
 
 /** Comportamentos do contrato v1.1 e do usuário sem empresa. */
@@ -17,13 +17,15 @@ describe('Usuário sem empresa', () => {
 
   it('explica a situação e leva o código colado para a tela de aceitar convite', async () => {
     const user = userEvent.setup()
-    const { find } = renderCrm({ routes: { ...baseRoutes('admin', []), 'GET /session': session([]) }, path: '/crm' })
+    const preview = { companyId: 'c9', companyName: 'Empresa Teste Convite', branding: { displayName: 'Empresa Teste Convite', primaryColor: '#0F766E' }, role: 'gestor', expiresAt: '2026-12-24T12:00:00.000Z', emailHint: 'u•••@exemplo.test', status: 'pending' }
+    const { find } = renderCrm({ routes: { ...baseRoutes('admin', []), 'GET /session': session([]), 'GET /invites/:code': preview }, path: '/crm' })
     expect(await screen.findByText('Você ainda não faz parte de nenhuma empresa')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Usar convite' }))
     expect(await screen.findByText('Cole o código ou o link do convite.')).toBeInTheDocument()
     await user.type(screen.getByLabelText('Código ou link do convite'), 'http://localhost/crm/convite/CONVITE-TESTE-9')
     await user.click(screen.getByRole('button', { name: 'Usar convite' }))
-    expect(await screen.findByText('CONVITE-TESTE-9')).toBeInTheDocument()
+    expect(await screen.findByText('Empresa Teste Convite convidou você')).toBeInTheDocument()
+    expect(find('GET', '/invites/CONVITE-TESTE-9')).toHaveLength(1)
     expect(find('POST', '/invites/CONVITE-TESTE-9/accept')).toHaveLength(0)
   })
 })

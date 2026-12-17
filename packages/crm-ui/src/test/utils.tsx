@@ -8,7 +8,8 @@ import { render } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi } from 'vitest'
 import { CrmApp } from '../CrmApp'
-import { CrmProvider, type CrmEditionConfig } from '../context/CrmContext'
+import { CrmProvider } from '../context/CrmContext'
+import { type CrmEditionConfig } from '../context/crm-context'
 
 export type MockReq = { method: string; path: string; query: URLSearchParams; body: unknown; headers: Record<string, string>; params: Record<string, string> }
 export type MockRes = { status?: number; body?: unknown } | unknown
@@ -125,7 +126,7 @@ export function baseRoutes(role: Role = 'admin', companies?: CompanySummary[]) {
   }
 }
 
-export function renderCrm(opts: { routes: Record<string, Handler | object>; path?: string; edition?: 'privado' | 'universal' }) {
+export function renderCrm(opts: { routes: Record<string, Handler | object>; path?: string; edition?: 'privado' | 'universal'; config?: Partial<CrmEditionConfig> }) {
   const srv = mockServer(opts.routes)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } })
   const signOut = vi.fn()
@@ -141,6 +142,7 @@ export function renderCrm(opts: { routes: Record<string, Handler | object>; path
     brandingEditable: opts.edition === 'universal',
     fetch: srv.fetchMock as unknown as typeof fetch,
     queryClient,
+    ...opts.config,
   }
   const utils = render(
     <MemoryRouter initialEntries={[opts.path ?? '/crm']}>

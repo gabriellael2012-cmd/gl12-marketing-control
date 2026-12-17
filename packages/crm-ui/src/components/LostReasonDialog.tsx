@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { useSettings } from '../api/hooks'
+import { useOnChange } from '../lib/useOnChange'
 import { Dialog } from './Dialog'
 import { Button, Field, Select, Textarea } from './ui'
 
@@ -13,13 +14,12 @@ export function LostReasonDialog({ open, onClose, onConfirm, dealTitle, stageNam
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (open) {
-      setChoice('')
-      setText('')
-      setError(null)
-    }
-  }, [open])
+  useOnChange(open, (isOpen) => {
+    if (!isOpen) return
+    setChoice('')
+    setText('')
+    setError(null)
+  })
 
   const useFree = !reasons.length || choice === OTHER
   const submit = (e: FormEvent) => {

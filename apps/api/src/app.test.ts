@@ -81,7 +81,7 @@ test('token adulterado, ausente ou de usuário desativado → 401', async () => 
   const forged = `${h}.${Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p, 'base64url').toString()), user_id: 'outro', sub: 'outro' })).toString('base64url')}.x`
   assert.equal((await api(forged, 'GET', '/api/crm/session')).status, 401)
   if (!fb.ok) return
-  const u = await fb.auth.createUser({ email: 'saiu@teste.invalid', password: 'senha-de-teste-123' })
+  const u = await fb.auth.createUser({ email: 'saiu@teste.invalid', password: 'senha-de-teste-123', emailVerified: true })
   const t = await signIn('saiu@teste.invalid', 'senha-de-teste-123')
   assert.equal((await api(t, 'GET', '/api/crm/session')).status, 200)
   await fb.auth.updateUser(u.uid, { disabled: true })

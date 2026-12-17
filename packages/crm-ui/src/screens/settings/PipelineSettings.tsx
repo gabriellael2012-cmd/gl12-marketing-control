@@ -1,14 +1,16 @@
 import type { Pipeline, PipelineInput, StageKind } from '@gl12/crm-contract'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, ChevronDown, KanbanSquare, MessageSquareText, Plus, Trash2 } from 'lucide-react'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { SuggestedPipelineBadge } from '../../components/SuggestedPipelineBadge'
 import { useInvalidateCompany, usePipelines } from '../../api/hooks'
-import { useToast } from '../../components/Toast'
-import { Badge, Button, Card, CardHeader, Checkbox, EmptyState, ErrorState, Field, IconButton, InlineError, Input, Select, Skeleton, Textarea, cx } from '../../components/ui'
-import { useCompany, useCrmConfig } from '../../context/CrmContext'
+import { useToast } from '../../components/toast-context'
+import { Badge, Button, Card, CardHeader, Checkbox, EmptyState, ErrorState, Field, IconButton, InlineError, Input, Select, Skeleton, Textarea } from '../../components/ui'
+import { cx } from '../../lib/cx'
+import { useCompany, useCrmConfig } from '../../context/crm-context'
 import { can } from '../../lib/permissions'
 import { STAGE_KIND_LABELS } from '../../lib/pipeline'
+import { useOnChange } from '../../lib/useOnChange'
 
 type DraftStage = { key: string; id?: string; name: string; kind: StageKind; staleDays: string; messageTemplate: string }
 type Draft = { name: string; isDefault: boolean; stages: DraftStage[] }
@@ -36,7 +38,7 @@ const blankDraft = (): Draft => ({
 /** Limites iguais aos do servidor (packages/crm-core/src/validate.ts). */
 export const MAX_STAGES = 20
 
-export function validatePipeline(d: Draft): { form?: string; name?: string; stages: Record<string, string> } {
+function validatePipeline(d: Draft): { form?: string; name?: string; stages: Record<string, string> } {
   const out: { form?: string; name?: string; stages: Record<string, string> } = { stages: {} }
   if (!d.name.trim()) out.name = 'Dê um nome ao funil.'
   const seen = new Set<string>()
@@ -112,9 +114,9 @@ function PipelineEditor({ pipeline, editable, onDone, onCancelNew }: { pipeline:
   const [draft, setDraft] = useState<Draft>(() => (pipeline ? toDraft(pipeline) : blankDraft()))
   const [attempted, setAttempted] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
-  useEffect(() => {
-    if (pipeline) setDraft(toDraft(pipeline))
-  }, [pipeline])
+  useOnChange(pipeline, (p) => {
+    if (p) setDraft(toDraft(p))
+  })
 
   const errors = attempted ? validatePipeline(draft) : { stages: {} as Record<string, string> }
   const dirty = pipeline ? JSON.stringify(toDraft(pipeline)) !== JSON.stringify(draft) : true

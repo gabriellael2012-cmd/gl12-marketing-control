@@ -1,4 +1,5 @@
 import type { Express, NextFunction, Request, Response } from 'express'
+import { logError } from './log.js'
 import { CrmError } from './types.js'
 
 /** Origens liberadas por padrão em desenvolvimento (Vite: 5173/5174; preview: 4173/4174). */
@@ -24,7 +25,7 @@ export function cors(origins: readonly string[]) {
     res.vary('Origin')
     if (typeof origin === 'string' && allowed.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin)
-      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Company-Id')
+      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Company-Id, X-Firebase-AppCheck')
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
       res.setHeader('Access-Control-Expose-Headers', 'Retry-After')
       res.setHeader('Access-Control-Max-Age', '600')
@@ -42,7 +43,8 @@ export function securityHeaders(opts: { production: boolean }) {
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()')
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site')
     res.setHeader('Cache-Control', 'no-store')
     if (opts.production) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
     next()
@@ -89,6 +91,28 @@ export function crmErrorHandler(err: unknown, _req: Request, res: Response, next
   if (e?.type === 'entity.too.large' || e?.status === 413) { res.status(413).json({ error: 'Corpo da requisição grande demais.' }); return }
   if (err instanceof SyntaxError || e?.type === 'entity.parse.failed') { res.status(400).json({ error: 'JSON inválido.' }); return }
   if (e?.type === 'encoding.unsupported' || e?.type === 'charset.unsupported') { res.status(415).json({ error: 'Formato não suportado (use JSON UTF-8).' }); return }
-  console.error('Erro no CRM:', err)
+  logError('erro não tratado', err)
   res.status(500).json({ error: 'Erro interno.' })
+}
+
+/**
+ * Firebase App Check (OPCIONAL, desligado por padrão; env APP_CHECK_ENFORCE=true). Exige o cabeçalho
+ * `X-Firebase-AppCheck` válido em toda requisição da API: só o app web registrado no projeto consegue chamar.
+ * `verify` = `getAppCheck(app).verifyToken`. Falta/token inválido → 401 `code: 'app_check_required'`.
+ */
+export function appCheckGuard(verify: (token: string) => Promise<unknown>) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const token = req.headers['x-firebase-appcheck']
+    if (typeof token !== 'string' || !token || token.length > 4096) {
+      res.status(401).json({ error: 'Aplicativo não verificado.', code: 'app_check_required' })
+      return
+    }
+    try {
+      await verify(token)
+    } catch {
+      res.status(401).json({ error: 'Aplicativo não verificado.', code: 'app_check_required' })
+      return
+    }
+    next()
+  }
 }

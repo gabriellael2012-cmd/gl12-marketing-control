@@ -2,7 +2,7 @@ import type { Branding } from '@gl12/crm-contract'
 import { type CSSProperties, useState } from 'react'
 import { initials } from '../lib/format'
 import { accentVars } from '../lib/theme'
-import { cx } from './ui'
+import { cx } from '../lib/cx'
 
 /**
  * Recorte da logo dentro do quadrado (só CSS, a imagem não é alterada).
@@ -11,13 +11,18 @@ import { cx } from './ui'
  */
 export type LogoCrop = { x?: number; y?: number; zoom?: number; background?: string }
 
-/** Branding com o recorte opcional da logo. Quem monta a edição decide; o crm-ui não conhece marca nenhuma. */
-export type CrmBranding = Branding & { logoCrop?: LogoCrop }
+/**
+ * Branding com o recorte opcional da logo e versões em vários tamanhos (`logoSrcSet`, formato do atributo `srcset`
+ * com descritores `w`). Quem monta a edição decide; o crm-ui não conhece marca nenhuma.
+ */
+export type CrmBranding = Branding & { logoCrop?: LogoCrop; logoSrcSet?: string }
 
 /** Aceita URL https ou caminho do próprio site ("/marca/logo.png"). */
-export function isUsableLogoUrl(url: string | undefined): url is string {
-  return Boolean(url && (/^https:\/\//.test(url) || /^\/(?!\/)/.test(url)))
+function isUsableLogoUrl(url: string | undefined): url is string {
+  return Boolean(url && (url.startsWith('https://') || (url.startsWith('/') && !url.startsWith('//'))))
 }
+
+const PX = { sm: 24, md: 32, lg: 48 } as const
 
 /** Quadrado com a logo da empresa (se houver) ou as iniciais na cor da marca. */
 export function CompanyMark({ branding, size = 'md', className }: { branding: CrmBranding; size?: 'sm' | 'md' | 'lg'; className?: string }) {
@@ -37,6 +42,10 @@ export function CompanyMark({ branding, size = 'md', className }: { branding: Cr
       >
         <img
           src={branding.logoUrl}
+          srcSet={branding.logoSrcSet}
+          sizes={branding.logoSrcSet ? `${PX[size]}px` : undefined}
+          width={PX[size]}
+          height={PX[size]}
           alt=""
           className={cx('size-full', !crop && 'object-contain')}
           style={imgStyle}

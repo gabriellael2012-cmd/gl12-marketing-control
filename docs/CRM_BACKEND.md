@@ -1,6 +1,6 @@
 # CRM_BACKEND.md — servidor dos dois CRMs (privado e universal)
 
-Atualizado em 17/12/2026 (agente BACK). Contrato da API: `packages/crm-contract/src/index.ts` (fonte de verdade).
+Atualizado em 17/12/2026 (agente BACK; finalização: contrato v1.2/v1.3 e segurança — ver `docs/CRM_SEGURANCA.md`). Contrato da API: `packages/crm-contract/src/index.ts` (fonte de verdade).
 Produto e divisão de pastas: `docs/CRM_PRODUTO.md`. Desenho e fases: `docs/CRM_SPEC.md`.
 
 ## 1. Onde está cada coisa
@@ -74,7 +74,9 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | `FIREBASE_SERVICE_ACCOUNT` | as duas | **segredo** (JSON ou base64) — só no gerenciador de segredos; projetos diferentes em cada edição |
 | `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST` + `FIREBASE_PROJECT_ID`/`GCLOUD_PROJECT` = `demo-*` | as duas | modo emulador: inicializa sem credencial. Se os hosts estiverem definidos e o projeto não for `demo-*`, o servidor recusa |
 | `PLATFORM_ADMIN_UIDS` | universal | uids que podem criar empresas (`POST /platform/companies`). Vazio = ninguém |
-| `EMAIL_VERIFICATION_EXEMPT_UIDS` | as duas | uids isentos de e-mail verificado ao aceitar convite (decisão do dono: só ele). Vazio = ninguém. Para todos os outros, **sempre** exigido — inclusive no emulador |
+| `EMAIL_VERIFICATION_EXEMPT_UIDS` | as duas | uids isentos de e-mail confirmado (decisão do dono: só ele). Vazio = ninguém. Para todos os outros, **toda rota** exige `email_verified` no token (403 `code: 'email_not_verified'`) — inclusive no emulador |
+| `RECENT_LOGIN_MAX_AGE_SEC` | as duas | login recente exigido nas ações sensíveis (padrão 600 s; aceita só 1–600, ou seja, só deixa mais rígido) |
+| `APP_CHECK_ENFORCE` | as duas | `true` exige `X-Firebase-AppCheck` válido em `/api` (padrão desligado) |
 | `TRUST_PROXY` | as duas | `1` atrás de proxy (Cloud Run), para o limite por IP usar o IP real |
 
 ## 4. Coleções (Firestore; todas com `companyId`, exceto `users`)
@@ -123,16 +125,29 @@ A lista de negócios usa só igualdades (ordem pelo id), então nenhuma combina�
   gera outra. `{nome}` = primeiro nome do contato, `{empresa}` = nome de exibição da empresa, `{responsavel}` =
   nome do responsável. Aceitar sem `dueAt` → vence em 1 hora. Decidir uma sugestão que não está mais valendo → 404.
 - **Concorrência**: toda atualização usa a versão lida do documento; se alguém mudou no meio, 409 (não sobrescreve).
-- **Convites**: aceitar exige login com o **mesmo e-mail** e **e-mail verificado** (exceto uids em
-  `EMAIL_VERIFICATION_EXEMPT_UIDS`; no emulador, o script `emulador-usuario` cria usuários já verificados); expirado,
-  revogado ou já usado → 410; tudo em transação (uso único). Nada é enviado: o admin copia o código/link.
+- **Convites**: aceitar exige login com o **mesmo e-mail** e **e-mail confirmado** (desde a v1.3 o e-mail
+  confirmado vale para toda rota; exceto uids em `EMAIL_VERIFICATION_EXEMPT_UIDS`; no emulador, o script
+  `emulador-usuario` cria usuários já confirmados); expirado, revogado ou já usado → 410; tudo em transação (uso
+  único). Nada é enviado pelo CRM: o admin copia o código/link. `GET /invites/:code` (v1.2) mostra a prévia (empresa,
+  marca, papel, validade, e-mail mascarado `m•••@dominio`, situação e o que impede o aceite) sem expor o e-mail
+  completo nem o código.
+- **Segurança (v1.3)**: token conferido com revogação (`verifyIdToken(t, true)`); login recente (`auth_time` ≤ 10
+  min) nas ações sensíveis → 403 `code: 'reauth_required'`; `POST /session/revoke` (sair de todos os aparelhos,
+  `revokeRefreshTokens`); App Check opcional; logs passam por `logError`, que mascara e-mail, números e tokens.
+  Detalhes e testes: `docs/CRM_SEGURANCA.md`.
+- **Plataforma (v1.2)**: `GET /platform/companies` (universal, só admin da plataforma) lista as empresas, mais
+  recentes primeiro, com número de membros e de convites pendentes (sem dado de contato/negócio).
+- **Negócio (v1.2)**: `PATCH /deals/:id` com `valueCents: null` apaga o valor.
+- **Importação (v1.2)**: cada linha da prévia traz `status` (`valid`/`duplicate`/`invalid`); `ok: true` também em
+  duplicado (a linha é válida, mas nunca é gravada: com `skipDuplicates` é pulada, sem ele vira erro).
 - **Último admin**: mudar papel/remover que deixaria a empresa sem admin → 409 (em transação).
 - **Apagar contato (LGPD)**: só admin; leva atividades, negócios e tarefas; exportação (admin/gestor) fica
   registrada na auditoria (`crm_exports`, sem dados pessoais).
 - **Importação**: `;` ou `,` (o que aparecer mais no cabeçalho fora de aspas), BOM, aspas; até 2 MB e 2000
   linhas; `row` = número da linha no arquivo (cabeçalho = 1); a confirmação revalida tudo e audita (`crm_imports`).
 - **Limites de requisição** (em memória, por instância): 120 escritas/min por usuário; aceite de convite 10 por
-  15 min por usuário e 30 por IP → 429 com `Retry-After`.
+  15 min por usuário e 30 por IP; prévia do convite 60 por 15 min por usuário; ações sensíveis 30 por 15 min por
+  usuário → 429 com `Retry-After`.
 - **Erros**: sempre `{ error }` em português; detalhes internos só no log. Corpo JSON até 100 KB (3 MB na importação).
 
 ## 7. Limites conhecidos

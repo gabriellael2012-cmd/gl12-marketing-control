@@ -1,52 +1,15 @@
-import type { CompanySummary, Edition, Role, SessionResponse } from '@gl12/crm-contract'
+import type { SessionResponse } from '@gl12/crm-contract'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { CrmApiError, createCrmClient, type CrmClient } from '../api/client'
-import type { CrmBranding } from '../components/CompanyMark'
+import { type ReactNode, useCallback, useLayoutEffect, useMemo, useState } from 'react'
+import { CrmApiError, createCrmClient } from '../api/client'
+import { ReauthDialog } from '../components/ReauthDialog'
 import { ToastProvider } from '../components/Toast'
+import { clearActivity, useIdleSignOut } from '../lib/session-security'
 import { storage } from '../lib/storage'
-import { type ThemePreference, useColorScheme } from '../lib/theme'
+import { useColorScheme } from '../lib/theme'
+import { type CompanyView, ConfigContext, type ConfigValue, type CrmEditionConfig, lastCompanyKey, SessionContext, type SessionValue, useCrmConfig } from './crm-context'
 
-export type CrmUser = { uid: string; email: string | null; displayName: string | null }
-
-/** O que cada edição (Privado / Universal) entrega para o CRM. */
-export type CrmEditionConfig = {
-  /** Edição esperada (a resposta de /session confirma). */
-  edition: Edition
-  /** Prefixo das rotas do CRM no app: "/crm" (privado) ou "" (universal). */
-  basePath: string
-  /** URL base da API do CRM (VITE_CRM_API_URL), ex.: "/api/crm". */
-  apiBaseUrl: string
-  /** ID token do Firebase Auth do usuário logado. */
-  getToken: (forceRefresh?: boolean) => Promise<string | null>
-  user: CrmUser
-  signOut: () => void | Promise<void>
-  /** Nome do produto no topo da barra lateral (ex.: "GL12 CRM"). */
-  productName: string
-  /**
-   * Marca de cada empresa. Privado: cores e logos fixas no código; universal: a que vem de /session.
-   * Pode incluir `logoCrop` para recortar a logo no quadrado (só CSS).
-   */
-  brandingFor?: (company: CompanySummary) => CrmBranding
-  /** Link completo de convite a partir do código (para copiar). */
-  inviteUrl: (code: string) => string
-  /** Marca da empresa é editável nas configurações (universal). */
-  brandingEditable: boolean
-  /** Para testes: fetch e QueryClient próprios. */
-  fetch?: typeof fetch
-  queryClient?: QueryClient
-}
-
-type ConfigValue = CrmEditionConfig & {
-  client: CrmClient
-  path: (p?: string) => string
-  companyIdRef: { current: string | null }
-  theme: { pref: ThemePreference; setPref: (p: ThemePreference) => void; dark: boolean }
-}
-
-const ConfigContext = createContext<ConfigValue | null>(null)
-
-export const lastCompanyKey = (edition: Edition, uid: string) => `crm:lastCompany:${edition}:${uid}`
+/* Provedores do CRM (só componentes neste arquivo; contextos, tipos e hooks em ./crm-context). */
 
 function defaultQueryClient() {
   return new QueryClient({
@@ -65,64 +28,94 @@ function defaultQueryClient() {
   })
 }
 
+/**
+ * Valor mutável fora do React (não é estado: mudar não renderiza nada). O cliente da API lê a configuração e a
+ * empresa atuais SÓ quando faz uma requisição; os provedores atualizam em layout effects.
+ */
+type Latest<T> = { get: () => T; set: (v: T) => void }
+function latest<T>(initial: T): Latest<T> {
+  let v = initial
+  return { get: () => v, set: (next) => { v = next } }
+}
+
 export function CrmProvider({ config, children }: { config: CrmEditionConfig; children: ReactNode }) {
-  const companyIdRef = useRef<string | null>(null)
+  const [companyId] = useState(() => latest<string | null>(null))
   const theme = useColorScheme()
   const [queryClient] = useState(() => config.queryClient ?? defaultQueryClient())
-  const configRef = useRef(config)
-  configRef.current = config
+  const [latestConfig] = useState(() => latest(config))
+  useLayoutEffect(() => {
+    latestConfig.set(config)
+  }, [latestConfig, config])
+
+  // Pedido de senha (login recente): um só diálogo por vez; pedidos simultâneos esperam a mesma resposta.
+  const [reauthResolve, setReauthResolve] = useState<((ok: boolean) => void) | null>(null)
+  const [reauth] = useState(() => ({ pending: null as Promise<boolean> | null, open: latest<((r: (ok: boolean) => void) => void) | null>(null) }))
+  useLayoutEffect(() => {
+    reauth.open.set((r) => setReauthResolve(() => r))
+  }, [reauth])
 
   const [client] = useState(() =>
     createCrmClient({
       baseUrl: config.apiBaseUrl,
-      getToken: (force) => configRef.current.getToken(force),
-      getCompanyId: () => companyIdRef.current,
+      getToken: (force) => latestConfig.get().getToken(force),
+      getCompanyId: () => companyId.get(),
       fetch: config.fetch,
+      onReauthRequired: () => {
+        const open = reauth.open.get()
+        if (!open || !latestConfig.get().reauthenticate) return Promise.resolve(false)
+        reauth.pending ??= new Promise<boolean>((resolve) => open(resolve)).finally(() => {
+          reauth.pending = null
+        })
+        return reauth.pending
+      },
+      getExtraHeaders: async (): Promise<Record<string, string>> => {
+        const t = await latestConfig.get().getAppCheckToken?.()
+        return t ? { 'X-Firebase-AppCheck': t } : {}
+      },
     }),
   )
+
+  const editionSignOut = config.signOut
+  const signOut = useCallback(async () => {
+    clearActivity()
+    await editionSignOut()
+  }, [editionSignOut])
+  useIdleSignOut(config.idleTimeoutMinutes, signOut)
 
   const value = useMemo<ConfigValue>(() => {
     const base = config.basePath.replace(/\/+$/, '')
     return {
       ...config,
+      signOut,
       client,
-      companyIdRef,
+      companyId,
       theme,
       path: (p = '') => {
         const clean = p.replace(/^\/+/, '')
         return clean ? `${base}/${clean}` : base || '/'
       },
     }
-  }, [config, client, theme])
+  }, [config, client, companyId, theme, signOut])
 
   return (
     <QueryClientProvider client={queryClient}>
       <ConfigContext.Provider value={value}>
         <ToastProvider>{children}</ToastProvider>
+        {config.reauthenticate && (
+          <ReauthDialog
+            open={reauthResolve !== null}
+            email={config.user.email}
+            reauthenticate={config.reauthenticate}
+            onDone={(ok) => {
+              reauthResolve?.(ok)
+              setReauthResolve(null)
+            }}
+          />
+        )}
       </ConfigContext.Provider>
     </QueryClientProvider>
   )
 }
-
-export function useCrmConfig(): ConfigValue {
-  const v = useContext(ConfigContext)
-  if (!v) throw new Error('useCrmConfig precisa estar dentro de <CrmProvider>.')
-  return v
-}
-
-/* ---------------- sessão + empresa selecionada ---------------- */
-
-export type CompanyView = CompanySummary & { branding: CrmBranding }
-
-type SessionValue = {
-  session: SessionResponse
-  company: CompanyView | null
-  companies: CompanyView[]
-  role: Role | null
-  selectCompany: (id: string | null) => void
-}
-
-const SessionContext = createContext<SessionValue | null>(null)
 
 export function SessionProvider({ session, children }: { session: SessionResponse; children: ReactNode }) {
   const cfg = useCrmConfig()
@@ -139,17 +132,22 @@ export function SessionProvider({ session, children }: { session: SessionRespons
   })
 
   const company = companies.find((c) => c.id === selected) ?? null
-  // atualiza o header X-Company-Id já no render (antes das consultas desta empresa)
-  cfg.companyIdRef.current = company?.id ?? null
+  const { companyId } = cfg
+  const currentId = company?.id ?? null
+  // Header X-Company-Id: atualizado no layout effect, que roda antes dos efeitos em que as consultas desta
+  // empresa começam a buscar (as consultas buscam ao se inscrever, num efeito comum).
+  useLayoutEffect(() => {
+    companyId.set(currentId)
+  }, [companyId, currentId])
 
   const selectCompany = useCallback(
     (id: string | null) => {
       if (id) storage.set(key, id)
       else storage.remove(key)
-      cfg.companyIdRef.current = id
+      companyId.set(id)
       setSelected(id)
     },
-    [key, cfg.companyIdRef],
+    [key, companyId],
   )
 
   const value = useMemo<SessionValue>(
@@ -159,15 +157,3 @@ export function SessionProvider({ session, children }: { session: SessionRespons
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 
-export function useSession(): SessionValue {
-  const v = useContext(SessionContext)
-  if (!v) throw new Error('useSession precisa estar dentro de <SessionProvider>.')
-  return v
-}
-
-/** Empresa obrigatoriamente selecionada (telas dentro do layout). */
-export function useCompany() {
-  const s = useSession()
-  if (!s.company || !s.role) throw new Error('Nenhuma empresa selecionada.')
-  return { ...s, company: s.company, role: s.role }
-}

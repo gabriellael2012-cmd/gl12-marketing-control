@@ -2,6 +2,7 @@ import type {
   Activity,
   ActivityInput,
   ApiError,
+  ApiErrorCode,
   AuditEntry,
   CompanyCreateInput,
   CompanyCreateResponse,
@@ -28,10 +29,12 @@ import type {
   Invite,
   InviteAcceptResponse,
   InviteInput,
+  InvitePreview,
   Member,
   Page,
   Pipeline,
   PipelineInput,
+  PlatformCompany,
   Role,
   SessionResponse,
   Suggestion,
@@ -62,6 +65,8 @@ export class CrmApiError extends Error {
   readonly kind: ApiErrorKind
   readonly duplicateOf?: Id
   readonly fields?: Record<string, string>
+  /** v1.3: motivo de máquina (e-mail não confirmado, login recente exigido, App Check). */
+  readonly code?: ApiErrorCode
 
   constructor(status: number, body: Partial<ApiError> | null, kind?: ApiErrorKind) {
     const k = kind ?? kindFromStatus(status)
@@ -73,6 +78,7 @@ export class CrmApiError extends Error {
     this.kind = k
     if (body?.duplicateOf) this.duplicateOf = body.duplicateOf
     if (body?.fields && typeof body.fields === 'object') this.fields = body.fields
+    if (body?.code === 'email_not_verified' || body?.code === 'reauth_required' || body?.code === 'app_check_required') this.code = body.code
   }
 
   get isDuplicate() {
@@ -106,6 +112,13 @@ export type CrmClientConfig = {
   getCompanyId?: () => string | null | undefined
   /** Chamado quando o servidor recusa a sessão mesmo após renovar o token. */
   onUnauthorized?: () => void
+  /**
+   * Ação sensível recusada por falta de login recente (403 code 'reauth_required'): pede a senha de novo.
+   * Resolve `true` se a pessoa confirmou (o pedido é repetido uma vez, com token novo) ou `false` se desistiu.
+   */
+  onReauthRequired?: () => Promise<boolean>
+  /** Cabeçalhos extras por requisição (ex.: X-Firebase-AppCheck quando o App Check está ligado). */
+  getExtraHeaders?: () => Promise<Record<string, string>>
   fetch?: typeof fetch
 }
 
@@ -130,7 +143,7 @@ export function createCrmClient(config: CrmClientConfig) {
   async function request<T>(method: string, path: string, opts: RequestOpts = {}): Promise<T> {
     const url = `${base}${path}${buildQuery(opts.query)}`
     const send = async (forceRefresh: boolean) => {
-      const headers: Record<string, string> = { Accept: 'application/json' }
+      const headers: Record<string, string> = { Accept: 'application/json', ...(await config.getExtraHeaders?.()) }
       const token = await config.getToken(forceRefresh)
       if (token) headers.Authorization = `Bearer ${token}`
       if (opts.company !== false) {
@@ -149,14 +162,28 @@ export function createCrmClient(config: CrmClientConfig) {
       throw new CrmApiError(0, null, 'network')
     }
 
-    if (res.status === 204) return undefined as T
-    const text = await res.text().catch(() => '')
-    let body: unknown = null
-    if (text) {
+    const readBody = async (r: Response): Promise<unknown> => {
+      const text = await r.text().catch(() => '')
+      if (!text) return null
       try {
-        body = JSON.parse(text)
+        return JSON.parse(text)
       } catch {
-        body = null
+        return null
+      }
+    }
+
+    if (res.status === 204) return undefined as T
+    let body = await readBody(res)
+    // Ação sensível sem login recente: confirma a senha e repete UMA vez com token novo (auth_time atualizado).
+    if (res.status === 403 && (body as Partial<ApiError> | null)?.code === 'reauth_required' && config.onReauthRequired) {
+      if (await config.onReauthRequired()) {
+        try {
+          res = await send(true)
+        } catch {
+          throw new CrmApiError(0, null, 'network')
+        }
+        if (res.status === 204) return undefined as T
+        body = await readBody(res)
       }
     }
     if (!res.ok) {
@@ -176,6 +203,8 @@ export function createCrmClient(config: CrmClientConfig) {
   return {
     request,
     session: () => get<SessionResponse>('/session', undefined, false),
+    /** v1.3 — encerra as sessões do usuário em todos os aparelhos (login recente). */
+    revokeSessions: () => post<void>('/session/revoke', {}, false),
 
     contacts: {
       list: (q: ContactListQuery = {}) => get<Page<Contact>>('/contacts', q),
@@ -240,12 +269,15 @@ export function createCrmClient(config: CrmClientConfig) {
       list: () => get<{ items: Invite[] }>('/invites'),
       create: (input: InviteInput) => post<Invite>('/members/invite', input),
       revoke: (id: Id) => del(`/invites/${enc(id)}`),
+      /** Prévia do convite (empresa, papel, validade, e-mail mascarado) antes de aceitar. Não exige empresa. */
+      preview: (code: string) => get<InvitePreview>(`/invites/${enc(code)}`, undefined, false),
       accept: (code: string) => post<InviteAcceptResponse>(`/invites/${enc(code)}/accept`, {}, false),
     },
 
     audit: (after?: string) => get<Page<AuditEntry>>('/audit', { after }),
 
     platform: {
+      listCompanies: () => get<{ items: PlatformCompany[] }>('/platform/companies', undefined, false),
       createCompany: (input: CompanyCreateInput) => post<CompanyCreateResponse>('/platform/companies', input, false),
     },
   }

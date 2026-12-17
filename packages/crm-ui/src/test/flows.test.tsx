@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { lastCompanyKey } from '../context/CrmContext'
+import { lastCompanyKey } from '../context/crm-context'
 import { baseRoutes, company, contact, deal, json, pipeline, renderCrm, session, settings, TEST_USER } from './utils'
 
 describe('Novo contato', () => {

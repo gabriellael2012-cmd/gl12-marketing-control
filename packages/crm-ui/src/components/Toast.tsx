@@ -1,16 +1,8 @@
 import { CheckCircle2, Info, X, XCircle } from 'lucide-react'
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { cx } from './ui'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { cx } from '../lib/cx'
 
-type ToastTone = 'success' | 'error' | 'info'
-type ToastItem = { id: number; tone: ToastTone; message: string; action?: { label: string; onClick: () => void } }
-type ToastApi = {
-  success: (message: string, action?: ToastItem['action']) => void
-  error: (message: string, action?: ToastItem['action']) => void
-  info: (message: string, action?: ToastItem['action']) => void
-}
-
-const ToastContext = createContext<ToastApi | null>(null)
+import { ToastContext, type ToastApi, type ToastItem, type ToastTone } from './toast-context'
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
@@ -63,10 +55,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   )
-}
-
-export function useToast(): ToastApi {
-  const v = useContext(ToastContext)
-  if (!v) throw new Error('useToast precisa estar dentro de <ToastProvider>.')
-  return v
 }

@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto'
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore'
-import type { CompanyCreateInput, CompanyCreateResponse, Invite } from '@gl12/crm-contract'
-import type { CrmDeps } from './context.js'
+import type { CompanyCreateInput, CompanyCreateResponse, Invite, PlatformCompany } from '@gl12/crm-contract'
+import { readCompany, type CrmDeps } from './context.js'
 import { NEUTRAL_COLOR, PIPELINE_TEMPLATES, PRIVATE_COMPANIES, PRIVATE_LOST_REASONS, PRIVATE_PIPELINE_SUGGESTIONS, defaultSettings } from './editions.js'
 import { newStageId } from './pipelines.js'
 import { auditEntry, mapFirestoreError } from './repo.js'
 import { INVITE_TTL_MS, newInviteCode } from './team.js'
-import { AUDIT_COLLECTION, CrmError, type AuthenticatedUser, type Doc } from './types.js'
+import { AUDIT_COLLECTION, CrmError, USERS_COLLECTION, type AuthenticatedUser, type Doc } from './types.js'
 import { normalizeText, parseCompanyCreate } from './validate.js'
 
 const slug = (name: string) => normalizeText(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'empresa'
@@ -54,6 +54,28 @@ export async function createCompany(deps: CrmDeps, user: AuthenticatedUser, body
   if (deps.edition !== 'universal') throw new CrmError(404, 'Não encontrado.')
   if (!deps.platformAdminUids.has(user.uid)) throw new CrmError(403, 'Só o administrador da plataforma cria empresas.')
   return provisionCompany(deps.db, parseCompanyCreate(body), { actorUid: user.uid, now: deps.now() })
+}
+
+const MAX_PLATFORM_COMPANIES = 500
+
+/**
+ * Edição universal — GET /platform/companies (só administradores da plataforma): empresas mais recentes primeiro,
+ * com marca, número de membros e de convites pendentes. Não lê contatos, negócios nem nenhum dado comercial.
+ */
+export async function listCompanies(deps: CrmDeps, user: AuthenticatedUser): Promise<PlatformCompany[]> {
+  if (deps.edition !== 'universal') throw new CrmError(404, 'Não encontrado.')
+  if (!deps.platformAdminUids.has(user.uid)) throw new CrmError(403, 'Só o administrador da plataforma vê a lista de empresas.')
+  const snap = await deps.db.collection('crm_companies').orderBy('createdAt', 'desc').limit(MAX_PLATFORM_COMPANIES).get()
+  const nowIso = deps.now().toISOString()
+  return Promise.all(snap.docs.filter((d) => d.get('companyId') === d.id).map(async (d) => {
+    const [company, members, invites] = await Promise.all([
+      readCompany(deps, d.id),
+      deps.db.collection(USERS_COLLECTION).where('companyIds', 'array-contains', d.id).count().get(),
+      deps.db.collection('crm_invites').where('companyId', '==', d.id).limit(200).get(),
+    ])
+    const pendingInvites = invites.docs.filter((i) => i.get('revoked') !== true && !i.get('acceptedAt') && String(i.get('expiresAt')) > nowIso).length
+    return { id: d.id, name: company.name, branding: company.settings.branding, createdAt: String(d.get('createdAt')), memberCount: members.data().count, pendingInvites }
+  }))
 }
 
 /**

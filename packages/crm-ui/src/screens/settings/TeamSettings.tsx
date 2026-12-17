@@ -5,11 +5,12 @@ import { type FormEvent, useState } from 'react'
 import { keys, useCid, useInvalidateCompany, useMembers } from '../../api/hooks'
 import { CopyButton, CopyField } from '../../components/CopyField'
 import { ConfirmDialog } from '../../components/Dialog'
-import { useToast } from '../../components/Toast'
+import { useToast } from '../../components/toast-context'
 import { Avatar, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, InlineError, Input, Select, Skeleton } from '../../components/ui'
-import { useCompany, useCrmConfig } from '../../context/CrmContext'
+import { useCompany, useCrmConfig } from '../../context/crm-context'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { can, ROLE_HINTS, ROLE_LABELS } from '../../lib/permissions'
+import { useNow } from '../../lib/useNow'
 
 export function TeamSettings() {
   const { role } = useCompany()
@@ -153,7 +154,7 @@ function InvitesCard() {
     create.mutate()
   }
 
-  const now = Date.now()
+  const now = useNow()
   const pending = (invites.data ?? []).filter((i) => !i.acceptedAt && !i.revoked && Date.parse(i.expiresAt) > now)
   const past = (invites.data ?? []).filter((i) => !pending.includes(i))
 

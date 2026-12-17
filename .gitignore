@@ -21,3 +21,6 @@ firestore-debug.log
 .vscode/
 *.log
 __pycache__/
+
+# Saída dos testes ponta a ponta (logs, capturas de tela)
+.e2e-saida/

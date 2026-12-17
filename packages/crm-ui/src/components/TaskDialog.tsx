@@ -1,17 +1,18 @@
 import type { TaskInput } from '@gl12/crm-contract'
 import { useMutation } from '@tanstack/react-query'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { useInvalidateCompany, useMembers } from '../api/hooks'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { ymdInSaoPaulo } from '../lib/format'
 import { can } from '../lib/permissions'
 import { ContactPicker, type PickedContact } from './ContactPicker'
 import { Dialog } from './Dialog'
-import { useToast } from './Toast'
+import { useToast } from './toast-context'
 import { Button, Field, InlineError, Input, Select } from './ui'
+import { useOnChange } from '../lib/useOnChange'
 
 /** Converte data (AAAA-MM-DD) + hora (HH:MM) no fuso de São Paulo para ISO UTC. */
-export function saoPauloToIso(date: string, time: string): string {
+function saoPauloToIso(date: string, time: string): string {
   return new Date(`${date}T${time || '09:00'}:00-03:00`).toISOString()
 }
 
@@ -28,16 +29,15 @@ export function TaskDialog({ open, onClose, contact, dealId }: { open: boolean; 
   const [picked, setPicked] = useState<PickedContact | null>(contact ?? null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    if (open) {
-      setTitle('')
-      setDate(ymdInSaoPaulo())
-      setTime('09:00')
-      setOwnerId(user.uid)
-      setPicked(contact ?? null)
-      setErrors({})
-    }
-  }, [open, contact, user.uid])
+  useOnChange(open, (isOpen) => {
+    if (!isOpen) return
+    setTitle('')
+    setDate(ymdInSaoPaulo())
+    setTime('09:00')
+    setOwnerId(user.uid)
+    setPicked(contact ?? null)
+    setErrors({})
+  })
 
   const create = useMutation({
     mutationFn: (input: TaskInput) => client.tasks.create(input),

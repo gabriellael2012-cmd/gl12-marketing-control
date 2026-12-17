@@ -1,8 +1,9 @@
 // @gl12/crm-core — núcleo do CRM (servidor). Usado pelo CRM Privado (apps/api) e pelo CRM Universal
 // (apps/crm-universal-api). Os formatos da API ficam em @gl12/crm-contract.
 export { createCrmRouter, type CrmRouterOptions } from './router.js'
-export { createRequireAuth, userFromDoc, type VerifiedToken, type VerifyIdToken } from './auth.js'
-export { applyHttpHardening, cors, crmErrorHandler, parseOrigins, rateLimiter, securityHeaders, DEV_ORIGINS } from './http.js'
+export { assertRecentLogin, createRequireAuth, RECENT_LOGIN_MAX_AGE_SEC, userFromDoc, type VerifiedToken, type VerifyIdToken } from './auth.js'
+export { describeError, logError, redactPII } from './log.js'
+export { appCheckGuard, applyHttpHardening, cors, crmErrorHandler, parseOrigins, rateLimiter, securityHeaders, DEV_ORIGINS } from './http.js'
 export { initFirebaseFromEnv, parseServiceAccount, parseUidList, type FirebaseFromEnv } from './firebase-env.js'
 export { PRIVATE_COMPANIES, PIPELINE_TEMPLATES, PRIVATE_PIPELINE_SUGGESTIONS, PRIVATE_LOST_REASONS, type FixedCompany } from './editions.js'
 export { PRIVATE_FUNNEL_PROPOSALS, type FunnelProposal, type FunnelStageProposal } from './funis-privados.js'

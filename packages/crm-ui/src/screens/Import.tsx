@@ -1,13 +1,15 @@
-import { CHANNEL_LABELS, CHANNELS, type Channel, type ContactInput, type ImportCommitResponse, type ImportPreviewRequest, type ImportPreviewResponse } from '@gl12/crm-contract'
+import { CHANNEL_LABELS, CHANNELS, type Channel, type ContactInput, type ImportCommitResponse, type ImportPreviewRequest, type ImportPreviewResponse, type ImportRowStatus } from '@gl12/crm-contract'
 import { useMutation } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, ChevronLeft, Copy, FileSpreadsheet, FileUp, Upload, XCircle } from 'lucide-react'
 import { type DragEvent, type FormEvent, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useContentSources, useInvalidateCompany, useMembers } from '../api/hooks'
-import { Badge, Button, Card, Checkbox, Field, InlineError, PageHeader, Select, Textarea, cx } from '../components/ui'
-import { useCrmConfig } from '../context/CrmContext'
+import { Badge, Button, Card, Checkbox, Field, InlineError, PageHeader, Select, Textarea } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCrmConfig } from '../context/crm-context'
 import { guessMapping, MAPPABLE_FIELDS, MAX_COMMIT_ROWS, MAX_CSV_BYTES, readCsvHeader } from '../lib/csv'
 import { formatInt, formatPhone } from '../lib/format'
+import { rowStatus, rowsToCommit } from '../lib/import'
 
 type Step = 'upload' | 'map' | 'preview' | 'done'
 type Defaults = ImportPreviewRequest['defaults']
@@ -19,11 +21,6 @@ const STEPS: Array<{ id: Step; label: string }> = [
   { id: 'done', label: 'Pronto' },
 ]
 
-/** Linhas que podem ser gravadas: sem erros (duplicados entram só se a pessoa quiser). */
-export function rowsToCommit(preview: ImportPreviewResponse, skipDuplicates: boolean): ContactInput[] {
-  return preview.rows.filter((r) => r.data && r.errors.length === 0 && (r.ok || r.duplicateOf) && !(skipDuplicates && r.duplicateOf)).map((r) => r.data!)
-}
-
 export function ImportScreen() {
   const { client, path, user } = useCrmConfig()
   const invalidate = useInvalidateCompany()
@@ -33,7 +30,6 @@ export function ImportScreen() {
   const [mapping, setMapping] = useState<ImportPreviewRequest['mapping']>({})
   const [defaults, setDefaults] = useState<Defaults>({ channel: '' as Channel, consentText: '', consentGiven: true, contentSourceId: '', ownerId: user.uid })
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null)
-  const [skipDuplicates, setSkipDuplicates] = useState(true)
   const [result, setResult] = useState<ImportCommitResponse | null>(null)
 
   const previewMut = useMutation({
@@ -48,7 +44,7 @@ export function ImportScreen() {
       const total: ImportCommitResponse = { created: 0, skipped: 0, errors: [] }
       for (let i = 0; i < rows.length; i += MAX_COMMIT_ROWS) {
         const chunk = rows.slice(i, i + MAX_COMMIT_ROWS)
-        const r = await client.contacts.importCommit({ rows: chunk, skipDuplicates })
+        const r = await client.contacts.importCommit({ rows: chunk, skipDuplicates: true })
         total.created += r.created
         total.skipped += r.skipped
         total.errors.push(...r.errors.map((e) => ({ ...e, index: e.index + i })))
@@ -119,12 +115,10 @@ export function ImportScreen() {
       {step === 'preview' && preview && (
         <PreviewStep
           preview={preview}
-          skipDuplicates={skipDuplicates}
-          setSkipDuplicates={setSkipDuplicates}
           loading={commitMut.isPending}
           error={commitMut.error}
           onBack={() => setStep('map')}
-          onCommit={() => commitMut.mutate(rowsToCommit(preview, skipDuplicates))}
+          onCommit={() => commitMut.mutate(rowsToCommit(preview))}
         />
       )}
       {step === 'done' && result && (
@@ -373,16 +367,12 @@ type RowFilter = 'all' | 'ok' | 'error' | 'dup'
 
 function PreviewStep({
   preview,
-  skipDuplicates,
-  setSkipDuplicates,
   loading,
   error,
   onBack,
   onCommit,
 }: {
   preview: ImportPreviewResponse
-  skipDuplicates: boolean
-  setSkipDuplicates: (v: boolean) => void
   loading: boolean
   error: unknown
   onBack: () => void
@@ -391,17 +381,16 @@ function PreviewStep({
   const [filter, setFilter] = useState<RowFilter>('all')
   const navigate = useNavigate()
   const { path } = useCrmConfig()
-  const toSend = rowsToCommit(preview, skipDuplicates)
-  const rows = preview.rows.filter((r) =>
-    filter === 'all' ? true : filter === 'ok' ? r.ok && !r.duplicateOf : filter === 'error' ? r.errors.length > 0 : Boolean(r.duplicateOf),
-  )
+  const toSend = rowsToCommit(preview)
+  const wanted: Record<Exclude<RowFilter, 'all'>, ImportRowStatus> = { ok: 'valid', error: 'invalid', dup: 'duplicate' }
+  const rows = preview.rows.filter((r) => filter === 'all' || rowStatus(r) === wanted[filter])
   const shown = rows.slice(0, 300)
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-3 gap-3">
         {[
-          { k: 'ok' as const, label: 'Válidas', n: preview.validCount, icon: <CheckCircle2 className="size-4 text-success" aria-hidden /> },
+          { k: 'ok' as const, label: 'Entram', n: preview.validCount, icon: <CheckCircle2 className="size-4 text-success" aria-hidden /> },
           { k: 'error' as const, label: 'Com erro', n: preview.invalidCount, icon: <XCircle className="size-4 text-danger" aria-hidden /> },
           { k: 'dup' as const, label: 'Duplicadas', n: preview.duplicateCount, icon: <Copy className="size-4 text-warning" aria-hidden /> },
         ].map((s) => (
@@ -439,7 +428,7 @@ function PreviewStep({
                 <tr key={r.row} className="border-b border-line align-top last:border-0">
                   <td className="tabular py-2 pr-2 pl-4 text-[13px] text-muted">{r.row}</td>
                   <td className="px-2 py-2">
-                    {r.errors.length ? <Badge tone="danger">Erro</Badge> : r.duplicateOf ? <Badge tone="warning">Duplicado</Badge> : <Badge tone="success">Ok</Badge>}
+                    {rowStatus(r) === 'invalid' ? <Badge tone="danger">Erro</Badge> : rowStatus(r) === 'duplicate' ? <Badge tone="warning">Duplicado</Badge> : <Badge tone="success">Entra</Badge>}
                   </td>
                   <td className="max-w-[180px] truncate px-2 py-2 text-fg">{r.data?.name || <span className="text-faint">—</span>}</td>
                   <td className="hidden max-w-[220px] truncate px-2 py-2 text-[13px] text-muted sm:table-cell">{r.data?.phone ? formatPhone(r.data.phone) : r.data?.email || '—'}</td>
@@ -471,12 +460,13 @@ function PreviewStep({
       </Card>
 
       {preview.duplicateCount > 0 && (
-        <Checkbox
-          label="Ignorar duplicados"
-          description="Recomendado. Se desmarcar, quem já está no CRM pode ser recusado na importação."
-          checked={skipDuplicates}
-          onChange={(e) => setSkipDuplicates(e.target.checked)}
-        />
+        <div className="flex items-start gap-2 rounded-lg border border-line bg-sunken px-3 py-2 text-[13px] text-muted" role="note">
+          <Copy className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+          <span>
+            {preview.duplicateCount === 1 ? 'A linha duplicada não tem erro, mas não entra' : `As ${formatInt(preview.duplicateCount)} linhas duplicadas não têm erro, mas não entram`}: o telefone, e-mail ou Instagram já
+            está no CRM ou se repete no arquivo. Para mudar um contato que já existe, abra o contato e edite.
+          </span>
+        </div>
       )}
       {preview.invalidCount > 0 && (
         <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-[13px] text-warning">

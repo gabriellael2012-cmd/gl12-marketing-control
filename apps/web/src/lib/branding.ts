@@ -9,13 +9,21 @@ export const BRAND_COLORS: Record<string, string> = {
 }
 
 /**
- * Logos oficiais (assets/marca/, copiadas para public/marca/). O recorte é só CSS:
- * Studios mostra o "G" sem o texto de baixo; SurgiLar mostra só o símbolo do wordmark.
+ * Logos oficiais (originais em assets/marca/, intactos). A interface usa só os ÍCONES otimizados gerados por
+ * `apps/web/scripts/gerar-logos.py` em public/marca/ (64/128/256 px, WebP + PNG): o símbolo de cada marca já
+ * recortado em quadrado (Studios sem o texto de baixo; SurgiLar só o símbolo do wordmark). A logo original da
+ * Studios tem ~1 MB; o ícone de 128 px tem ~3 KB.
  */
-export const BRAND_LOGOS: Record<string, Pick<CrmBranding, 'logoUrl' | 'logoCrop'>> = {
-  'gl12-studios': { logoUrl: '/marca/gl12-studios-logo.png', logoCrop: { x: 50, y: 40, zoom: 1.5, background: '#0C4BFD' } },
-  'gl12-consulting': { logoUrl: '/marca/gl12-consulting-logo.png', logoCrop: { x: 50, y: 50, zoom: 1.04, background: '#D42A28' } },
-  surgilar: { logoUrl: '/marca/surgilar-logo.png', logoCrop: { x: 0, y: 50, zoom: 1.22 } },
+const icon = (brand: string, sizes: number[]): Pick<CrmBranding, 'logoUrl' | 'logoSrcSet'> => ({
+  logoUrl: `/marca/${brand}-icone-128.webp`,
+  logoSrcSet: sizes.map((s) => `/marca/${brand}-icone-${s}.webp ${s}w`).join(', '),
+})
+
+export const BRAND_LOGOS: Record<string, Pick<CrmBranding, 'logoUrl' | 'logoSrcSet'>> = {
+  'gl12-studios': icon('gl12-studios', [64, 128, 256]),
+  'gl12-consulting': icon('gl12-consulting', [64, 128, 256]),
+  // a arte da SurgiLar tem 214 px de altura: não há ícone de 256 (não ampliamos)
+  surgilar: icon('surgilar', [64, 128]),
 }
 
 export function privadoBranding(c: CompanySummary): CrmBranding {

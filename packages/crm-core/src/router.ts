@@ -2,7 +2,7 @@ import express, { Router, type NextFunction, type Request, type RequestHandler, 
 import type { Auth } from 'firebase-admin/auth'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Channel, DealStatus, Edition } from '@gl12/crm-contract'
-import { createRequireAuth } from './auth.js'
+import { assertRecentLogin, createRequireAuth, RECENT_LOGIN_MAX_AGE_SEC } from './auth.js'
 import { contactsService } from './contacts.js'
 import { companyAllowed, type Ctx, type CrmDeps } from './context.js'
 import { buildDashboard } from './dashboard.js'
@@ -12,12 +12,12 @@ import { crmErrorHandler, rateLimiter } from './http.js'
 import { importService } from './importer.js'
 import { assertCan, assertRole, resolveActor } from './permissions.js'
 import { pipelinesService } from './pipelines.js'
-import { createCompany } from './platform.js'
+import { createCompany, listCompanies } from './platform.js'
 import { crmRepo } from './repo.js'
 import { getSettings, patchSettings, buildSession } from './settings.js'
 import { suggestionsService } from './suggestions.js'
 import { tasksService } from './tasks.js'
-import { acceptInvite, teamService } from './team.js'
+import { acceptInvite, previewInvite, teamService } from './team.js'
 import { CrmError } from './types.js'
 import { parseContentSource } from './validate.js'
 
@@ -38,9 +38,31 @@ export type CrmRouterOptions = {
    */
   emailVerificationExemptUids?: readonly string[]
   /** Limites por usuário (em memória). `false` desliga (só testes). */
-  rateLimit?: false | { writesPerMinute?: number; invitesAcceptPer15Min?: number }
+  rateLimit?: false | { writesPerMinute?: number; invitesAcceptPer15Min?: number; sensitivePer15Min?: number }
   now?: () => Date
+  /**
+   * Ações sensíveis (apagar contato, exportar dados, mudar papel, remover membro, alterar marca, criar empresa)
+   * exigem login com senha há no máximo este tempo (claim auth_time). Padrão: 600 s (10 min).
+   */
+  recentLoginMaxAgeSec?: number
+  /** Relógio real para a checagem do auth_time (testes). Padrão: Date.now. */
+  wallClockMs?: () => number
+  /** "Sair de todos os dispositivos": revoga os refresh tokens do usuário (Admin Auth `revokeRefreshTokens`). */
+  revokeSessions?: (uid: string) => Promise<void>
 }
+
+/** Rotas sensíveis com limite próprio de tentativas. */
+const SENSITIVE: Array<[string, RegExp]> = [
+  ['DELETE', /^\/contacts\/[^/]+\/?$/],
+  ['GET', /^\/contacts\/[^/]+\/export\/?$/],
+  ['PATCH', /^\/members\/[^/]+\/?$/],
+  ['DELETE', /^\/members\/[^/]+\/?$/],
+  ['POST', /^\/members\/invite\/?$/],
+  ['PATCH', /^\/settings\/?$/],
+  ['POST', /^\/platform\/companies\/?$/],
+  ['POST', /^\/session\/revoke\/?$/],
+]
+const isSensitive = (req: Request) => SENSITIVE.some(([m, re]) => req.method === m && re.test(req.path))
 
 /**
  * Rotas /api/crm (contrato em @gl12/crm-contract). Monta: autenticação → limites → JSON → rotas → erros.
@@ -57,7 +79,7 @@ export function createCrmRouter(opts: CrmRouterOptions) {
     platformAdminUids: new Set(opts.edition === 'universal' ? opts.platformAdminUids ?? [] : []),
     emailVerificationExemptUids: new Set(opts.emailVerificationExemptUids ?? []),
   }
-  const authenticate = opts.authenticate ?? (opts.auth ? createRequireAuth({ db: opts.db, verifyIdToken: (t) => opts.auth!.verifyIdToken(t, true) }) : undefined)
+  const authenticate = opts.authenticate ?? (opts.auth ? createRequireAuth({ db: opts.db, verifyIdToken: (t) => opts.auth!.verifyIdToken(t, true), emailVerificationExemptUids: opts.emailVerificationExemptUids }) : undefined)
   if (!authenticate) throw new Error('createCrmRouter: informe `auth` (Firebase Admin Auth) ou `authenticate`.')
 
   const r = Router()
@@ -68,14 +90,25 @@ export function createCrmRouter(opts: CrmRouterOptions) {
     const writes = opts.rateLimit?.writesPerMinute ?? 120
     const accepts = opts.rateLimit?.invitesAcceptPer15Min ?? 10
     const isAccept = (req: Request) => req.method === 'POST' && /^\/invites\/[^/]+\/accept\/?$/.test(req.path)
+    // Prévia do convite (GET /invites/:code): busca por código, então também tem limite próprio (6x o do aceite).
+    const isPreview = (req: Request) => req.method === 'GET' && /^\/invites\/[^/]+\/?$/.test(req.path)
+    r.use(rateLimiter({ windowMs: 15 * 60_000, max: accepts * 6, key: (req) => (isPreview(req) ? `p:${req.user?.uid}` : undefined) }))
     r.use(rateLimiter({ windowMs: 15 * 60_000, max: accepts, key: (req) => (isAccept(req) ? `u:${req.user?.uid}` : undefined) }))
     r.use(rateLimiter({ windowMs: 15 * 60_000, max: accepts * 3, key: (req) => (isAccept(req) ? `ip:${req.ip}` : undefined) }))
+    // Rotas sensíveis (exportar, apagar, equipe, marca, criar empresa, sair de todos os dispositivos): limite próprio.
+    const sensitive = opts.rateLimit?.sensitivePer15Min ?? 30
+    r.use(rateLimiter({ windowMs: 15 * 60_000, max: sensitive, key: (req) => (isSensitive(req) ? `s:${req.user?.uid}` : undefined) }))
     r.use(rateLimiter({ windowMs: 60_000, max: writes, key: (req) => (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS' ? `w:${req.user?.uid}` : undefined) }))
   }
 
   // Corpo JSON: 3 MB só na importação de CSV (arquivo de até 2 MB + escapes); 100 KB no resto.
   r.use('/contacts/import', express.json({ limit: '3mb' }))
   r.use(express.json({ limit: '100kb' }))
+
+  const maxAge = opts.recentLoginMaxAgeSec ?? RECENT_LOGIN_MAX_AGE_SEC
+  const wallClock = opts.wallClockMs ?? Date.now
+  /** Login recente obrigatório (checado aqui no servidor, pelo auth_time do token). */
+  const recent = (req: Request) => assertRecentLogin(req.user!, maxAge, wallClock())
 
   const allowed = companyAllowed(deps)
   const ctxOf = (req: Request): Ctx => {
@@ -92,8 +125,20 @@ export function createCrmRouter(opts: CrmRouterOptions) {
 
   /* ---------- sem empresa ---------- */
   r.get('/session', h(async (req, res) => { res.json(await buildSession(deps, req.user!)) }))
+  // Sair de todos os dispositivos: revoga os refresh tokens; como o token é verificado com checagem de revogação,
+  // as sessões abertas em outros aparelhos deixam de funcionar na próxima requisição.
+  r.post('/session/revoke', h(async (req, res) => {
+    if (!opts.revokeSessions) throw new CrmError(501, 'Indisponível neste servidor.')
+    await opts.revokeSessions(req.user!.uid)
+    res.status(204).end()
+  }))
+  r.get('/invites/:code', h(async (req, res) => { res.json(await previewInvite(deps, req.user!, id(req, 'code'))) }))
   r.post('/invites/:code/accept', h(async (req, res) => { res.json(await acceptInvite(deps, req.user!, id(req, 'code'))) }))
-  r.post('/platform/companies', h(async (req, res) => { res.status(201).json(await createCompany(deps, req.user!, req.body)) }))
+  r.get('/platform/companies', h(async (req, res) => { res.json({ items: await listCompanies(deps, req.user!) }) }))
+  r.post('/platform/companies', h(async (req, res) => {
+    if (deps.edition === 'universal' && deps.platformAdminUids.has(req.user!.uid)) recent(req)
+    res.status(201).json(await createCompany(deps, req.user!, req.body))
+  }))
 
   /* ---------- contatos ---------- */
   r.get('/contacts', h(async (req, res) => {
@@ -105,8 +150,19 @@ export function createCrmRouter(opts: CrmRouterOptions) {
   r.post('/contacts', h(async (req, res) => { res.status(201).json(await contactsService(ctxOf(req)).create(req.body)) }))
   r.get('/contacts/:id', h(async (req, res) => { res.json(await contactsService(ctxOf(req)).get(id(req))) }))
   r.patch('/contacts/:id', h(async (req, res) => { res.json(await contactsService(ctxOf(req)).update(id(req), req.body)) }))
-  r.delete('/contacts/:id', h(async (req, res) => { await contactsService(ctxOf(req)).erase(id(req)); res.status(204).end() }))
-  r.get('/contacts/:id/export', h(async (req, res) => { res.json(await contactsService(ctxOf(req)).exportData(id(req))) }))
+  r.delete('/contacts/:id', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertRole(ctx.actor, 'admin')
+    recent(req)
+    await contactsService(ctx).erase(id(req))
+    res.status(204).end()
+  }))
+  r.get('/contacts/:id/export', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertRole(ctx.actor, 'admin', 'gestor')
+    recent(req)
+    res.json(await contactsService(ctx).exportData(id(req)))
+  }))
   r.get('/contacts/:id/activities', h(async (req, res) => { res.json({ items: await contactsService(ctxOf(req)).listActivities(id(req)) }) }))
   r.post('/contacts/:id/activities', h(async (req, res) => { res.status(201).json(await contactsService(ctxOf(req)).addActivity(id(req), req.body)) }))
 
@@ -159,12 +215,28 @@ export function createCrmRouter(opts: CrmRouterOptions) {
   /* ---------- painel, configurações, equipe, auditoria ---------- */
   r.get('/dashboard', h(async (req, res) => { res.json(await buildDashboard(ctxOf(req))) }))
   r.get('/settings', h(async (req, res) => { res.json(await getSettings(ctxOf(req))) }))
-  r.patch('/settings', h(async (req, res) => { res.json(await patchSettings(ctxOf(req), req.body)) }))
+  r.patch('/settings', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertCan(ctx.actor, 'crm_settings', 'write')
+    if (typeof req.body === 'object' && req.body !== null && 'branding' in req.body && ctx.edition === 'universal') recent(req) // alterar a marca
+    res.json(await patchSettings(ctx, req.body))
+  }))
 
   r.get('/members', h(async (req, res) => { res.json({ items: await teamService(ctxOf(req)).listMembers() }) }))
   r.post('/members/invite', h(async (req, res) => { res.status(201).json(await teamService(ctxOf(req)).createInvite(req.body)) }))
-  r.patch('/members/:uid', h(async (req, res) => { res.json(await teamService(ctxOf(req)).changeRole(id(req, 'uid'), req.body)) }))
-  r.delete('/members/:uid', h(async (req, res) => { await teamService(ctxOf(req)).removeMember(id(req, 'uid')); res.status(204).end() }))
+  r.patch('/members/:uid', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertRole(ctx.actor, 'admin')
+    recent(req)
+    res.json(await teamService(ctx).changeRole(id(req, 'uid'), req.body))
+  }))
+  r.delete('/members/:uid', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertRole(ctx.actor, 'admin')
+    recent(req)
+    await teamService(ctx).removeMember(id(req, 'uid'))
+    res.status(204).end()
+  }))
   r.get('/invites', h(async (req, res) => { res.json({ items: await teamService(ctxOf(req)).listInvites() }) }))
   r.delete('/invites/:id', h(async (req, res) => { await teamService(ctxOf(req)).revokeInvite(id(req)); res.status(204).end() }))
 

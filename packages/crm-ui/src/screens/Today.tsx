@@ -8,11 +8,13 @@ import { CopyButton } from '../components/CopyField'
 import { Dialog } from '../components/Dialog'
 import { Menu } from '../components/Menu'
 import { TaskDialog } from '../components/TaskDialog'
-import { useToast } from '../components/Toast'
-import { Button, Card, CardHeader, EmptyState, ErrorState, Field, PageHeader, Skeleton, Textarea, cx } from '../components/ui'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useToast } from '../components/toast-context'
+import { Button, Card, CardHeader, EmptyState, ErrorState, Field, PageHeader, Skeleton, Textarea } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { can } from '../lib/permissions'
 import { TaskRow } from './ContactDetail'
+import { useNow } from '../lib/useNow'
 
 const longDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -23,7 +25,8 @@ export function TodayScreen() {
   const [taskOpen, setTaskOpen] = useState(false)
   const canSeeTeam = can(role, 'task.assign')
   const ownerId = !canSeeTeam || mineOnly ? user.uid : undefined
-  const today = longDate.format(new Date())
+  const now = useNow()
+  const today = longDate.format(now)
 
   return (
     <div className="mx-auto w-full max-w-6xl">
@@ -168,7 +171,7 @@ function addDays(n: number): string {
 }
 
 /** Só aceita links do WhatsApp (wa.me / api.whatsapp.com) vindos do servidor. */
-export function safeWhatsappUrl(url: string | undefined): string | null {
+function safeWhatsappUrl(url: string | undefined): string | null {
   if (!url) return null
   try {
     const u = new URL(url)

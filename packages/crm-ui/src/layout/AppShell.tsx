@@ -1,20 +1,26 @@
-import { Building2, Check, ChevronsUpDown, LogOut, Menu as MenuIcon, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Sun, UserPlus, X } from 'lucide-react'
+import { Building2, Check, ChevronsUpDown, LogOut, MonitorSmartphone, Menu as MenuIcon, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Sun, UserPlus, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { errorMessage } from '../api/client'
 import { CompanyMark } from '../components/CompanyMark'
-import { hasOpenLayer } from '../components/Dialog'
+import { ConfirmDialog } from '../components/Dialog'
+import { useToast } from '../components/toast-context'
+import { hasOpenLayer } from '../components/layers'
 import { Menu } from '../components/Menu'
-import { Avatar, Button, IconButton, Kbd, cx } from '../components/ui'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { Avatar, Button, IconButton, Kbd } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { ROLE_LABELS } from '../lib/permissions'
 import { storage } from '../lib/storage'
 import type { ThemePreference } from '../lib/theme'
 import { CommandPalette } from './CommandPalette'
 import { visibleNav } from './nav'
+import { useOnChange } from '../lib/useOnChange'
+import { setSignOutNotice } from '../lib/session-security'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
-export const modKey = isMac ? '⌘' : 'Ctrl'
+const modKey = isMac ? '⌘' : 'Ctrl'
 
 function isEditable(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false
@@ -30,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
 
-  useEffect(() => setMobileOpen(false), [location.pathname])
+  useOnChange(location.pathname, () => setMobileOpen(false))
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -227,10 +233,46 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; icon: ReactN
   { value: 'dark', label: 'Tema escuro', icon: <Moon aria-hidden /> },
 ]
 
+/** "Sair de todos os aparelhos": revoga as sessões no servidor (login recente) e sai daqui também. */
+function useRevokeAll() {
+  const { client, signOut } = useCrmConfig()
+  const toast = useToast()
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const confirm = async () => {
+    setBusy(true)
+    try {
+      await client.revokeSessions()
+      setSignOutNotice('revoked')
+      setOpen(false)
+      await signOut()
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const dialog = (
+    <ConfirmDialog
+      open={open}
+      onClose={() => setOpen(false)}
+      onConfirm={() => void confirm()}
+      title="Sair de todos os aparelhos?"
+      description="A sua conta sai do CRM em todos os computadores e celulares, inclusive neste. Para voltar, é só entrar de novo com e-mail e senha."
+      confirmLabel="Sair de todos"
+      loading={busy}
+    />
+  )
+  return { openDialog: () => setOpen(true), dialog }
+}
+
 function UserMenu({ compact }: { compact?: boolean }) {
   const { user, signOut, theme } = useCrmConfig()
   const name = user.displayName || user.email || 'Você'
+  const revoke = useRevokeAll()
   return (
+    <>
+    {revoke.dialog}
     <Menu
       label="Conta"
       align="start"
@@ -240,6 +282,7 @@ function UserMenu({ compact }: { compact?: boolean }) {
         ...THEME_OPTIONS.map((t) => ({ label: t.label, icon: t.icon, hint: theme.pref === t.value ? 'atual' : undefined, onSelect: () => theme.setPref(t.value) })),
         { type: 'separator' as const },
         { label: 'Sair', icon: <LogOut aria-hidden />, onSelect: () => void signOut() },
+        { label: 'Sair de todos os aparelhos', icon: <MonitorSmartphone aria-hidden />, onSelect: revoke.openDialog },
       ]}
       trigger={(p) => (
         <button type="button" {...p} className={cx('flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-hover', compact && 'justify-center')} aria-label="Conta e preferências">
@@ -248,6 +291,7 @@ function UserMenu({ compact }: { compact?: boolean }) {
         </button>
       )}
     />
+    </>
   )
 }
 

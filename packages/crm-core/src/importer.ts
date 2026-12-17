@@ -135,6 +135,7 @@ export function importService(ctx: Ctx) {
         return {
           row: p.row,
           ok: p.errors.length === 0,
+          status: p.errors.length ? 'invalid' : dbDup || fileDup !== undefined ? 'duplicate' : 'valid',
           errors: p.errors,
           ...(dbDup ? { duplicateOf: { contactId: dbDup } } : fileDup !== undefined ? { duplicateOf: { row: fileDup } } : {}),
           ...(p.data ? { data: p.data as ContactInput } : {}),

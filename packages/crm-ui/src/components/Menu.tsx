@@ -1,5 +1,5 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { cx } from './ui'
+import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react'
+import { cx } from '../lib/cx'
 
 export type MenuItem =
   | { type?: 'item'; label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; disabled?: boolean; hint?: string }
@@ -14,13 +14,15 @@ export function Menu({
   label,
   className,
 }: {
-  trigger: (props: { ref: (el: HTMLButtonElement | null) => void; onClick: () => void; onKeyDown: (e: KeyboardEvent) => void; 'aria-haspopup': 'menu'; 'aria-expanded': boolean; 'aria-controls': string }) => ReactNode
+  trigger: (props: { ref: Ref<HTMLButtonElement>; onClick: () => void; onKeyDown: (e: KeyboardEvent) => void; 'aria-haspopup': 'menu'; 'aria-expanded': boolean; 'aria-controls': string }) => ReactNode
   items: MenuItem[]
   align?: 'start' | 'end'
   label: string
   className?: string
 }) {
   const [open, setOpen] = useState(false)
+  // abre para cima quando não cabe embaixo (ex.: menu da conta, no rodapé da barra lateral)
+  const [up, setUp] = useState(false)
   const id = useId()
   const triggerEl = useRef<HTMLButtonElement | null>(null)
   const menuEl = useRef<HTMLDivElement>(null)
@@ -50,6 +52,15 @@ export function Menu({
     }
   }, [open])
 
+  const openMenu = () => {
+    const r = triggerEl.current?.getBoundingClientRect()
+    if (r) {
+      const below = window.innerHeight - r.bottom
+      setUp(below < 330 && r.top > below)
+    }
+    setOpen(true)
+  }
+
   const close = (refocus = true) => {
     setOpen(false)
     if (refocus) triggerEl.current?.focus()
@@ -58,14 +69,12 @@ export function Menu({
   return (
     <div ref={wrapEl} className={cx('relative inline-flex', className)}>
       {trigger({
-        ref: (el) => {
-          triggerEl.current = el
-        },
-        onClick: () => setOpen((o) => !o),
+        ref: triggerEl,
+        onClick: () => (open ? setOpen(false) : openMenu()),
         onKeyDown: (e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault()
-            setOpen(true)
+            openMenu()
           }
         },
         'aria-haspopup': 'menu',
@@ -87,7 +96,8 @@ export function Menu({
             else if (e.key === 'Tab') close(false)
           }}
           className={cx(
-            'crm-anim-pop absolute top-full z-40 mt-1 max-h-80 min-w-48 overflow-y-auto rounded-xl border border-line bg-elevated p-1 shadow-pop',
+            'crm-anim-pop absolute z-40 max-h-80 min-w-48 overflow-y-auto rounded-xl border border-line bg-elevated p-1 shadow-pop',
+            up ? 'bottom-full mb-1' : 'top-full mt-1',
             align === 'end' ? 'right-0' : 'left-0',
           )}
         >

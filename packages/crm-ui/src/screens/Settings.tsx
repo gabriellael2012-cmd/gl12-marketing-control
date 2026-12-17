@@ -1,19 +1,21 @@
 import { CONTENT_KINDS, type CompanySettings, type CompanySettingsPatch, type ContentKind, type ContentSource, type ContentSourceInput } from '@gl12/crm-contract'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Pencil, Plus, Tag, Video, X } from 'lucide-react'
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { keys, useCid, useContentSources, useInvalidateCompany, useSettings } from '../api/hooks'
 import { CompanyMark } from '../components/CompanyMark'
 import { Dialog } from '../components/Dialog'
-import { useToast } from '../components/Toast'
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, InlineError, Input, PageHeader, Select, Skeleton, Switch, cx } from '../components/ui'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useToast } from '../components/toast-context'
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, InlineError, Input, PageHeader, Select, Skeleton, Switch } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { formatDate, normalizeText } from '../lib/format'
 import { type Action, can } from '../lib/permissions'
 import { parseHex } from '../lib/theme'
 import { PipelineSettings } from './settings/PipelineSettings'
 import { TeamSettings } from './settings/TeamSettings'
+import { useOnChange } from '../lib/useOnChange'
 
 type TabDef = { to: string; label: string; view?: Action; element: ReactNode }
 
@@ -116,7 +118,7 @@ function GeneralSettings() {
 function StaleDaysField({ value, editable, saving, onSave }: { value: number; editable: boolean; saving: boolean; onSave: (n: number) => void }) {
   const [v, setV] = useState(String(value))
   const [err, setErr] = useState<string | null>(null)
-  useEffect(() => setV(String(value)), [value])
+  useOnChange(value, (n) => setV(String(n)))
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const n = Number(v)
@@ -270,15 +272,16 @@ function SourceDialog({ source, onClose }: { source: ContentSource | 'new' | nul
   const [url, setUrl] = useState('')
   const [active, setActive] = useState(true)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  useEffect(() => {
-    if (!source) return
-    setName(existing?.name ?? '')
-    setKind(existing?.kind ?? 'video')
-    setPublishedAt(existing?.publishedAt ?? '')
-    setUrl(existing?.url ?? '')
-    setActive(existing?.active ?? true)
+  useOnChange(source, (src) => {
+    if (!src) return
+    const cur = src !== 'new' ? src : null
+    setName(cur?.name ?? '')
+    setKind(cur?.kind ?? 'video')
+    setPublishedAt(cur?.publishedAt ?? '')
+    setUrl(cur?.url ?? '')
+    setActive(cur?.active ?? true)
     setErrors({})
-  }, [source, existing])
+  })
   const save = useMutation({
     mutationFn: (input: ContentSourceInput) => (existing ? client.contentSources.update(existing.id, input) : client.contentSources.create(input)),
     onSuccess: () => {

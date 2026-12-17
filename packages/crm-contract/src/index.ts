@@ -30,7 +30,16 @@ export type ApiError = {
   duplicateOf?: Id
   /** 400 de validação: mensagens por campo, quando houver. */
   fields?: Record<string, string>
+  /**
+   * v1.3 — motivo de máquina, para o front reagir sem comparar texto:
+   *   'email_not_verified' (403) — e-mail da conta ainda não confirmado; vale para TODA rota autenticada;
+   *   'reauth_required'   (403) — ação sensível exige login recente (≤ 10 min); confirme a senha e repita;
+   *   'app_check_required' (401) — App Check ligado no servidor e o pedido veio sem token válido.
+   */
+  code?: ApiErrorCode
 }
+/** v1.3 */
+export type ApiErrorCode = 'email_not_verified' | 'reauth_required' | 'app_check_required'
 
 export type Page<T> = { items: T[]; next: string | null }
 
@@ -216,7 +225,11 @@ export type DealInput = {
   expectedCloseDate?: string
   ownerId?: string
 }
-export type DealPatch = Partial<Omit<DealInput, 'contactId' | 'pipelineId' | 'stageId'>>
+/**
+ * PATCH /deals/:id. `valueCents: null` APAGA o valor informado (o negócio volta a "valor não informado");
+ * `expectedCloseDate: ''` apaga a data prevista. Atendente com valores ocultos não pode enviar `valueCents` (nem null) → 403.
+ */
+export type DealPatch = Partial<Omit<DealInput, 'contactId' | 'pipelineId' | 'stageId' | 'valueCents'>> & { valueCents?: number | null }
 /** PATCH /deals/:id/stage — lostReason obrigatório ao ir para etapa 'lost'. Gera atividade 'etapa' + auditoria. */
 export type DealStageChange = { stageId: Id; lostReason?: string }
 export type DealListQuery = { pipelineId?: Id; stageId?: Id; status?: DealStatus; ownerId?: string; contactId?: Id; limit?: number; after?: string }
@@ -282,13 +295,28 @@ export type ImportPreviewRequest = {
   mapping: Partial<Record<'name' | 'phone' | 'email' | 'instagram' | 'companyName' | 'jobTitle' | 'city' | 'tags', string>>
   defaults: { channel: Channel; consentText: string; consentGiven: boolean; contentSourceId?: string; ownerId?: string }
 }
+/**
+ * Situação de uma linha na prévia:
+ *   - 'valid'     — sem erro e sem duplicado: será gravada.
+ *   - 'duplicate' — sem erro de validação, mas o telefone/e-mail/Instagram já existe no CRM (`duplicateOf.contactId`)
+ *                   ou repete outra linha do arquivo (`duplicateOf.row`, a primeira ocorrência). NUNCA é gravada:
+ *                   no commit, com `skipDuplicates: true` conta em `skipped`; com `false`, volta em `errors`.
+ *   - 'invalid'   — tem erro de validação (`errors`); não é gravada.
+ */
+export type ImportRowStatus = 'valid' | 'duplicate' | 'invalid'
 export type ImportRowResult = {
   row: number
+  /**
+   * true = a linha NÃO tem erro de validação. Atenção: um duplicado também vem com `ok: true` (o dado está certo,
+   * só já existe). Para saber se a linha entra, use `status` (ou `ok && !duplicateOf`).
+   */
   ok: boolean
   errors: string[]
   /** duplicado de contato existente (id) ou de outra linha do arquivo (row) */
   duplicateOf?: { contactId?: Id; row?: number }
   data?: ContactInput
+  /** v1.2 — situação explícita da linha (o servidor sempre envia; opcional só por compatibilidade). */
+  status?: ImportRowStatus
 }
 export type ImportPreviewResponse = { columns: string[]; rows: ImportRowResult[]; validCount: number; invalidCount: number; duplicateCount: number }
 /** POST /contacts/import/commit — reenvia as linhas válidas (o servidor valida de novo). Máx. 2000 por vez. */
@@ -332,9 +360,49 @@ export type Invite = ServerFields & { email: string; role: Role; code: string; e
 /** POST /invites/:code/accept — usuário logado com o MESMO e-mail do convite entra na empresa. */
 export type InviteAcceptResponse = { companyId: Id; role: Role }
 
+/** v1.2 — situação de um convite. */
+export type InviteStatus = 'pending' | 'expired' | 'revoked' | 'accepted'
+/**
+ * v1.2 — o que ainda impede o usuário LOGADO de aceitar um convite pendente:
+ *   'other_email' (logado com outro e-mail), 'email_not_verified' (e-mail ainda não confirmado),
+ *   'already_member' (já faz parte da empresa).
+ * v1.3: 'email_not_verified' não aparece mais na prática — o servidor recusa antes (403 code 'email_not_verified'
+ *   em toda rota). Continua no tipo só por compatibilidade.
+ */
+export type InviteBlocker = 'other_email' | 'email_not_verified' | 'already_member'
+/**
+ * v1.2 — GET /invites/:code: prévia do convite para a tela de aceitar (qualquer usuário logado; não exige empresa).
+ * Não revela o e-mail completo nem o código; código inexistente → 404.
+ */
+export type InvitePreview = {
+  /** id da empresa (o mesmo que o aceite devolve); a interface usa para achar a marca da edição privada */
+  companyId: Id
+  companyName: string
+  /** nome de exibição, cor e logo da empresa (privado: do código; universal: das configurações da empresa) */
+  branding: Branding
+  role: Role
+  expiresAt: ISODate
+  /** e-mail convidado mascarado, ex.: "m•••@empresa.com.br" */
+  emailHint: string
+  status: InviteStatus
+  /** só quando `status === 'pending'` e o usuário logado ainda não pode aceitar */
+  blocker?: InviteBlocker
+}
+
 /** Edição universal — POST /platform/companies (só administrador da plataforma). */
 export type CompanyCreateInput = { name: string; branding?: Partial<Branding>; firstAdminEmail: string; pipelineTemplate: 'vendas' | 'servicos' | 'pedidos' | 'vazio' }
 export type CompanyCreateResponse = { companyId: Id; invite: Invite }
+/** v1.2 — item de GET /platform/companies (universal; só admin da plataforma). Sem dados de contatos/negócios. */
+export type PlatformCompany = {
+  id: Id
+  name: string
+  branding: Branding
+  createdAt: ISODate
+  /** pessoas com acesso (qualquer papel) */
+  memberCount: number
+  /** convites ainda válidos (não aceitos, não revogados, não expirados) */
+  pendingInvites: number
+}
 
 /* ============================== auditoria ============================== */
 
@@ -354,6 +422,12 @@ export type AuditEntry = {
 /* ============================== mapa de rotas ============================== */
 /*
   GET    /session                         → SessionResponse
+  POST   /session/revoke                  → 204 (v1.3; encerra as sessões do próprio usuário em todos os aparelhos; login recente)
+
+  v1.3 — regras gerais: toda rota autenticada exige e-mail confirmado (403 code 'email_not_verified', menos os uids
+  isentos); as rotas marcadas "login recente" exigem token com auth_time de até 10 min (403 code 'reauth_required'):
+  DELETE /contacts/:id, GET /contacts/:id/export, PATCH e DELETE /members/:uid, PATCH /settings com branding (universal),
+  POST /platform/companies, POST /session/revoke. Essas rotas também têm limite próprio de tentativas (429).
   GET    /contacts                        → Page<Contact>              (ContactListQuery)
   POST   /contacts                        → 201 Contact | 409 ApiError{duplicateOf}
   GET    /contacts/:id                    → Contact
@@ -391,8 +465,10 @@ export type AuditEntry = {
   GET    /invites                         → { items: Invite[] } (admin)
   POST   /members/invite                  → 201 Invite (admin)
   DELETE /invites/:id                     → 204 (admin; revoga)
+  GET    /invites/:code                   → InvitePreview (v1.2; qualquer usuário logado; não exige empresa)
   POST   /invites/:code/accept            → InviteAcceptResponse (qualquer usuário logado; não exige empresa)
   GET    /audit?after=                    → Page<AuditEntry> (admin)
+  GET    /platform/companies              → { items: PlatformCompany[] } (v1.2; universal; admin da plataforma; mais recentes primeiro)
   POST   /platform/companies              → 201 CompanyCreateResponse (universal; admin da plataforma)
 */
 
@@ -400,3 +476,9 @@ export type AuditEntry = {
 // 2026-12-17  v1 — contrato inicial (fases 1–2 já implementadas + fases 3–6 e edição universal).
 // 2026-12-17  v1.1 (agente BACK, só aditivo) — Pipeline.suggested?; Dashboard.valuesHidden?; tipo TaskListQuery
 //             (GET /tasks aceita contactId/dealId e documenta os escopos sem sobreposição).
+// 2026-12-17  v1.2 (finalização, só aditivo) — GET /invites/:code → InvitePreview (+ InviteStatus, InviteBlocker);
+//             GET /platform/companies → PlatformCompany[]; DealPatch.valueCents aceita null (apaga o valor);
+//             ImportRowResult.status? (+ ImportRowStatus) e documentação de `ok` para duplicados.
+// 2026-12-17  v1.3 (segurança, só aditivo) — ApiError.code? (+ ApiErrorCode: email_not_verified, reauth_required,
+//             app_check_required); POST /session/revoke → 204; regras de e-mail confirmado e login recente
+//             documentadas no mapa de rotas; InviteBlocker 'email_not_verified' fica só por compatibilidade.

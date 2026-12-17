@@ -1,7 +1,30 @@
-import { type User, createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { markActivityNow, markVerificationSent } from '@gl12/crm-ui'
+import {
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  reload,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from 'firebase/auth'
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { auth, isFirebaseConfigured } from '../lib/firebase'
 import { AuthContext } from './auth-context'
+
+function requireAuth() {
+  if (!auth) throw new Error('Firebase não está configurado.')
+  return auth
+}
+
+function requireUser() {
+  const u = requireAuth().currentUser
+  if (!u) throw Object.assign(new Error('Sem usuário logado.'), { code: 'auth/requires-recent-login' })
+  return u
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -16,14 +39,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
-    if (!auth) throw new Error('Firebase não está configurado.')
-    await signInWithEmailAndPassword(auth, email, password)
+    await signInWithEmailAndPassword(requireAuth(), email, password)
+    markActivityNow() // o relógio de inatividade recomeça a cada login
   }, [])
 
-  /** Criar conta (para quem recebeu convite). Não envia e-mail nenhum. */
   const signup = useCallback(async (email: string, password: string) => {
-    if (!auth) throw new Error('Firebase não está configurado.')
-    await createUserWithEmailAndPassword(auth, email, password)
+    const cred = await createUserWithEmailAndPassword(requireAuth(), email, password)
+    markActivityNow()
+    // E-mail de confirmação (no emulador nada é enviado: o link fica na API do emulador).
+    try {
+      await sendEmailVerification(cred.user)
+      markVerificationSent(cred.user.uid)
+    } catch {
+      /* a conta já existe; a tela "Confirme o seu e-mail" oferece reenviar */
+    }
+  }, [])
+
+  const resetPassword = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(requireAuth(), email)
+  }, [])
+
+  const sendVerification = useCallback(async () => {
+    await sendEmailVerification(requireUser())
+  }, [])
+
+  const refreshVerification = useCallback(async () => {
+    const u = requireUser()
+    await reload(u)
+    await u.getIdToken(true) // o servidor lê email_verified do token: precisa de um token novo
+    return u.emailVerified
+  }, [])
+
+  const reauthenticate = useCallback(async (password: string) => {
+    const u = requireUser()
+    if (!u.email) throw Object.assign(new Error('Conta sem e-mail.'), { code: 'auth/invalid-credential' })
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password))
+    await u.getIdToken(true) // token novo com auth_time atual
+    markActivityNow()
   }, [])
 
   const logout = useCallback(async () => {
@@ -35,6 +87,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return current ? current.getIdToken(forceRefresh) : null
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, signup, logout, getIdToken }), [user, loading, login, signup, logout, getIdToken])
+  const value = useMemo(
+    () => ({ user, loading, login, signup, resetPassword, sendVerification, refreshVerification, reauthenticate, logout, getIdToken }),
+    [user, loading, login, signup, resetPassword, sendVerification, refreshVerification, reauthenticate, logout, getIdToken],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { type KeyboardEvent, useId, useState } from 'react'
 import { normalizeText } from '../lib/format'
-import { cx } from './ui'
+import { cx } from '../lib/cx'
 
 /** Etiquetas: Enter ou vírgula adiciona; Backspace no campo vazio remove a última. */
 export function TagInput({

@@ -64,7 +64,8 @@ administração da plataforma (criar empresa) e aceitar convite.
 ## Decisões do usuário (17/12/2026)
 
 1. **Atendente vê o painel** (por enquanto), só com os números dele e os sem dono.
-2. **E-mail verificado é exigido para aceitar convite**, para todos, **menos o dono** (exceção por lista de uids em variável de ambiente).
+2. **E-mail verificado é exigido para aceitar convite**, para todos, **menos o dono** (exceção por lista de uids em variável de ambiente). Atualizado em 17/12: o dono autorizou "Esqueci minha senha" e a verificação de e-mail no cadastro; desde então o e-mail confirmado vale para **usar** o CRM, não só para aceitar convite (ver `docs/CRM_SEGURANCA.md`).
+7. **Endereço:** por enquanto, o endereço grátis do Firebase Hosting de cada projeto (`<id>.web.app`), sem domínio próprio. Configuração pronta em `apps/web/firebase.json` e `apps/crm-universal-web/firebase.json`; **nada publicado**.
 3. **Etapas e prazos dos funis:** propostos por agentes especialistas (um por marca, em `docs/crm-funis/`) e **aprovados pelo dono em 17/12/2026** (aplicados como funis oficiais da edição privada).
 4. **Mensagens mais humanas:** a skill MIT `humanizer` foi adicionada em `.claude/skills/humanizer/` (com notas de uso em pt-BR) e deve ser usada em todo texto de mensagem e de interface.
 5. **Etapa de proposta** reconhecida pelo nome ("proposta" ou "orçamento"): aprovado.
@@ -75,3 +76,11 @@ administração da plataforma (criar empresa) e aceitar convite.
 ## Status
 
 - 17/12/2026: estrutura criada, contrato escrito (`packages/crm-contract`), agentes BACK e FRONT iniciados.
+- 17/12/2026 (finalização): as duas edições completas e testadas ponta a ponta no navegador contra emuladores
+  (`npm run e2e:crm`: entrada, seletor de empresa, contatos, funil com arrastar/teclado/menu, perdido com motivo,
+  tarefas e próximas ações, importação CSV, configurações, equipe e convite com confirmação de e-mail, papel de
+  atendente, isolamento entre empresas, "esqueci minha senha", login recente, inatividade e "sair de todos os
+  aparelhos"; universal: plataforma cria empresa → convite → primeiro admin entra com a marca). Contrato v1.2 e
+  v1.3 (só aditivos). Logos otimizadas (WebP/PNG 64/128/256) a partir de `assets/marca/` (originais intactos).
+  Segurança e passo a passo de publicação: `docs/CRM_SEGURANCA.md`. **Não publicado** (exige autorização e o
+  checklist do dono).

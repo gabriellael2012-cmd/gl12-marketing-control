@@ -5,8 +5,10 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { CrmApiError } from './api/client'
 import { keys } from './api/hooks'
 import { Button, EmptyState, ErrorState, Field, Input, Skeleton } from './components/ui'
-import { SessionProvider, useCrmConfig, useSession } from './context/CrmContext'
+import { SessionProvider } from './context/CrmContext'
+import { useCrmConfig, useSession } from './context/crm-context'
 import { AppShell, BareLayout } from './layout/AppShell'
+import { inviteCodeFrom } from './lib/invite'
 import { applyAccent } from './lib/theme'
 import { AcceptInviteScreen } from './screens/AcceptInvite'
 import { AuditScreen } from './screens/Audit'
@@ -21,6 +23,7 @@ import { PipelineScreen } from './screens/Pipeline'
 import { PlatformAdminScreen } from './screens/PlatformAdmin'
 import { SettingsScreen } from './screens/Settings'
 import { TodayScreen } from './screens/Today'
+import { VerifyEmailScreen } from './screens/VerifyEmail'
 import { RequireAction } from './screens/RequireAction'
 
 /**
@@ -62,6 +65,7 @@ function SessionGate() {
   if (session.isPending) return <FullPageLoading />
   if (session.isError) {
     const err = session.error
+    if (err instanceof CrmApiError && err.code === 'email_not_verified') return <VerifyEmailScreen />
     if (err instanceof CrmApiError && (err.status === 401 || err.status === 403)) {
       return (
         <BareLayout>
@@ -169,12 +173,6 @@ function ShellRoutes() {
   )
 }
 
-/** Aceita o código puro ou o link inteiro do convite (…/convite/CODIGO). */
-export function inviteCodeFrom(text: string): string {
-  const t = text.trim()
-  const m = t.match(/convite\/([^/?#\s]+)/)
-  return decodeURIComponent(m ? m[1] : t).trim()
-}
 
 function NoCompany(): ReactNode {
   const { session } = useSession()

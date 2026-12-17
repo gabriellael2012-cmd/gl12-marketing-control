@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { FieldValue, type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import type { Invite, InviteAcceptResponse, Member, Role } from '@gl12/crm-contract'
+import type { Invite, InviteAcceptResponse, InviteBlocker, InvitePreview, InviteStatus, Member, Role } from '@gl12/crm-contract'
 import type { Ctx, CrmDeps } from './context.js'
-import { companyAllowed } from './context.js'
+import { companyAllowed, readCompany } from './context.js'
 import { assertRole, rolesFromUserDoc } from './permissions.js'
 import { auditEntry, mapFirestoreError } from './repo.js'
 import { AUDIT_COLLECTION, CrmError, USERS_COLLECTION, notFound, type AuthenticatedUser, type Doc } from './types.js'
@@ -136,13 +136,55 @@ const rethrow = (e: unknown): never => {
   return mapFirestoreError(e)
 }
 
+const isInviteCode = (code: unknown): code is string => typeof code === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(code)
+
+/** "maria.silva@empresa.com.br" → "m•••@empresa.com.br" (nunca o e-mail completo). */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@')
+  if (at <= 0) return '•••'
+  return `${email[0]}•••${email.slice(at)}`
+}
+
+/**
+ * GET /invites/:code — prévia do convite para a tela de aceitar: empresa (nome e marca), papel, validade,
+ * e-mail mascarado e situação. Qualquer usuário logado; não exige empresa; não altera nada.
+ * Código inexistente (ou de empresa fora da edição) → 404, igual ao aceite.
+ */
+export async function previewInvite(deps: CrmDeps, user: AuthenticatedUser, code: string): Promise<InvitePreview> {
+  if (!isInviteCode(code)) throw new CrmError(404, 'Convite não encontrado.')
+  const snap = await deps.db.collection('crm_invites').where('code', '==', code).limit(1).get()
+  if (snap.empty) throw new CrmError(404, 'Convite não encontrado.')
+  const inv = snap.docs[0].data()
+  const companyId = String(inv.companyId)
+  if (!companyAllowed(deps)(companyId)) throw new CrmError(404, 'Convite não encontrado.')
+  const company = await readCompany(deps, companyId)
+  if (!company.exists) throw new CrmError(404, 'Convite não encontrado.')
+  const status: InviteStatus = inv.revoked === true ? 'revoked' : inv.acceptedAt ? 'accepted' : String(inv.expiresAt) <= deps.now().toISOString() ? 'expired' : 'pending'
+  let blocker: InviteBlocker | undefined
+  if (status === 'pending') {
+    if (!user.email || user.email.toLowerCase() !== String(inv.email).toLowerCase()) blocker = 'other_email'
+    else if (user.companyRoles[companyId]) blocker = 'already_member'
+    else if (!user.emailVerified && !deps.emailVerificationExemptUids.has(user.uid)) blocker = 'email_not_verified'
+  }
+  return {
+    companyId,
+    companyName: company.name,
+    branding: company.settings.branding,
+    role: inv.role as Role,
+    expiresAt: String(inv.expiresAt),
+    emailHint: maskEmail(String(inv.email)),
+    status,
+    ...(blocker ? { blocker } : {}),
+  }
+}
+
 /**
  * POST /invites/:code/accept — qualquer usuário logado; não exige empresa. Só aceita se o e-mail do usuário
  * logado for o MESMO do convite e estiver VERIFICADO (exceto uids em EMAIL_VERIFICATION_EXEMPT_UIDS). Convite expirado, revogado ou já usado → 410.
  * Tudo numa transação: o convite só pode ser usado uma vez, mesmo com cliques simultâneos.
  */
 export async function acceptInvite(deps: CrmDeps, user: AuthenticatedUser, code: string): Promise<InviteAcceptResponse> {
-  if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{20,64}$/.test(code)) throw new CrmError(404, 'Convite não encontrado.')
+  if (!isInviteCode(code)) throw new CrmError(404, 'Convite não encontrado.')
   const { db } = deps
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(db.collection('crm_invites').where('code', '==', code).limit(1))

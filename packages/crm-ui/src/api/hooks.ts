@@ -1,7 +1,7 @@
 import type { ContactListQuery, Deal, DealListQuery, Member, TaskScope } from '@gl12/crm-contract'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 
 /** Chaves de cache: tudo que é da empresa começa com ['crm', companyId] (trocar de empresa não mistura dados). */
 export const keys = {

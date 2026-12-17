@@ -3,7 +3,8 @@ import { useId, useState } from 'react'
 import { useContactsInfinite } from '../api/hooks'
 import { formatPhone } from '../lib/format'
 import { useDebounced } from '../lib/useDebounced'
-import { Avatar, Button, Input, cx } from './ui'
+import { Avatar, Button, Input } from './ui'
+import { cx } from '../lib/cx'
 
 export type PickedContact = { id: string; name: string }
 

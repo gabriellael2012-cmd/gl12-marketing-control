@@ -4,8 +4,20 @@
  * Importe também o CSS: `@import "<caminho>/packages/crm-ui/src/styles.css";` depois do Tailwind.
  */
 export { CrmApp } from './CrmApp'
-export { CrmProvider, type CrmEditionConfig, type CrmUser, useCrmConfig } from './context/CrmContext'
+export { CrmProvider } from './context/CrmContext'
+export { type CrmEditionConfig, type CrmUser, useCrmConfig } from './context/crm-context'
 export { createCrmClient, CrmApiError, type CrmClient, type CrmClientConfig, errorMessage } from './api/client'
-export { SignInScreen, authErrorMessage } from './screens/SignIn'
+export { PasswordStrengthMeter, RESET_NEUTRAL_MESSAGE, SignInScreen } from './screens/SignIn'
+export { VerifyEmailScreen } from './screens/VerifyEmail'
+export { PASSWORD_MIN, passwordProblems, passwordStrength } from './lib/password'
+export {
+  clearSignOutNotice,
+  DEFAULT_IDLE_TIMEOUT_MINUTES,
+  markActivityNow,
+  markVerificationSent,
+  peekSignOutNotice,
+  VERIFY_RESEND_COOLDOWN_SEC,
+} from './lib/session-security'
+export { authErrorMessage } from './lib/auth-errors'
 export { CompanyMark, type CrmBranding, type LogoCrop } from './components/CompanyMark'
 export { applyAccent, accentVars, useColorScheme } from './lib/theme'

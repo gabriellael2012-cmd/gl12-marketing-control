@@ -1,7 +1,7 @@
 import { Compass } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button, EmptyState } from '../components/ui'
-import { useCrmConfig } from '../context/CrmContext'
+import { useCrmConfig } from '../context/crm-context'
 
 export function NotFoundScreen() {
   const { path } = useCrmConfig()

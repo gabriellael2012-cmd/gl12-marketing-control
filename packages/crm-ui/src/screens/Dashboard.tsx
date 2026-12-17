@@ -3,8 +3,9 @@ import { AlarmClock, CalendarClock, Hourglass, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDashboard, usePipelines, useSettings } from '../api/hooks'
-import { Card, CardHeader, ErrorState, PageHeader, Skeleton, cx } from '../components/ui'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { Card, CardHeader, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { formatDateTime, formatInt, formatMoney } from '../lib/format'
 import { canSeeValues } from '../lib/permissions'
 import { defaultPipeline } from '../lib/pipeline'
@@ -128,7 +129,7 @@ function DashboardBody({ d, showValue, valuesHidden }: { d: Dashboard; showValue
 
       <Card>
         <CardHeader title="Origem por vídeo" description={`Quantos contatos e vendas vieram de cada vídeo ou post. Só conta o que foi registrado; “Sem origem” são contatos sem essa informação.${valuesHidden ? ' Valores ocultos.' : ''}`} />
-        {sources.length === 0 || sources.every((s) => s.contacts === 0 && s.wonDeals === 0) ? (
+        {sources.every((s) => s.contacts === 0 && s.wonDeals === 0) ? (
           <p className="px-4 py-6 text-center text-[13px] text-muted sm:px-5">Nenhum contato com origem registrada ainda.</p>
         ) : (
           <div className="overflow-x-auto">

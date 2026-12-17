@@ -3,8 +3,9 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { ChevronDown, Lock, ScrollText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { keys, useCid, useMemberName } from '../api/hooks'
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton, cx } from '../components/ui'
-import { useCrmConfig } from '../context/CrmContext'
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { cx } from '../lib/cx'
+import { useCrmConfig } from '../context/crm-context'
 import { formatDateTime } from '../lib/format'
 
 const COLLECTIONS: Record<string, string> = {
@@ -77,7 +78,7 @@ function Value({ v }: { v: unknown }) {
 }
 
 /** Campos que mudaram (ou todos, em criação/remoção). */
-export function diffFields(e: AuditEntry): Array<{ field: string; before: unknown; after: unknown }> {
+function diffFields(e: AuditEntry): Array<{ field: string; before: unknown; after: unknown }> {
   const b = e.before ?? {}
   const a = e.after ?? {}
   const fields = Array.from(new Set([...Object.keys(b), ...Object.keys(a)])).filter((f) => !['updatedAt', 'createdAt', 'companyId', 'createdBy', 'id'].includes(f))

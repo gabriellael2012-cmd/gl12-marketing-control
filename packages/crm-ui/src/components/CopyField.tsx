@@ -1,8 +1,9 @@
 import { Check, Copy } from 'lucide-react'
 import { useId, useState } from 'react'
-import { Button, cx } from './ui'
+import { Button } from './ui'
+import { cx } from '../lib/cx'
 
-export async function copyText(text: string): Promise<boolean> {
+async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text)

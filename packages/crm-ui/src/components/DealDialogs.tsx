@@ -1,17 +1,18 @@
 import type { Deal, DealInput, DealPatch, Pipeline } from '@gl12/crm-contract'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CalendarClock, ChevronRight, Trash2 } from 'lucide-react'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { keys, useCid, useInvalidateCompany, useMemberName, useMembers, usePipelines, useSettings } from '../api/hooks'
-import { useCompany, useCrmConfig } from '../context/CrmContext'
+import { useCompany, useCrmConfig } from '../context/crm-context'
 import { centsToInput, daysSince, formatDate, formatDateTime, formatMoney, parseMoneyToCents } from '../lib/format'
 import { can, canSeeValues } from '../lib/permissions'
 import { defaultPipeline, firstOpenStage, STAGE_KIND_LABELS } from '../lib/pipeline'
 import { ContactPicker, type PickedContact } from './ContactPicker'
 import { ConfirmDialog, Dialog, Sheet } from './Dialog'
-import { useToast } from './Toast'
+import { useToast } from './toast-context'
 import { Badge, Button, ErrorState, Field, InlineError, Input, Select, Skeleton } from './ui'
+import { useOnChange } from '../lib/useOnChange'
 
 type DealFormValues = { title: string; value: string; productInterest: string; expectedCloseDate: string; ownerId: string }
 
@@ -82,14 +83,14 @@ export function NewDealDialog({ open, onClose, contact, pipelineId, stageId }: {
   const [sid, setSid] = useState(stageId ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    if (!open) return
+  useOnChange(open, (isOpen) => {
+    if (!isOpen) return
     setV({ title: '', value: '', productInterest: '', expectedCloseDate: '', ownerId: user.uid })
     setPicked(contact ?? null)
     setErrors({})
     setPid(pipelineId ?? '')
     setSid(stageId ?? '')
-  }, [open, contact, pipelineId, stageId, user.uid])
+  })
 
   const pipeline: Pipeline | undefined = pipelines.data?.find((p) => p.id === pid) ?? defaultPipeline(pipelines.data)
   const stage = pipeline?.stages.find((s) => s.id === sid) ?? firstOpenStage(pipeline)
@@ -199,7 +200,7 @@ export function DealSheet({ dealId, onClose, onMove }: { dealId: string | null; 
   const [confirmDelete, setConfirmDelete] = useState(false)
   const showValue = canSeeValues(role, settings.data)
 
-  useEffect(() => setEditing(false), [dealId])
+  useOnChange(dealId, () => setEditing(false))
 
   const startEdit = (d: Deal) => {
     setV({ title: d.title, value: centsToInput(d.valueCents), productInterest: d.productInterest ?? '', expectedCloseDate: d.expectedCloseDate ?? '', ownerId: d.ownerId })
@@ -240,7 +241,8 @@ export function DealSheet({ dealId, onClose, onMove }: { dealId: string | null; 
     const cents = parseMoneyToCents(v.value)
     save.mutate({
       title: v.title.trim(),
-      ...(showValue ? { valueCents: cents } : {}),
+      // campo de valor vazio = apagar o valor que estava informado (contrato v1.2: valueCents null)
+      ...(showValue ? { valueCents: cents ?? (d?.valueCents !== undefined ? null : undefined) } : {}),
       productInterest: v.productInterest.trim(),
       expectedCloseDate: v.expectedCloseDate,
       ownerId: v.ownerId,

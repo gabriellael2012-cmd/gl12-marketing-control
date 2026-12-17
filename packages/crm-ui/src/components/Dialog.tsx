@@ -1,18 +1,20 @@
 import { X } from 'lucide-react'
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Button, IconButton, Input, cx } from './ui'
+import { Button, IconButton, Input } from './ui'
+import { cx } from '../lib/cx'
 
 const FOCUSABLE = 'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
-/** Pilha de camadas abertas: Esc fecha só a de cima; atalhos globais checam se há camada aberta. */
-const layerStack: string[] = []
-export const hasOpenLayer = () => layerStack.length > 0
+import { layerStack } from './layers'
+import { useOnChange } from '../lib/useOnChange'
 
 /** Foco preso dentro do painel, Esc fecha, devolve o foco ao fechar. */
 function useModalBehavior(open: boolean, onClose: () => void, panelRef: RefObject<HTMLElement | null>, initialFocusRef?: RefObject<HTMLElement | null>) {
   const closeRef = useRef(onClose)
-  closeRef.current = onClose
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
   const id = useId()
   useEffect(() => {
     if (!open) return
@@ -184,9 +186,9 @@ export function ConfirmDialog({
 }) {
   const [typed, setTyped] = useState('')
   const inputId = useId()
-  useEffect(() => {
-    if (!open) setTyped('')
-  }, [open])
+  useOnChange(open, (isOpen) => {
+    if (!isOpen) setTyped('')
+  })
   const ok = !confirmText || typed.trim() === confirmText.trim()
   return (
     <Dialog
