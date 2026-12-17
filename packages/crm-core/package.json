@@ -1,0 +1,16 @@
+{
+  "name": "@gl12/crm-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Núcleo do CRM (backend): regras, permissões, repositório, rotas Express",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@gl12/crm-contract": "*",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.0",
+    "csv-parse": "^6.1.0"
+  }
+}

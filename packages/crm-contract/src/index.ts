@@ -1,0 +1,390 @@
+/**
+ * Contrato da API do CRM — fonte única de verdade dos formatos trocados entre o backend
+ * (@gl12/crm-core) e a interface (@gl12/crm-ui). Vale para as duas edições:
+ *   - "privado":   CRM interno do dono da GL12 (GL12 Studios, GL12 Consulting, SurgiLar).
+ *   - "universal": CRM white-label, multiempresa, para os clientes da GL12 Consulting.
+ *
+ * Regras gerais (ver docs/CRM_PRODUTO.md):
+ *   - Base: /api/crm. Autenticação: header `Authorization: Bearer <Firebase ID token>`.
+ *   - Empresa: header opcional `X-Company-Id`; só vale se for uma das empresas do usuário.
+ *   - Erros: status HTTP + corpo `ApiError`. Nunca expõe detalhes internos.
+ *   - Datas: string ISO 8601 (UTC). Dinheiro: inteiro em CENTAVOS (`valueCents`) + `currency`.
+ *   - Listas: `{ items, next }` — `next` é o cursor da próxima página (ou null).
+ *   - Nada de dado inventado: campos desconhecidos ficam ausentes/vazios.
+ *
+ * Mudanças neste arquivo: só ADITIVAS (novos campos opcionais / novos tipos), e anotadas
+ * no changelog no fim do arquivo.
+ */
+
+/* ============================== básicos ============================== */
+
+export type ISODate = string
+export type Id = string
+export type Edition = 'privado' | 'universal'
+export type Role = 'admin' | 'gestor' | 'atendente'
+export const ROLES: readonly Role[] = ['admin', 'gestor', 'atendente']
+
+export type ApiError = {
+  error: string
+  /** 409 de duplicado: id do registro que já existe. */
+  duplicateOf?: Id
+  /** 400 de validação: mensagens por campo, quando houver. */
+  fields?: Record<string, string>
+}
+
+export type Page<T> = { items: T[]; next: string | null }
+
+/** Campos que o servidor sempre controla (o cliente nunca envia). */
+export type ServerFields = {
+  id: Id
+  companyId: Id
+  createdAt: ISODate
+  updatedAt: ISODate
+  createdBy: string
+}
+
+/* ============================== sessão ============================== */
+
+export type Branding = {
+  /** Nome exibido (ex.: "SurgiLar"). */
+  displayName: string
+  /** Cor principal em hex (#RRGGBB). */
+  primaryColor: string
+  /** URL https de logo (opcional). Na edição privada vem do código; na universal, o admin configura. */
+  logoUrl?: string
+}
+
+export type CompanySummary = {
+  id: Id
+  name: string
+  role: Role
+  branding: Branding
+}
+
+/** GET /api/crm/session — quem sou eu, edição e empresas a que tenho acesso. */
+export type SessionResponse = {
+  edition: Edition
+  user: { uid: string; email: string | null; displayName: string | null }
+  companies: CompanySummary[]
+  /** Só na edição universal: usuário é administrador da plataforma (cria empresas). */
+  isPlatformAdmin?: boolean
+}
+
+/* ============================== contatos ============================== */
+
+export const CHANNELS = ['instagram', 'whatsapp', 'indicacao', 'site', 'presencial', 'outro'] as const
+export type Channel = (typeof CHANNELS)[number]
+export const CHANNEL_LABELS: Record<Channel, string> = {
+  instagram: 'Instagram',
+  whatsapp: 'WhatsApp',
+  indicacao: 'Indicação',
+  site: 'Site',
+  presencial: 'Presencial',
+  outro: 'Outro',
+}
+
+export type Consent = { given: boolean; text: string; at: ISODate; recordedBy: string }
+
+export type Contact = ServerFields & {
+  name: string
+  /** Só dígitos, com DDI (ex.: 5511912345678) ou "" */
+  phone: string
+  email: string
+  /** sem @, minúsculo, ou "" */
+  instagram: string
+  companyName?: string
+  jobTitle?: string
+  city?: string
+  channel: Channel
+  /** id em crm_content_sources ou "" (= "não sei") */
+  contentSourceId: string
+  tags: string[]
+  /** uid do responsável ou "" (= sem dono) */
+  ownerId: string
+  consent: Consent
+}
+
+/** POST /contacts (obrigatórios: name, channel, consent). PATCH /contacts/:id aceita qualquer subconjunto. */
+export type ContactInput = {
+  name: string
+  phone?: string
+  email?: string
+  instagram?: string
+  companyName?: string
+  jobTitle?: string
+  city?: string
+  channel: Channel
+  contentSourceId?: string
+  tags?: string[]
+  ownerId?: string
+  consent: { given: boolean; text: string }
+}
+export type ContactPatch = Partial<ContactInput>
+
+/** GET /contacts — filtros (query string). `q`: nome (prefixo, sem acento), telefone, e-mail ou @instagram. */
+export type ContactListQuery = {
+  q?: string
+  tag?: string
+  ownerId?: string
+  channel?: Channel
+  contentSourceId?: string
+  limit?: number
+  after?: string
+}
+
+export const ACTIVITY_TYPES = ['nota', 'ligacao', 'mensagem', 'reuniao', 'etapa', 'tarefa'] as const
+export type ActivityType = (typeof ACTIVITY_TYPES)[number]
+/** Tipos que o usuário cria à mão; 'etapa' e 'tarefa' são gerados pelo sistema. */
+export const MANUAL_ACTIVITY_TYPES = ['nota', 'ligacao', 'mensagem', 'reuniao'] as const
+export type Activity = ServerFields & {
+  contactId: Id
+  dealId?: Id
+  type: ActivityType
+  text: string
+}
+export type ActivityInput = { type: (typeof MANUAL_ACTIVITY_TYPES)[number]; text: string; dealId?: Id }
+
+/** GET /contacts/:id/export — portabilidade (LGPD): o contato e todo o histórico dele. */
+export type ContactExport = { contact: Contact; activities: Activity[]; deals: Deal[]; tasks: Task[]; exportedAt: ISODate }
+
+/* ============================== origem por vídeo ============================== */
+
+export const CONTENT_KINDS = ['video', 'post', 'anuncio', 'outro'] as const
+export type ContentKind = (typeof CONTENT_KINDS)[number]
+export type ContentSource = ServerFields & {
+  name: string
+  kind: ContentKind
+  /** AAAA-MM-DD */
+  publishedAt?: string
+  url?: string
+  active: boolean
+}
+export type ContentSourceInput = { name: string; kind: ContentKind; publishedAt?: string; url?: string; active?: boolean }
+
+/* ============================== funil ============================== */
+
+export type StageKind = 'open' | 'won' | 'lost'
+export type Stage = {
+  id: Id
+  name: string
+  kind: StageKind
+  /** Dias parado nesta etapa até virar sugestão de "próxima melhor ação". Padrão do servidor: 3. */
+  staleDays?: number
+  /** Modelo de mensagem sugerida nesta etapa. Variáveis: {nome}, {empresa}, {responsavel}. */
+  messageTemplate?: string
+}
+export type Pipeline = ServerFields & {
+  name: string
+  /** Ordem = ordem das colunas. Precisa ter ao menos 1 'open', 1 'won' e 1 'lost'. */
+  stages: Stage[]
+  isDefault: boolean
+}
+/** POST /pipelines e PUT /pipelines/:id (só admin). Etapa removida que ainda tem negócios → 409. */
+export type PipelineInput = { name: string; stages: Array<Omit<Stage, 'id'> & { id?: Id }>; isDefault?: boolean }
+
+export type DealStatus = 'open' | 'won' | 'lost'
+export type Deal = ServerFields & {
+  contactId: Id
+  pipelineId: Id
+  stageId: Id
+  /** espelha o kind da etapa atual */
+  status: DealStatus
+  title: string
+  /** centavos; ausente = não informado. Pode vir omitido para atendente se a empresa esconder valores. */
+  valueCents?: number
+  currency: 'BRL'
+  productInterest?: string
+  /** AAAA-MM-DD */
+  expectedCloseDate?: string
+  lostReason?: string
+  ownerId: string
+  /** quando entrou na etapa atual (base do "parado há X dias") */
+  stageEnteredAt: ISODate
+  /** desnormalizado para o kanban (nome do contato) */
+  contactName: string
+}
+export type DealInput = {
+  contactId: Id
+  pipelineId: Id
+  /** padrão: primeira etapa 'open' */
+  stageId?: Id
+  title: string
+  valueCents?: number
+  productInterest?: string
+  expectedCloseDate?: string
+  ownerId?: string
+}
+export type DealPatch = Partial<Omit<DealInput, 'contactId' | 'pipelineId' | 'stageId'>>
+/** PATCH /deals/:id/stage — lostReason obrigatório ao ir para etapa 'lost'. Gera atividade 'etapa' + auditoria. */
+export type DealStageChange = { stageId: Id; lostReason?: string }
+export type DealListQuery = { pipelineId?: Id; stageId?: Id; status?: DealStatus; ownerId?: string; contactId?: Id; limit?: number; after?: string }
+
+/* ============================== tarefas ============================== */
+
+export type TaskStatus = 'open' | 'done'
+export type Task = ServerFields & {
+  title: string
+  dueAt: ISODate
+  status: TaskStatus
+  doneAt?: ISODate
+  ownerId: string
+  contactId?: Id
+  dealId?: Id
+  /** se nasceu de uma sugestão aceita */
+  suggestionKey?: string
+}
+export type TaskInput = { title: string; dueAt: ISODate; ownerId?: string; contactId?: Id; dealId?: Id }
+export type TaskPatch = Partial<TaskInput> & { status?: TaskStatus }
+/** GET /tasks?scope=… — 'today' = vence hoje (fuso America/Sao_Paulo); 'overdue' = abertas vencidas. */
+export type TaskScope = 'today' | 'overdue' | 'upcoming' | 'done' | 'all'
+
+/* ============================== próxima melhor ação ============================== */
+
+export type SuggestionRule = 'deal_stale' | 'task_overdue' | 'contact_no_activity' | 'proposal_no_reply'
+export type Suggestion = {
+  /** estável: regra + alvo (ex.: "deal_stale:abc123:stage1") — a mesma situação gera a mesma chave */
+  key: string
+  rule: SuggestionRule
+  /** explicação legível, ex.: "Parado há 4 dias em Proposta enviada" */
+  reason: string
+  /** ação sugerida, ex.: "Mandar um lembrete da proposta" */
+  action: string
+  contactId?: Id
+  contactName?: string
+  dealId?: Id
+  taskId?: Id
+  /** rascunho de mensagem montado do modelo da etapa (para copiar / abrir no WhatsApp). Nunca é enviado pelo sistema. */
+  messageDraft?: string
+  /** link wa.me com o rascunho, quando o contato tem telefone. Só abre o app; quem envia é a pessoa. */
+  whatsappUrl?: string
+  priority: 1 | 2 | 3
+  createdFor: ISODate
+}
+/** PATCH /suggestions/:key — aceitar cria tarefa; adiar some até `until`; dispensar some de vez para aquela situação. */
+export type SuggestionDecision =
+  | { action: 'accept'; taskTitle?: string; dueAt?: ISODate }
+  | { action: 'snooze'; until: ISODate }
+  | { action: 'dismiss'; reason?: string }
+
+/* ============================== importação CSV ============================== */
+
+/** POST /contacts/import/preview — `csv` até 2 MB; `mapping` coluna do CSV → campo do contato. */
+export type ImportPreviewRequest = {
+  csv: string
+  mapping: Partial<Record<'name' | 'phone' | 'email' | 'instagram' | 'companyName' | 'jobTitle' | 'city' | 'tags', string>>
+  defaults: { channel: Channel; consentText: string; consentGiven: boolean; contentSourceId?: string; ownerId?: string }
+}
+export type ImportRowResult = {
+  row: number
+  ok: boolean
+  errors: string[]
+  /** duplicado de contato existente (id) ou de outra linha do arquivo (row) */
+  duplicateOf?: { contactId?: Id; row?: number }
+  data?: ContactInput
+}
+export type ImportPreviewResponse = { columns: string[]; rows: ImportRowResult[]; validCount: number; invalidCount: number; duplicateCount: number }
+/** POST /contacts/import/commit — reenvia as linhas válidas (o servidor valida de novo). Máx. 2000 por vez. */
+export type ImportCommitRequest = { rows: ContactInput[]; skipDuplicates: boolean }
+export type ImportCommitResponse = { created: number; skipped: number; errors: Array<{ index: number; error: string }> }
+
+/* ============================== painel ============================== */
+
+/** GET /dashboard — só números reais do sistema; sem dado = 0 / lista vazia. */
+export type Dashboard = {
+  contacts: { total: number; last7d: number; last30d: number }
+  dealsByStage: Array<{ pipelineId: Id; stageId: Id; stageName: string; kind: StageKind; count: number; valueCents: number }>
+  staleDeals: number
+  tasks: { overdue: number; today: number }
+  /** contatos e negócios ganhos por origem de conteúdo ("" = sem origem) */
+  bySource: Array<{ contentSourceId: string; name: string; contacts: number; wonDeals: number; wonValueCents: number }>
+  byChannel: Array<{ channel: Channel; contacts: number }>
+  generatedAt: ISODate
+}
+
+/* ============================== configurações e equipe ============================== */
+
+export type CompanySettings = {
+  tags: string[]
+  lostReasons: string[]
+  /** atendente não vê valores dos negócios */
+  hideValuesFromAtendente: boolean
+  /** padrão de "parado há X dias" quando a etapa não define */
+  defaultStaleDays: number
+  /** universal: o admin da empresa edita; privado: fixo no código (somente leitura) */
+  branding: Branding
+}
+export type CompanySettingsPatch = Partial<CompanySettings>
+
+export type Member = { uid: string; email: string | null; displayName: string | null; role: Role; joinedAt?: ISODate }
+/** POST /members/invite — gera um código/link de convite para COPIAR (o sistema não envia e-mail). Válido 7 dias. */
+export type InviteInput = { email: string; role: Role }
+export type Invite = ServerFields & { email: string; role: Role; code: string; expiresAt: ISODate; acceptedBy?: string; acceptedAt?: ISODate; revoked?: boolean }
+/** POST /invites/:code/accept — usuário logado com o MESMO e-mail do convite entra na empresa. */
+export type InviteAcceptResponse = { companyId: Id; role: Role }
+
+/** Edição universal — POST /platform/companies (só administrador da plataforma). */
+export type CompanyCreateInput = { name: string; branding?: Partial<Branding>; firstAdminEmail: string; pipelineTemplate: 'vendas' | 'servicos' | 'pedidos' | 'vazio' }
+export type CompanyCreateResponse = { companyId: Id; invite: Invite }
+
+/* ============================== auditoria ============================== */
+
+export type AuditEntry = {
+  id: Id
+  companyId: Id
+  actorUid: string
+  action: 'create' | 'update' | 'delete'
+  collection: string
+  docId: Id
+  /** dados pessoais aparecem como "[dado pessoal]" */
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  at: ISODate
+}
+
+/* ============================== mapa de rotas ============================== */
+/*
+  GET    /session                         → SessionResponse
+  GET    /contacts                        → Page<Contact>              (ContactListQuery)
+  POST   /contacts                        → 201 Contact | 409 ApiError{duplicateOf}
+  GET    /contacts/:id                    → Contact
+  PATCH  /contacts/:id                    → Contact
+  DELETE /contacts/:id                    → 204 (admin; apaga histórico, negócios e tarefas do contato)
+  GET    /contacts/:id/export             → ContactExport (admin/gestor)
+  GET    /contacts/:id/activities         → { items: Activity[] }
+  POST   /contacts/:id/activities         → 201 Activity
+  POST   /contacts/import/preview         → ImportPreviewResponse (admin/gestor)
+  POST   /contacts/import/commit          → ImportCommitResponse (admin/gestor)
+  GET    /content-sources                 → { items: ContentSource[] }
+  POST   /content-sources                 → 201 ContentSource (admin/gestor)
+  PATCH  /content-sources/:id             → ContentSource (admin/gestor)
+  GET    /pipelines                       → { items: Pipeline[] }
+  POST   /pipelines                       → 201 Pipeline (admin)
+  PUT    /pipelines/:id                   → Pipeline (admin)
+  GET    /deals                           → Page<Deal>                 (DealListQuery)
+  POST   /deals                           → 201 Deal
+  GET    /deals/:id                       → Deal
+  PATCH  /deals/:id                       → Deal
+  PATCH  /deals/:id/stage                 → Deal
+  DELETE /deals/:id                       → 204 (admin)
+  GET    /tasks?scope=&ownerId=           → { items: Task[] }
+  POST   /tasks                           → 201 Task
+  PATCH  /tasks/:id                       → Task
+  DELETE /tasks/:id                       → 204 (admin/gestor ou dono)
+  GET    /suggestions                     → { items: Suggestion[] }
+  PATCH  /suggestions/:key                → { ok: true; task?: Task }
+  GET    /dashboard                       → Dashboard
+  GET    /settings                        → CompanySettings
+  PATCH  /settings                        → CompanySettings (admin)
+  GET    /members                         → { items: Member[] }
+  PATCH  /members/:uid                    → Member (admin; não pode rebaixar o último admin)
+  DELETE /members/:uid                    → 204 (admin; não pode remover o último admin)
+  GET    /invites                         → { items: Invite[] } (admin)
+  POST   /members/invite                  → 201 Invite (admin)
+  DELETE /invites/:id                     → 204 (admin; revoga)
+  POST   /invites/:code/accept            → InviteAcceptResponse (qualquer usuário logado; não exige empresa)
+  GET    /audit?after=                    → Page<AuditEntry> (admin)
+  POST   /platform/companies              → 201 CompanyCreateResponse (universal; admin da plataforma)
+*/
+
+/* ============================== changelog ============================== */
+// 2026-12-17  v1 — contrato inicial (fases 1–2 já implementadas + fases 3–6 e edição universal).

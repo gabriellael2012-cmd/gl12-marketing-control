@@ -1,0 +1,10 @@
+{
+  "name": "@gl12/crm-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contrato da API do CRM (tipos compartilhados entre back e front)",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
