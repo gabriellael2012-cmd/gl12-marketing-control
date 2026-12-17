@@ -8,7 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "firebase emulators:exec --only firestore --project demo-gl12 \"tsx --test src/crm/*.test.ts\""
+    "test": "firebase emulators:exec --only firestore --project demo-gl12 \"tsx --test --test-concurrency=1 src/crm/*.test.ts\""
   },
   "keywords": [],
   "author": "",

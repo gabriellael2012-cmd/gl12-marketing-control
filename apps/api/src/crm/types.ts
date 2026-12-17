@@ -31,8 +31,9 @@ export type AuditEntry = {
 
 export class CrmError extends Error {
   constructor(
-    public status: 400 | 403 | 404,
+    public status: 400 | 403 | 404 | 409,
     message: string,
+    public extra?: Record<string, unknown>,
   ) {
     super(message)
   }

@@ -1,6 +1,6 @@
 # CRM_SPEC.md — Módulo F: CRM
 
-Status: **desenho aprovado (16/12/2026). Fase 1 (base) implementada e testada em 17/12/2026; fases 2–7 ainda não iniciadas.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
+Status: **desenho aprovado (16/12/2026). Fase 1 (base) e fase 2 (contatos) implementadas e testadas em 17/12/2026; fases 3–7 ainda não iniciadas.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
 
 Regras que valem aqui (de `CLAUDE.md` e `SECURITY_AND_APPROVAL_RULES.md`): nenhum lead/cliente fictício para "encher" o sistema; nenhuma mensagem automática; tudo escopado por empresa no backend; toda ação relevante gera auditoria.
 
@@ -68,7 +68,7 @@ O núcleo não tem nada de marca fixo: funis, etapas, etiquetas, campos extras, 
 
 ## 9. Fases (uma por vez, com teste e sua aprovação entre elas)
 1. **Base (FEITA em 17/12 — aguardando sua aprovação para a fase 2):** esquema das coleções, regras do Firestore, permissões, auditoria, testes do isolamento entre empresas (rodando nos **emuladores do Firebase**, sem credencial real).
-2. **Contatos:** cadastro, busca, etiquetas, histórico, **origem por vídeo**.
+2. **Contatos (FEITA em 17/12 — aguardando sua aprovação para a fase 3):** cadastro, busca, etiquetas, histórico, **origem por vídeo**.
 3. **Funil:** pipelines, kanban, mudança de etapa com auditoria.
 4. **Tarefas e lembretes:** tela "hoje" e atrasadas, **próxima melhor ação (v1 por regras)**.
 5. **Importar CSV** com prévia e duplicados.
@@ -99,3 +99,16 @@ Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exi
 - Verificação extra: com a checagem de empresa desligada de propósito, o teste de isolamento falhou (os testes de fato pegam o erro).
 - Nota técnica: o emulador exige Java; usamos `firebase-tools` 15 porque a 16 pede Java 25 e o ambiente tem Java 21.
 - **Ainda não há rotas HTTP do CRM** (`/api/crm/...`): entram a partir da fase 2.
+
+## 13. Fase 2 — contatos (17/12/2026)
+**Rotas** (`/api/crm`, atrás do `requireAuth`; empresa vem do usuário, `X-Company-Id` só vale se for uma das empresas dele):
+`GET/POST /contacts`, `GET/PATCH/DELETE /contacts/:id`, `GET/POST /contacts/:id/activities`, `GET/POST /content-sources`, `PATCH /content-sources/:id`.
+- **Cadastro:** nome, **canal de origem** (instagram, whatsapp, indicacao, site, presencial, outro) e **consentimento** (`{given, text}`) são obrigatórios. Telefone BR recebe 55, @ do Instagram e e-mail são normalizados, etiquetas sem duplicar/acento.
+- **Duplicados:** mesmo telefone, e-mail ou Instagram na mesma empresa → 409 com o id do existente.
+- **Busca:** prefixo do nome (sem acento), telefone, e-mail, `@instagram`, etiqueta, dono, canal e origem por vídeo; paginação por cursor. `firestore.indexes.json` lista os índices (ainda não publicados).
+- **Atendente:** só vê/edita contatos dele ou sem dono; não passa contato para outra pessoa.
+- **Origem por vídeo:** catálogo `crm_content_sources` (admin/gestor editam); contato guarda `contentSourceId` (vazio = "não sei"); origem de outra empresa é recusada; filtro `?contentSourceId=`.
+- **Histórico:** notas, ligações, mensagens e reuniões por contato, mais recente primeiro.
+- **LGPD:** apagar contato é só admin, leva o histórico junto, e a auditoria **não guarda dados pessoais** (nome, telefone, e-mail, Instagram, cidade, texto das atividades ficam como "[dado pessoal]"); guarda quem/quando/qual id e campos não pessoais.
+- **Testes:** `cd apps/api && npm test` → 27 passando (inclui os da fase 1). Erros plantados de propósito (atendente vendo tudo, auditoria com dado pessoal) foram detectados.
+- **Limites conhecidos:** a busca por nome é por início do nome (o Firestore não busca "no meio"); a busca por texto livre mais ampla ficaria para depois. Nenhuma tela ainda (só API).

@@ -1,4 +1,4 @@
-import type { Firestore } from 'firebase-admin/firestore'
+import type { Firestore, Query } from 'firebase-admin/firestore'
 import type { AuthenticatedUser } from '../types/express.js'
 import { assertCan, resolveCompany } from './permissions.js'
 import {
@@ -13,6 +13,18 @@ type Doc = Record<string, unknown>
 // Campos controlados pelo servidor: nunca aceitos do cliente.
 const PROTECTED = ['companyId', 'createdAt', 'createdBy', 'updatedAt', 'id']
 
+// Dados pessoais não vão para a auditoria (assim apagar um contato a pedido, LGPD, não deixa rastro
+// dos dados dele em crm_audit, que é só-inserção). A auditoria guarda QUAIS campos mudaram e o resto.
+const PII: Partial<Record<CrmCollection, string[]>> = {
+  crm_contacts: ['name', 'searchName', 'phone', 'email', 'instagram', 'companyName', 'jobTitle', 'city'],
+  crm_activities: ['text'],
+}
+function mask(collection: CrmCollection, d: Doc | null): Doc | null {
+  if (!d) return d
+  const out: Doc = { ...d }
+  for (const k of PII[collection] ?? []) if (k in out) out[k] = '[dado pessoal]'
+  return out
+}
 function clean(data: Doc): Doc {
   const out: Doc = {}
   for (const [k, v] of Object.entries(data)) if (!PROTECTED.includes(k) && v !== undefined) out[k] = v
@@ -57,7 +69,7 @@ export function crmRepo(db: Firestore, user: AuthenticatedUser, requestedCompany
       const doc = { ...clean(data), companyId, createdAt: at, updatedAt: at, createdBy: user.uid }
       const batch = db.batch()
       batch.create(ref, doc)
-      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'create', collection, docId: ref.id, before: null, after: doc }))
+      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'create', collection, docId: ref.id, before: null, after: mask(collection, doc) }))
       await batch.commit()
       return { id: ref.id, ...doc }
     },
@@ -83,7 +95,7 @@ export function crmRepo(db: Firestore, user: AuthenticatedUser, requestedCompany
       const after = { ...before, ...clean(patch), updatedAt: now().toISOString() }
       const batch = db.batch()
       batch.set(ref, after)
-      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'update', collection, docId: id, before, after }))
+      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'update', collection, docId: id, before: mask(collection, before), after: mask(collection, after) }))
       await batch.commit()
       return { id, ...after }
     },
@@ -94,8 +106,30 @@ export function crmRepo(db: Firestore, user: AuthenticatedUser, requestedCompany
       const { ref, data: before } = await load(collection, id)
       const batch = db.batch()
       batch.delete(ref)
-      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'delete', collection, docId: id, before, after: null }))
+      batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'delete', collection, docId: id, before: mask(collection, before), after: null }))
       await batch.commit()
+    },
+
+    /** Consulta já escopada pela empresa: `build` só acrescenta filtros/ordem/limite. */
+    async query(collection: string, build: (q: Query) => Query): Promise<Array<Doc & {id: string}>> {
+      checkCollection(collection)
+      assertCan(user, collection, 'read')
+      const snap = await build(db.collection(collection).where('companyId', '==', companyId)).get()
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    },
+
+    /** Apaga em lote (ex.: atividades de um contato apagado). Cada item gera auditoria. */
+    async removeWhere(collection: string, build: (q: Query) => Query) {
+      checkCollection(collection)
+      assertCan(user, collection, 'delete')
+      const snap = await build(db.collection(collection).where('companyId', '==', companyId)).get()
+      for (const d of snap.docs) {
+        const batch = db.batch()
+        batch.delete(d.ref)
+        batch.create(db.collection(AUDIT_COLLECTION).doc(), audit({ action: 'delete', collection, docId: d.id, before: mask(collection, d.data()), after: null }))
+        await batch.commit()
+      }
+      return snap.size
     },
 
     /** Auditoria da própria empresa; só admin. Sem update/delete em nenhum lugar. */
