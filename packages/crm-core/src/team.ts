@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { FieldValue, type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import type { Invite, InviteAcceptResponse, InviteBlocker, InvitePreview, InviteStatus, Member, Role } from '@gl12/crm-contract'
+import type { Invite, InviteAcceptResponse, InviteBlocker, InvitePreview, InviteStatus, Member, MemberListItem, Role } from '@gl12/crm-contract'
 import type { Ctx, CrmDeps } from './context.js'
 import { companyAllowed, readCompany } from './context.js'
 import { assertRole, rolesFromUserDoc } from './permissions.js'
@@ -48,12 +48,14 @@ export function teamService(ctx: Ctx) {
   const audit = (a: Parameters<typeof auditEntry>[2]) => auditEntry(actor, ctx.now(), a)
 
   return {
-    async listMembers(): Promise<Member[]> {
+    /** Admin/gestor: dados completos. Atendente: só uid + nome (sem e-mail nem papel), o que basta para mostrar responsáveis. */
+    async listMembers(): Promise<MemberListItem[]> {
       const snap = await db.collection(USERS_COLLECTION).where('companyIds', 'array-contains', actor.companyId).limit(MAX_MEMBERS_LISTED).get()
-      return snap.docs
+      const all = snap.docs
         .map((d) => toMember(d.id, d.data(), actor.companyId))
         .filter((m): m is Member => !!m)
         .sort((a, b) => (a.displayName ?? a.email ?? a.uid).localeCompare(b.displayName ?? b.email ?? b.uid, 'pt-BR'))
+      return actor.role === 'atendente' ? all.map((m) => ({ uid: m.uid, displayName: m.displayName })) : all
     },
 
     /** Muda o papel (admin). Nunca deixa a empresa sem administrador. */

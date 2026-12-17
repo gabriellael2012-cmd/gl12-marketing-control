@@ -13,12 +13,12 @@ import { importService } from './importer.js'
 import { assertCan, assertRole, resolveActor } from './permissions.js'
 import { pipelinesService } from './pipelines.js'
 import { createCompany, listCompanies } from './platform.js'
-import { crmRepo } from './repo.js'
+import { auditEntry, crmRepo } from './repo.js'
 import { getSettings, patchSettings, buildSession } from './settings.js'
 import { suggestionsService } from './suggestions.js'
 import { tasksService } from './tasks.js'
 import { acceptInvite, previewInvite, teamService } from './team.js'
-import { CrmError } from './types.js'
+import { AUDIT_COLLECTION, CrmError } from './types.js'
 import { parseContentSource } from './validate.js'
 
 export type CrmRouterOptions = {
@@ -127,9 +127,21 @@ export function createCrmRouter(opts: CrmRouterOptions) {
   r.get('/session', h(async (req, res) => { res.json(await buildSession(deps, req.user!)) }))
   // Sair de todos os dispositivos: revoga os refresh tokens; como o token é verificado com checagem de revogação,
   // as sessões abertas em outros aparelhos deixam de funcionar na próxima requisição.
+  // Exige login recente (quem pegou um aparelho destravado não consegue derrubar as sessões do dono) e fica na
+  // auditoria de cada empresa da pessoa.
   r.post('/session/revoke', h(async (req, res) => {
     if (!opts.revokeSessions) throw new CrmError(501, 'Indisponível neste servidor.')
-    await opts.revokeSessions(req.user!.uid)
+    recent(req)
+    const user = req.user!
+    await opts.revokeSessions(user.uid)
+    const companies = Object.keys(user.companyRoles).filter(allowed)
+    if (companies.length) {
+      const at = deps.now()
+      const batch = deps.db.batch()
+      for (const companyId of companies)
+        batch.create(deps.db.collection(AUDIT_COLLECTION).doc(), auditEntry({ uid: user.uid, companyId }, at, { action: 'update', collection: 'crm_sessions', docId: user.uid, before: null, after: { revokedAllDevices: true } }))
+      await batch.commit()
+    }
     res.status(204).end()
   }))
   r.get('/invites/:code', h(async (req, res) => { res.json(await previewInvite(deps, req.user!, id(req, 'code'))) }))
@@ -223,7 +235,12 @@ export function createCrmRouter(opts: CrmRouterOptions) {
   }))
 
   r.get('/members', h(async (req, res) => { res.json({ items: await teamService(ctxOf(req)).listMembers() }) }))
-  r.post('/members/invite', h(async (req, res) => { res.status(201).json(await teamService(ctxOf(req)).createInvite(req.body)) }))
+  r.post('/members/invite', h(async (req, res) => {
+    const ctx = ctxOf(req)
+    assertRole(ctx.actor, 'admin')
+    recent(req) // um convite dá acesso a dados da empresa: só com login recente
+    res.status(201).json(await teamService(ctx).createInvite(req.body))
+  }))
   r.patch('/members/:uid', h(async (req, res) => {
     const ctx = ctxOf(req)
     assertRole(ctx.actor, 'admin')

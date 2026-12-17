@@ -20,6 +20,11 @@ const COLLECTIONS: Record<string, string> = {
   crm_members: 'Membro',
   crm_invites: 'Convite',
   companies: 'Empresa',
+  crm_companies: 'Empresa',
+  users: 'Usuário',
+  crm_exports: 'Exportação (LGPD)',
+  crm_imports: 'Importação',
+  crm_sessions: 'Sessões (sair de todos os aparelhos)',
 }
 const ACTIONS: Record<AuditEntry['action'], { label: string; tone: 'success' | 'info' | 'danger' }> = {
   create: { label: 'Criou', tone: 'success' },

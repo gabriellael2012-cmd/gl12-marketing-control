@@ -46,6 +46,7 @@ test('login recente (auth_time ≤ 10 min) obrigatório nas ações sensíveis, 
     ['PATCH', '/members/ges', { role: 'atendente' }],
     ['DELETE', '/members/at1'],
     ['PATCH', '/settings', { branding: { primaryColor: '#123456' } }],
+    ['POST', '/members/invite', { email: 'convite.reauth@teste.invalid', role: 'atendente' }],
   ]
   for (const [m, p, b] of sensitive) {
     for (const call of [stale('adm'), noAuthTime]) {
@@ -65,6 +66,10 @@ test('login recente (auth_time ≤ 10 min) obrigatório nas ações sensíveis, 
   const semPermissao = await uni.call(tokenFor('at1', { auth_time: old() }), 'DELETE', `/contacts/${contact.id}`, undefined, H)
   assert.equal(semPermissao.status, 403)
   assert.equal(semPermissao.body.code, undefined)
+  const conviteSemPermissao = await uni.call(tokenFor('ges', { auth_time: old() }), 'POST', '/members/invite', { email: 'convite.ges@teste.invalid', role: 'atendente' }, H)
+  assert.equal(conviteSemPermissao.status, 403)
+  assert.equal(conviteSemPermissao.body.code, undefined)
+  assert.equal((await uni.as('adm', 's-a')('GET', '/invites')).body.items.length, 0, 'nenhum convite gerado com login antigo')
   // ação comum com login antigo continua funcionando (não é sensível)
   assert.equal((await stale('adm')('PATCH', '/settings', { tags: ['vip'] })).status, 200)
   assert.equal((await stale('adm')('GET', '/contacts')).status, 200)
@@ -72,12 +77,27 @@ test('login recente (auth_time ≤ 10 min) obrigatório nas ações sensíveis, 
   assert.equal((await uni.as('adm', 's-a')('GET', `/contacts/${contact.id}/export`)).status, 200)
   assert.equal((await uni.as('adm', 's-a')('PATCH', '/settings', { branding: { primaryColor: '#123456' } })).status, 200)
   assert.equal((await uni.as('adm', 's-a')('DELETE', `/contacts/${contact.id}`)).status, 204)
+  assert.equal((await uni.as('adm', 's-a')('POST', '/members/invite', { email: 'convite.reauth@teste.invalid', role: 'atendente' })).status, 201)
 })
 
-test('sair de todos os dispositivos: POST /session/revoke revoga as sessões do próprio usuário', async () => {
+test('sair de todos os dispositivos: exige login recente, revoga as sessões do próprio usuário e fica na auditoria', async () => {
+  const auditoria = async () => (await db.collection('crm_audit').where('companyId', '==', 's-a').get()).docs.map((d) => d.data()).filter((a) => a.collection === 'crm_sessions')
+  for (const token of [tokenFor('ges', { auth_time: old() }), 'test:' + Buffer.from(JSON.stringify({ uid: 'ges', email: 'ges@teste.invalid', email_verified: true })).toString('base64url')]) {
+    const r = await uni.call(token, 'POST', '/session/revoke')
+    assert.equal(r.status, 403)
+    assert.equal(r.body.code, 'reauth_required')
+  }
+  assert.deepEqual(revoked, [], 'nada revogado sem login recente')
+  assert.equal((await auditoria()).length, 0)
   const r = await uni.as('ges')('POST', '/session/revoke')
   assert.equal(r.status, 204)
   assert.deepEqual(revoked, ['ges'])
+  const log = await auditoria()
+  assert.equal(log.length, 1)
+  assert.equal(log[0].actorUid, 'ges')
+  assert.equal(log[0].docId, 'ges')
+  assert.equal(log[0].action, 'update')
+  assert.deepEqual(log[0].after, { revokedAllDevices: true })
   const semSuporte = await startTestServer({ edition: 'universal' })
   assert.equal((await semSuporte.as('ges')('POST', '/session/revoke')).status, 501)
 })

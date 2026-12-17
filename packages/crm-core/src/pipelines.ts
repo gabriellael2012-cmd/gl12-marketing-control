@@ -55,27 +55,30 @@ export function pipelinesService(ctx: Ctx) {
     async replace(id: string, body: unknown) {
       const input = parsePipeline(body)
       assertCan(ctx.actor, 'crm_pipelines', 'write')
-      const loaded = await repo.load('crm_pipelines', id)
-      const current = loaded.data.stages as Stage[]
-      const currentById = new Map(current.map((s) => [s.id, s]))
-      for (const s of input.stages) if (s.id && !currentById.has(s.id)) throw new CrmError(400, `Etapa desconhecida neste funil: ${s.id}.`)
-      const kept = new Set(input.stages.map((s) => s.id).filter(Boolean))
-      const dealsIn = (stageId: string) => repo.count('crm_deals', (q) => q.where('pipelineId', '==', id).where('stageId', '==', stageId))
-      for (const s of current) {
-        if (!kept.has(s.id) && (await dealsIn(s.id)) > 0) throw new CrmError(409, `A etapa "${s.name}" ainda tem negócios. Mova-os antes de remover a etapa.`)
-      }
-      for (const s of input.stages) {
-        const before = s.id ? currentById.get(s.id) : undefined
-        if (before && before.kind !== s.kind && (await dealsIn(before.id)) > 0)
-          throw new CrmError(409, `A etapa "${before.name}" tem negócios; mova-os antes de mudar o tipo da etapa.`)
-      }
-      const stages = input.stages.map((s) => toStage(s, s.id ?? newStageId()))
-      const w = repo.writer()
-      const isDefault = input.isDefault === true || loaded.data.isDefault === true // sempre existe um funil padrão
-      const after = w.update('crm_pipelines', loaded, { name: input.name, stages, isDefault, suggested: false })
-      if (input.isDefault === true && loaded.data.isDefault !== true) await unsetOtherDefaults(repo, w, id)
-      await w.commit()
-      return after
+      // Contagem e gravação na MESMA transação: um negócio movido para a etapa ao mesmo tempo (o movimento também
+      // lê o funil dentro de uma transação) faz uma das duas operações repetir e ver o estado novo.
+      return repo.transaction(async (t) => {
+        const loaded = await t.load('crm_pipelines', id)
+        const current = loaded.data.stages as Stage[]
+        const currentById = new Map(current.map((s) => [s.id, s]))
+        for (const s of input.stages) if (s.id && !currentById.has(s.id)) throw new CrmError(400, `Etapa desconhecida neste funil: ${s.id}.`)
+        const kept = new Set(input.stages.map((s) => s.id).filter(Boolean))
+        const dealsIn = (stageId: string) => t.count('crm_deals', (q) => q.where('pipelineId', '==', id).where('stageId', '==', stageId))
+        for (const s of current) {
+          if (!kept.has(s.id) && (await dealsIn(s.id)) > 0) throw new CrmError(409, `A etapa "${s.name}" ainda tem negócios. Mova-os antes de remover a etapa.`)
+        }
+        for (const s of input.stages) {
+          const before = s.id ? currentById.get(s.id) : undefined
+          if (before && before.kind !== s.kind && (await dealsIn(before.id)) > 0)
+            throw new CrmError(409, `A etapa "${before.name}" tem negócios; mova-os antes de mudar o tipo da etapa.`)
+        }
+        const stages = input.stages.map((s) => toStage(s, s.id ?? newStageId()))
+        const w = t.writer()
+        const isDefault = input.isDefault === true || loaded.data.isDefault === true // sempre existe um funil padrão
+        const after = w.update('crm_pipelines', loaded, { name: input.name, stages, isDefault, suggested: false })
+        if (input.isDefault === true && loaded.data.isDefault !== true) await unsetOtherDefaults(repo, w, id)
+        return after
+      })
     },
   }
 }

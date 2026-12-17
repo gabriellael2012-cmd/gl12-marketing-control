@@ -1,7 +1,7 @@
 // Repositório escopado por empresa — roda no EMULADOR do Firestore (sem credencial real).
 import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
-import { crmRepo } from './repo.js'
+import { crmRepo, maskForAudit } from './repo.js'
 import { db, installIndexGuard, wipeEmulator } from './test/helpers.js'
 import { CrmError, type Actor, type Role } from './types.js'
 
@@ -91,4 +91,13 @@ test('concorrência: atualizar com uma leitura antiga → 409 (não sobrescreve 
   w.update('crm_contacts', stale, { city: 'segunda' })
   await assert.rejects(w.commit(), status(409))
   assert.equal((await db.collection('crm_contacts').doc(c.id).get()).data()?.city, 'primeira')
+})
+
+test('auditoria mascara dados pessoais, inclusive aninhados (consent.text) e o motivo da perda', () => {
+  const c = maskForAudit('crm_contacts', { name: 'Fulano Teste', email: '', consent: { given: true, text: 'Aceite do Fulano', at: '2026-12-17T00:00:00.000Z' }, channel: 'site' })!
+  assert.deepEqual(c, { name: '[dado pessoal]', email: '', consent: { given: true, text: '[dado pessoal]', at: '2026-12-17T00:00:00.000Z' }, channel: 'site' })
+  assert.deepEqual(maskForAudit('crm_contacts', { 'consent.text': 'achatado' }), { 'consent.text': '[dado pessoal]' })
+  assert.deepEqual(maskForAudit('crm_contacts', { consent: null }), { consent: null })
+  assert.deepEqual(maskForAudit('crm_deals', { lostReason: 'Achou caro', status: 'lost' }), { lostReason: '[dado pessoal]', status: 'lost' })
+  assert.deepEqual(maskForAudit('crm_invites', { code: 'abc', email: 'x@teste.invalid' }), { code: '[segredo]', email: '[dado pessoal]' })
 })

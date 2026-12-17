@@ -3,6 +3,7 @@ import type { CompanySettings, DealListQuery, DealStatus, Stage } from '@gl12/cr
 import { memberChecker, readCompany, type Ctx } from './context.js'
 import { NO_OWNER, assertRole, visibleTo } from './permissions.js'
 import { CrmError, notFound, type Actor, type Doc } from './types.js'
+import type { TxRepo } from './repo.js'
 import { parseDeal, parseStageChange } from './validate.js'
 
 /** Atendente não vê valores quando a empresa assim configurar. */
@@ -31,13 +32,11 @@ export function dealsService(ctx: Ctx) {
     if (!visibleTo(actor, loaded.data.ownerId)) throw notFound()
     return loaded
   }
-  async function loadPipeline(id: string) {
-    try {
-      return await repo.get('crm_pipelines', id)
-    } catch {
-      throw new CrmError(400, 'Funil inexistente nesta empresa.')
-    }
+  async function pipelineIn(t: TxRepo, id: string) {
+    if (typeof id !== 'string' || !id) throw new CrmError(400, 'Funil inexistente nesta empresa.')
+    return (await t.load('crm_pipelines', id).catch(() => { throw new CrmError(400, 'Funil inexistente nesta empresa.') })).data
   }
+
   async function assertCanSetValue(valueCents: unknown) {
     if (valueCents !== undefined && hidesValues(actor, await settings())) throw new CrmError(403, 'Valores dos negócios estão ocultos para o seu papel.')
   }
@@ -48,28 +47,30 @@ export function dealsService(ctx: Ctx) {
       await assertCanSetValue(input.valueCents)
       const contact = await repo.load('crm_contacts', input.contactId).catch(() => { throw new CrmError(400, 'Contato inexistente nesta empresa.') })
       if (!visibleTo(actor, contact.data.ownerId)) throw new CrmError(400, 'Contato inexistente nesta empresa.')
-      const pipeline = await loadPipeline(input.pipelineId)
-      const stages = pipeline.stages as Stage[]
-      const stage = input.stageId ? stages.find((s) => s.id === input.stageId) : stages.find((s) => s.kind === 'open')
-      if (!stage) throw new CrmError(400, 'Etapa inexistente neste funil.')
-      if (stage.kind === 'lost') throw new CrmError(400, 'Um negócio não pode nascer como perdido: crie e mova informando o motivo.')
       const ownerId = isAtendente ? actor.uid : input.ownerId ?? NO_OWNER
       await members.assertOwner(ownerId)
-      const now = ctx.now().toISOString()
-      const deal = await repo.create('crm_deals', {
-        contactId: input.contactId,
-        pipelineId: input.pipelineId,
-        stageId: stage.id,
-        status: stage.kind,
-        title: input.title,
-        ...(input.valueCents !== undefined ? { valueCents: input.valueCents } : {}),
-        currency: 'BRL',
-        ...(input.productInterest ? { productInterest: input.productInterest } : {}),
-        ...(input.expectedCloseDate ? { expectedCloseDate: input.expectedCloseDate } : {}),
-        ownerId,
-        stageEnteredAt: now,
-        contactName: contact.data.name,
-        contentSourceId: contact.data.contentSourceId ?? '',
+      // Etapa conferida dentro da transação (mesmo motivo de changeStage).
+      const deal = await repo.transaction(async (t) => {
+        const stages = (await pipelineIn(t, input.pipelineId)).stages as Stage[]
+        const stage = input.stageId ? stages.find((s) => s.id === input.stageId) : stages.find((s) => s.kind === 'open')
+        if (!stage) throw new CrmError(400, 'Etapa inexistente neste funil.')
+        if (stage.kind === 'lost') throw new CrmError(400, 'Um negócio não pode nascer como perdido: crie e mova informando o motivo.')
+        const now = ctx.now().toISOString()
+        return t.writer().create('crm_deals', {
+          contactId: input.contactId,
+          pipelineId: input.pipelineId,
+          stageId: stage.id,
+          status: stage.kind,
+          title: input.title,
+          ...(input.valueCents !== undefined ? { valueCents: input.valueCents } : {}),
+          currency: 'BRL',
+          ...(input.productInterest ? { productInterest: input.productInterest } : {}),
+          ...(input.expectedCloseDate ? { expectedCloseDate: input.expectedCloseDate } : {}),
+          ownerId,
+          stageEnteredAt: now,
+          contactName: contact.data.name,
+          contentSourceId: contact.data.contentSourceId ?? '',
+        })
       })
       return present(deal)
     },
@@ -97,21 +98,26 @@ export function dealsService(ctx: Ctx) {
     /** Muda de etapa: status espelha o tipo da etapa; 'lost' exige motivo; gera atividade 'etapa' + auditoria (mesmo lote). */
     async changeStage(id: string, body: unknown) {
       const { stageId, lostReason } = parseStageChange(body)
-      const loaded = await loadVisible(id)
-      const deal = loaded.data
-      const pipeline = await loadPipeline(deal.pipelineId as string)
-      const stages = pipeline.stages as Stage[]
-      const to = stages.find((s) => s.id === stageId)
-      if (!to) throw new CrmError(400, 'Etapa inexistente neste funil.')
-      if (to.id === deal.stageId) return present({ id, ...deal })
-      if (to.kind === 'lost' && !lostReason) throw new CrmError(400, 'Informe o motivo da perda (lostReason).')
-      const from = stages.find((s) => s.id === deal.stageId)
-      const now = ctx.now().toISOString()
-      const w = repo.writer()
-      const after = w.update('crm_deals', loaded, { stageId: to.id, status: to.kind, stageEnteredAt: now, ...(to.kind === 'lost' ? { lostReason } : {}) }, { unset: to.kind === 'lost' ? [] : ['lostReason'] })
-      const text = `Etapa: ${from?.name ?? '—'} → ${to.name}${to.kind === 'lost' ? ` (motivo: ${lostReason})` : ''}`
-      w.create('crm_activities', { contactId: deal.contactId, dealId: id, type: 'etapa', text })
-      await w.commit()
+      await loadVisible(id) // 404 para quem não vê, antes de abrir a transação
+      // Funil lido DENTRO da transação: se alguém remover a etapa ao mesmo tempo, uma das duas operações repete
+      // e vê o estado novo (nunca fica negócio numa etapa que não existe mais).
+      const after = await repo.transaction(async (t) => {
+        const loaded = await t.load('crm_deals', id)
+        const deal = loaded.data
+        if (!visibleTo(actor, deal.ownerId)) throw notFound()
+        const stages = (await pipelineIn(t, deal.pipelineId as string)).stages as Stage[]
+        const to = stages.find((s) => s.id === stageId)
+        if (!to) throw new CrmError(400, 'Etapa inexistente neste funil.')
+        if (to.id === deal.stageId) return { id, ...deal }
+        if (to.kind === 'lost' && !lostReason) throw new CrmError(400, 'Informe o motivo da perda (lostReason).')
+        const from = stages.find((s) => s.id === deal.stageId)
+        const now = ctx.now().toISOString()
+        const w = t.writer()
+        const updated = w.update('crm_deals', loaded, { stageId: to.id, status: to.kind, stageEnteredAt: now, ...(to.kind === 'lost' ? { lostReason } : {}) }, { unset: to.kind === 'lost' ? [] : ['lostReason'] })
+        const text = `Etapa: ${from?.name ?? '—'} → ${to.name}${to.kind === 'lost' ? ` (motivo: ${lostReason})` : ''}`
+        w.create('crm_activities', { contactId: deal.contactId, dealId: id, type: 'etapa', text })
+        return updated
+      })
       return present(after)
     },
 

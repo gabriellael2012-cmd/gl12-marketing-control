@@ -1,4 +1,4 @@
-import { type Invite, type Member, ROLES, type Role } from '@gl12/crm-contract'
+import { type Invite, type Member, type MemberListItem, ROLES, type Role } from '@gl12/crm-contract'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link2, MailPlus, UserMinus, Users } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
@@ -21,6 +21,9 @@ export function TeamSettings() {
     </div>
   )
 }
+
+/** Admin/gestor recebem o membro completo; o atendente (que nem vê esta tela) receberia só uid + nome. */
+const isFullMember = (m: MemberListItem): m is Member => m.role !== undefined
 
 function MembersCard({ manage }: { manage: boolean }) {
   const { client, user } = useCrmConfig()
@@ -59,7 +62,7 @@ function MembersCard({ manage }: { manage: boolean }) {
         <EmptyState icon={<Users aria-hidden />} title="Nenhum membro" />
       ) : (
         <ul className="divide-y divide-line">
-          {members.data.map((m) => {
+          {members.data.filter(isFullMember).map((m) => {
             const name = m.displayName || m.email || 'Membro'
             const isMe = m.uid === user.uid
             return (

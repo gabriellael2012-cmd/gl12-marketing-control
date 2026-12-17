@@ -106,7 +106,7 @@ Tabela completa em `docs/CRM_BACKEND.md`. As que importam na entrega:
 - `CORS_ORIGINS`: o endereço exato do site do CRM.
 - `PLATFORM_ADMIN_UIDS`: quem pode criar empresas (opção B).
 - `EMAIL_VERIFICATION_EXEMPT_UIDS`: normalmente vazio no servidor de cliente.
-- `NODE_ENV=production`, e `TRUST_PROXY=1` se houver proxy na frente.
+- `NODE_ENV=production` e `TRUST_PROXY` = número de proxies na frente (Hosting → Cloud Run: em geral `2`; confirme no 1º deploy com `TRUST_PROXY_DEBUG=1`, ver `docs/CRM_SEGURANCA.md`).
 
 ## 6. Como rodar os testes
 

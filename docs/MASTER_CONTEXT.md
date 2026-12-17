@@ -124,3 +124,10 @@ Nenhuma etapa além da Primeira foi iniciada.
 - Por enquanto os CRMs usarão o **endereço grátis do Firebase Hosting** (`<id-do-projeto>.web.app`), sem domínio próprio.
 - CRM Privado: no projeto Firebase atual da GL12. CRM Universal (base dos clientes): em um projeto Firebase **separado** (a criar pelo dono no console).
 - Publicação ainda **não autorizada**: depende de (1) nova chave da conta de serviço no gerenciador de segredos (a atual tem os marcadores PEM corrompidos) e (2) autorização expressa do dono no dia.
+
+## Revisão 17/12/2026 — ajustes de segurança e robustez dos CRMs (contrato v1.4)
+- Gerar convite e "sair de todos os aparelhos" exigem login recente no servidor; "sair de todos" fica na auditoria.
+- Lista de contatos: no máximo um filtro vai ao Firestore e os demais são aplicados em memória (teto de 1000 leituras por página); teste cobre todas as combinações de filtros com índice exato. Detalhes em `CRM_BACKEND.md` (seção 5).
+- Atendente não recebe mais o e-mail dos colegas (só nome). Apagar contato (LGPD) leva também as decisões de sugestões. Auditoria mascara o texto do consentimento e o motivo de perda.
+- `TRUST_PROXY` virou número de saltos (Hosting → Cloud Run: em geral 2, confirmar no 1º deploy). Site: `no-cache` em tudo menos `/assets`.
+- **Pendente do dono antes de publicar:** rodar `create-first-user` com as 3 empresas (o usuário real está no formato antigo, sem GL12 Consulting) e atualizar `csv-parse` para 7.x à mão — ver `CRM_SEGURANCA.md`.

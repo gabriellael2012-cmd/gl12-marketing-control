@@ -169,7 +169,9 @@ export function installIndexGuard() {
   }
   after(() => {
     const indexes = (JSON.parse(readFileSync(INDEX_FILE, 'utf8')) as { indexes: IndexDef[] }).indexes
-    const missing = [...seen.values()].filter((n) => !coveredBy(n, indexes)).map((n) => n.text)
+    // Só vale índice EXATO: a junção automática de índices ("merge") não é garantida em produção para igualdade +
+    // ordem, então não conta (decisão da revisão de 17/12).
+    const missing = [...seen.values()].filter((n) => coveredBy(n, indexes) !== 'exact').map((n) => `${n.text}${coveredBy(n, indexes) === 'merge' ? '  (só por junção)' : ''}`)
     assert.deepEqual(missing, [], `Consultas sem índice composto em firestore.indexes.json:\n${missing.join('\n')}`)
   })
 }

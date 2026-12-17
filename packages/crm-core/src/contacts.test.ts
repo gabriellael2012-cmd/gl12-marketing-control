@@ -125,15 +125,28 @@ test('histórico: nota, ligação; mais recente primeiro; validação; atendente
 })
 
 test('apagar a pedido do titular (LGPD): só admin; leva o histórico; auditoria não guarda dados pessoais', async () => {
-  const c = (await call(adm, 'POST', '/contacts', novo({ name: 'Zé Apagável', phone: '21987654321', email: 'ze@apagar.com' }))).body
+  const c = (await call(adm, 'POST', '/contacts', novo({ name: 'Zé Apagável', phone: '21987654321', email: 'ze@apagar.com', consent: { given: true, text: 'Aceite sigiloso do Zé (teste)' } }))).body
   await call(adm, 'POST', `/contacts/${c.id}/activities`, { type: 'nota', text: 'conversa sigilosa do Zé' })
-  await call(adm, 'PATCH', `/contacts/${c.id}`, { city: 'Niterói' })
+  assert.equal((await call(adm, 'PATCH', `/contacts/${c.id}`, { city: 'Niterói', consent: { given: true, text: 'Novo aceite sigiloso do Zé (teste)' } })).status, 200)
+  // negócio, tarefa e decisões sobre sugestões ligadas ao contato (e uma de outro contato, que deve ficar)
+  const pipe = (await call(adm, 'POST', '/pipelines', { name: 'Funil LGPD Teste', stages: [{ name: 'Aberta', kind: 'open' }, { name: 'Ganha', kind: 'won' }, { name: 'Perdida', kind: 'lost' }] })).body
+  const deal = (await call(adm, 'POST', '/deals', { contactId: c.id, pipelineId: pipe.id, title: 'Negócio do Zé' })).body
+  assert.equal((await call(adm, 'POST', '/tasks', { title: 'Ligar para o Zé', dueAt: '2026-12-20T12:00:00.000Z', dealId: deal.id })).status, 201)
+  const outro = (await call(adm, 'POST', '/contacts', novo({ name: 'Outro Mantido Teste' }))).body
+  const sug = (key: string, extra: Record<string, string>) => db.collection('crm_suggestions').doc(`c2-a_${key}`).set({ companyId: 'c2-a', key, rule: 'novo_contato', state: 'dismissed', reason: 'motivo do Zé', ...extra })
+  await sug(`novo_contato:${c.id}`, { contactId: c.id })
+  await sug(`negocio_parado:${deal.id}`, { dealId: deal.id })
+  await sug(`novo_contato:${outro.id}`, { contactId: outro.id })
   assert.equal((await call(ges, 'DELETE', `/contacts/${c.id}`)).status, 403)
   assert.equal((await call(adm, 'DELETE', `/contacts/${c.id}`)).status, 204)
   assert.equal((await call(adm, 'GET', `/contacts/${c.id}`)).status, 404)
-  assert.equal((await db.collection('crm_activities').where('contactId', '==', c.id).get()).size, 0)
+  for (const col of ['crm_activities', 'crm_deals', 'crm_tasks', 'crm_suggestions'])
+    assert.equal((await db.collection(col).where('contactId', '==', c.id).get()).size, 0, `${col} sobrou`)
+  for (const col of ['crm_tasks', 'crm_suggestions'])
+    assert.equal((await db.collection(col).where('dealId', '==', deal.id).get()).size, 0, `${col} (pelo negócio) sobrou`)
+  assert.equal((await db.collection('crm_suggestions').doc(`c2-a_novo_contato:${outro.id}`).get()).exists, true, 'sugestão de outro contato não pode sumir')
   const audit = await auditText('c2-a')
-  for (const pii of ['Zé Apagável', '5521987654321', 'ze@apagar.com', 'conversa sigilosa', 'Niterói']) assert.equal(audit.includes(pii), false, `auditoria vazou: ${pii}`)
+  for (const pii of ['Zé Apagável', '5521987654321', 'ze@apagar.com', 'conversa sigilosa', 'Niterói', 'Aceite sigiloso', 'Negócio do Zé', 'Ligar para o Zé', 'motivo do Zé']) assert.equal(audit.includes(pii), false, `auditoria vazou: ${pii}`)
   assert.ok(audit.includes(c.id)) // mas o fato (quem/quando/qual id) fica
 })
 

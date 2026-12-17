@@ -31,6 +31,7 @@ import type {
   InviteInput,
   InvitePreview,
   Member,
+  MemberListItem,
   Page,
   Pipeline,
   PipelineInput,
@@ -260,7 +261,7 @@ export function createCrmClient(config: CrmClientConfig) {
     },
 
     members: {
-      list: () => get<{ items: Member[] }>('/members'),
+      list: () => get<{ items: MemberListItem[] }>('/members'),
       update: (uid: string, input: { role: Role }) => patch<Member>(`/members/${enc(uid)}`, input),
       remove: (uid: string) => del(`/members/${enc(uid)}`),
     },

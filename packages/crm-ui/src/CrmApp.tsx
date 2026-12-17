@@ -8,7 +8,7 @@ import { Button, EmptyState, ErrorState, Field, Input, Skeleton } from './compon
 import { SessionProvider } from './context/CrmContext'
 import { useCrmConfig, useSession } from './context/crm-context'
 import { AppShell, BareLayout } from './layout/AppShell'
-import { inviteCodeFrom } from './lib/invite'
+import { INVALID_INVITE_MESSAGE, inviteCodeFrom } from './lib/invite'
 import { applyAccent } from './lib/theme'
 import { AcceptInviteScreen } from './screens/AcceptInvite'
 import { AuditScreen } from './screens/Audit'
@@ -183,6 +183,10 @@ function NoCompany(): ReactNode {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const c = inviteCodeFrom(code)
+    if (c === null) {
+      setError(INVALID_INVITE_MESSAGE)
+      return
+    }
     if (!c) {
       setError('Cole o código ou o link do convite.')
       return

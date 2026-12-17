@@ -51,10 +51,36 @@ export function securityHeaders(opts: { production: boolean }) {
   }
 }
 
+/**
+ * TRUST_PROXY = quantos proxies (saltos) ficam entre a internet e o servidor, para o limite por IP usar o IP real.
+ * Vazio/0 = nenhum (desenvolvimento). Cloud Run direto: 1. Firebase Hosting → Cloud Run: em geral 2 — confirme no
+ * primeiro deploy com TRUST_PROXY_DEBUG=1 (ver docs/CRM_SEGURANCA.md). Valor inválido impede o servidor de subir.
+ */
+export function parseTrustProxy(v: string | undefined): number {
+  const t = (v ?? '').trim()
+  if (!t) return 0
+  if (!/^[0-5]$/.test(t)) throw new Error(`TRUST_PROXY inválido ("${t}"): use um número de 0 a 5 (saltos de proxy).`)
+  return Number(t)
+}
+
 /** Endurecimento comum aos dois servidores: sem x-powered-by, cabeçalhos de segurança e CORS por lista. */
-export function applyHttpHardening(app: Express, opts: { corsOrigins: readonly string[]; production: boolean; trustProxy?: boolean }) {
+export function applyHttpHardening(app: Express, opts: { corsOrigins: readonly string[]; production: boolean; trustProxy?: number; trustProxyDebug?: boolean; log?: (msg: string) => void }) {
   app.disable('x-powered-by')
-  if (opts.trustProxy) app.set('trust proxy', 1) // atrás de 1 proxy (ex.: Cloud Run) para req.ip correto
+  if (opts.trustProxy) app.set('trust proxy', opts.trustProxy) // número de saltos: req.ip = o endereço antes deles
+  if (opts.trustProxyDebug) {
+    // Diagnóstico do primeiro deploy: diz QUANTOS endereços chegam no X-Forwarded-For (= saltos de proxy, quando o
+    // navegador não manda o cabeçalho). Não registra nenhum IP. Só a primeira requisição; depois desligue.
+    let done = false
+    const log = opts.log ?? ((m: string) => console.info(m))
+    app.use((req, _res, next) => {
+      if (!done) {
+        done = true
+        const xff = String(req.headers['x-forwarded-for'] ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+        log(`[TRUST_PROXY_DEBUG] X-Forwarded-For tem ${xff.length} endereço(s); TRUST_PROXY atual = ${opts.trustProxy ?? 0}; req.ips tem ${req.ips.length}. Use TRUST_PROXY=${xff.length} e desligue o diagnóstico.`)
+      }
+      next()
+    })
+  }
   app.use(securityHeaders({ production: opts.production }))
   app.use(cors(opts.corsOrigins))
 }

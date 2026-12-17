@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import express from 'express'
 import { initFirebaseFromEnv, parseUidList } from './firebase-env.js'
-import { DEV_ORIGINS, applyHttpHardening, parseOrigins, rateLimiter } from './http.js'
+import { DEV_ORIGINS, applyHttpHardening, parseOrigins, parseTrustProxy, rateLimiter } from './http.js'
 
 test('CORS_ORIGINS: padrão só localhost em dev, nada em produção; "*" e origem malformada são recusados', () => {
   assert.deepEqual(parseOrigins(undefined, 'development'), DEV_ORIGINS)
@@ -67,4 +67,33 @@ test('Firebase pelo ambiente: modo emulador exige os dois hosts e projeto demo-*
   const r3 = initFirebaseFromEnv({})
   assert.equal(r3.ok, false)
   assert.deepEqual(parseUidList(' a1, b_2 ,, inválido!, c-3'), ['a1', 'b_2', 'c-3'])
+})
+
+test('TRUST_PROXY: número de saltos (0 a 5); req.ip pega o endereço antes dos proxies; diagnóstico não registra IP', async () => {
+  assert.equal(parseTrustProxy(undefined), 0)
+  assert.equal(parseTrustProxy(''), 0)
+  assert.equal(parseTrustProxy('1'), 1)
+  assert.equal(parseTrustProxy(' 2 '), 2)
+  for (const ruim of ['true', 'sim', '-1', '6', '1.5', '10.0.0.0/8']) assert.throws(() => parseTrustProxy(ruim), /TRUST_PROXY inválido/)
+  const xff = '203.0.113.9, 198.51.100.7' // cliente, 1º proxy (endereços de documentação)
+  const ipWith = async (trustProxy: number, debug?: string[]) => {
+    const app = express()
+    applyHttpHardening(app, { corsOrigins: [], production: false, trustProxy, trustProxyDebug: !!debug, log: (m) => debug?.push(m) })
+    app.get('/ip', (req, res) => { res.json({ ip: req.ip }) })
+    const server = app.listen(0)
+    try {
+      const r = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/ip`, { headers: { 'x-forwarded-for': xff } })
+      return ((await r.json()) as { ip: string }).ip
+    } finally {
+      server.close()
+    }
+  }
+  assert.match(await ipWith(0), /127\.0\.0\.1/) // sem proxy confiável: o endereço da conexão
+  assert.equal(await ipWith(1), '198.51.100.7')
+  assert.equal(await ipWith(2), '203.0.113.9') // Hosting → Cloud Run (2 saltos): o cliente real
+  const logs: string[] = []
+  await ipWith(1, logs)
+  assert.equal(logs.length, 1)
+  assert.match(logs[0], /X-Forwarded-For tem 2 endereço\(s\); TRUST_PROXY atual = 1/)
+  assert.equal(/203\.0\.113\.9|198\.51\.100\.7/.test(logs[0]), false, 'diagnóstico não pode registrar IP')
 })

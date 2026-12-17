@@ -1,6 +1,6 @@
 import express from 'express'
 import { getAppCheck } from 'firebase-admin/app-check'
-import { appCheckGuard, applyHttpHardening, createCrmRouter, createRequireAuth, crmErrorHandler, parseOrigins, parseUidList, type FirebaseFromEnv } from '@gl12/crm-core'
+import { appCheckGuard, applyHttpHardening, createCrmRouter, createRequireAuth, crmErrorHandler, parseOrigins, parseTrustProxy, parseUidList, type FirebaseFromEnv } from '@gl12/crm-core'
 
 /**
  * App HTTP do GL12 Marketing Control + CRM Privado (edição "privado"). Separado do `index.ts` (que só faz o
@@ -9,7 +9,7 @@ import { appCheckGuard, applyHttpHardening, createCrmRouter, createRequireAuth, 
 export function createApp(fb: FirebaseFromEnv, env: NodeJS.ProcessEnv = process.env) {
   const production = env.NODE_ENV === 'production'
   const app = express()
-  applyHttpHardening(app, { corsOrigins: parseOrigins(env.CORS_ORIGINS, env.NODE_ENV), production, trustProxy: env.TRUST_PROXY === '1' })
+  applyHttpHardening(app, { corsOrigins: parseOrigins(env.CORS_ORIGINS, env.NODE_ENV), production, trustProxy: parseTrustProxy(env.TRUST_PROXY), trustProxyDebug: env.TRUST_PROXY_DEBUG === '1' })
 
   app.get('/health', (_req, res) => { res.json({ status: 'ok' }) })
 

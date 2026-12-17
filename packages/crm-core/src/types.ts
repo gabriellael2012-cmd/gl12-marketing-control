@@ -27,7 +27,7 @@ export const AUDIT_COLLECTION = 'crm_audit'
 export const USERS_COLLECTION = 'users'
 
 /** Nome usado na auditoria para coisas que não são documentos crm_* (equipe, exportação, importação). */
-export type AuditTarget = CrmCollection | 'users' | 'crm_exports' | 'crm_imports'
+export type AuditTarget = CrmCollection | 'users' | 'crm_exports' | 'crm_imports' | 'crm_sessions'
 
 export type InternalAuditEntry = {
   companyId: string

@@ -1,4 +1,4 @@
-import type { ContactListQuery, Deal, DealListQuery, Member, TaskScope } from '@gl12/crm-contract'
+import type { ContactListQuery, Deal, DealListQuery, MemberListItem, TaskScope } from '@gl12/crm-contract'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useCompany, useCrmConfig } from '../context/crm-context'
@@ -135,7 +135,7 @@ export function useMembers() {
 export function useMemberName() {
   const { user } = useCrmConfig()
   const members = useMembers()
-  const byUid = useMemo(() => new Map((members.data ?? []).map((m: Member) => [m.uid, m])), [members.data])
+  const byUid = useMemo(() => new Map((members.data ?? []).map((m: MemberListItem) => [m.uid, m])), [members.data])
   return useCallback(
     (uid: string | undefined | null, opts: { you?: boolean } = { you: true }) => {
       if (!uid) return 'Sem responsável'

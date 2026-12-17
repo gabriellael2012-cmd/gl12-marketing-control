@@ -8,6 +8,42 @@ import { presentDeal } from './deals.js'
 
 const DUP_LABEL = { phone: 'telefone', email: 'e-mail', instagram: 'Instagram' } as const
 
+/**
+ * Lista de contatos SEM depender de junção de índices do Firestore: a consulta usa no máximo UM filtro de
+ * igualdade (o mais seletivo) + o prefixo do nome + ordem por nome — sempre coberto por um índice composto exato
+ * (companyId, campo, searchName) de firestore.indexes.json. Os outros filtros são aplicados aqui, em memória,
+ * lendo em lotes até CONTACT_SCAN.max contatos por página (teto de custo; o cursor continua de onde parou).
+ * O teste indices.test.ts monta TODAS as combinações de filtros e confere índice e resultado.
+ */
+export const CONTACT_SCAN = { batch: 200, max: 1000 }
+
+type IndexedFilter = { field: string; op: '==' | 'in' | 'array-contains'; value: unknown }
+export type ContactListPlan = { indexed?: IndexedFilter; prefix?: string; memory: Array<(d: WithId) => boolean> }
+
+export function contactListPlan(p: ContactListQuery, atendenteUid: string | null): ContactListPlan {
+  const cands: Array<IndexedFilter & { test: (d: WithId) => boolean }> = []
+  let prefix: string | undefined
+  const s = (p.q ?? '').trim()
+  // ordem = prioridade (mais seletivo primeiro)
+  if (s) {
+    if (/^[\d\s()+-]{8,}$/.test(s)) { const v = normalizePhone(s); cands.push({ field: 'phone', op: '==', value: v, test: (d) => d.phone === v }) }
+    else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) { const v = s.toLowerCase(); cands.push({ field: 'email', op: '==', value: v, test: (d) => d.email === v }) }
+    else if (s.startsWith('@')) { const v = normalizeInstagram(s); cands.push({ field: 'instagram', op: '==', value: v, test: (d) => d.instagram === v }) }
+    else prefix = normalizeText(s)
+  }
+  if (atendenteUid !== null) { const v = [atendenteUid, NO_OWNER]; cands.push({ field: 'ownerId', op: 'in', value: v, test: (d) => v.includes(d.ownerId as string) }) }
+  else if (p.ownerId !== undefined) { const v = p.ownerId; cands.push({ field: 'ownerId', op: '==', value: v, test: (d) => d.ownerId === v }) }
+  if (p.tag) { const v = normalizeText(p.tag); cands.push({ field: 'tags', op: 'array-contains', value: v, test: (d) => Array.isArray(d.tags) && d.tags.includes(v) }) }
+  if (p.contentSourceId !== undefined) { const v = p.contentSourceId; cands.push({ field: 'contentSourceId', op: '==', value: v, test: (d) => d.contentSourceId === v }) }
+  if (p.channel) { const v = p.channel; cands.push({ field: 'channel', op: '==', value: v, test: (d) => d.channel === v }) }
+  const [first, ...rest] = cands
+  return {
+    ...(first ? { indexed: { field: first.field, op: first.op, value: first.value } } : {}),
+    ...(prefix !== undefined ? { prefix } : {}),
+    memory: rest.map((c) => c.test),
+  }
+}
+
 /** Serviço de contatos: validação + regras de visibilidade do atendente + duplicados + origem por vídeo. */
 export function contactsService(ctx: Ctx) {
   const { repo, actor } = ctx
@@ -80,8 +116,20 @@ export function contactsService(ctx: Ctx) {
       assertRole(actor, 'admin')
       const contact = await repo.load('crm_contacts', id)
       const w = repo.writer()
-      for (const col of ['crm_activities', 'crm_deals', 'crm_tasks'] as const)
-        for (const d of await repo.queryLoaded(col, (q) => q.where('contactId', '==', id))) w.remove(col, d)
+      const removed = new Set<string>()
+      const drop = (col: Parameters<typeof w.remove>[0], d: Parameters<typeof w.remove>[1]) => {
+        if (removed.has(`${col}/${d.ref.id}`)) return
+        removed.add(`${col}/${d.ref.id}`)
+        w.remove(col, d)
+      }
+      const deals = await repo.queryLoaded('crm_deals', (q) => q.where('contactId', '==', id))
+      for (const d of deals) drop('crm_deals', d)
+      // histórico, tarefas e decisões sobre sugestões (que guardam o motivo e o id do contato/negócio)
+      for (const col of ['crm_activities', 'crm_tasks', 'crm_suggestions'] as const) {
+        for (const d of await repo.queryLoaded(col, (q) => q.where('contactId', '==', id))) drop(col, d)
+        for (const deal of deals)
+          for (const d of await repo.queryLoaded(col, (q) => q.where('dealId', '==', deal.ref.id))) drop(col, d)
+      }
       w.remove('crm_contacts', contact)
       await w.commit()
     },
@@ -111,31 +159,45 @@ export function contactsService(ctx: Ctx) {
 
     async list(p: ContactListQuery) {
       const limit = Math.min(Math.max(1, p.limit ?? 50), 100)
-      const rows = await repo.query('crm_contacts', (q0) => {
-        let q: Query = q0
-        if (isAtendente) q = q.where('ownerId', 'in', [actor.uid, NO_OWNER])
-        else if (p.ownerId !== undefined) q = q.where('ownerId', '==', p.ownerId)
-        if (p.channel) q = q.where('channel', '==', p.channel)
-        if (p.contentSourceId !== undefined) q = q.where('contentSourceId', '==', p.contentSourceId)
-        if (p.tag) q = q.where('tags', 'array-contains', normalizeText(p.tag))
-        const s = (p.q ?? '').trim()
-        if (s) {
-          if (/^[\d\s()+-]{8,}$/.test(s)) q = q.where('phone', '==', normalizePhone(s))
-          else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) q = q.where('email', '==', s.toLowerCase())
-          else if (s.startsWith('@')) q = q.where('instagram', '==', normalizeInstagram(s))
-          else { const n = normalizeText(s); q = q.where('searchName', '>=', n).where('searchName', '<', n + '\uf8ff') }
+      const plan = contactListPlan(p, isAtendente ? actor.uid : null)
+      let cursor: [string, string] | null = null
+      if (p.after) {
+        const sep = p.after.lastIndexOf('|')
+        if (sep < 0) throw new CrmError(400, 'Cursor inválido.')
+        cursor = [p.after.slice(0, sep), p.after.slice(sep + 1)]
+      }
+      // Sem filtro em memória, um lote basta (limit + 1). Com filtro em memória, lê em lotes até encher a página
+      // ou chegar ao teto de leitura; nesse caso devolve o que achou e um cursor para continuar de onde parou.
+      const batch = plan.memory.length ? CONTACT_SCAN.batch : limit + 1
+      const found: WithId[] = []
+      let scanned = 0
+      let lastScanned: WithId | null = null
+      let exhausted = false
+      while (found.length <= limit && (!plan.memory.length || scanned < CONTACT_SCAN.max)) {
+        const after = cursor
+        const rows = await repo.query('crm_contacts', (q0) => {
+          let q: Query = q0
+          if (plan.indexed) q = q.where(plan.indexed.field, plan.indexed.op, plan.indexed.value)
+          if (plan.prefix !== undefined) q = q.where('searchName', '>=', plan.prefix).where('searchName', '<', plan.prefix + '\uf8ff')
+          q = q.orderBy('searchName').orderBy('__name__')
+          if (after) q = q.startAfter(after[0], after[1])
+          return q.limit(batch)
+        })
+        for (const r of rows) {
+          scanned++
+          lastScanned = r
+          if (plan.memory.every((m) => m(r))) found.push(r)
+          if (found.length > limit) break
         }
-        q = q.orderBy('searchName').orderBy('__name__')
-        if (p.after) {
-          const sep = p.after.lastIndexOf('|')
-          if (sep < 0) throw new CrmError(400, 'Cursor inválido.')
-          q = q.startAfter(p.after.slice(0, sep), p.after.slice(sep + 1))
-        }
-        return q.limit(limit + 1)
-      })
-      const page = rows.slice(0, limit)
+        if (rows.length < batch) { exhausted = true; break }
+        if (lastScanned) cursor = [String(lastScanned.searchName ?? ''), lastScanned.id]
+      }
+      const page = found.slice(0, limit)
       const last = page[page.length - 1]
-      return { items: page, next: rows.length > limit && last ? `${last.searchName}|${last.id}` : null }
+      let next: string | null = null
+      if (found.length > limit && last) next = `${last.searchName}|${last.id}`
+      else if (!exhausted && lastScanned && found.length <= limit) next = `${lastScanned.searchName}|${lastScanned.id}` // teto de leitura: continua depois
+      return { items: page, next }
     },
 
     async addActivity(contactId: string, body: unknown): Promise<WithId> {

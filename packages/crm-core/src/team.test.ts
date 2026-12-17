@@ -90,9 +90,16 @@ test('configurações: todos leem; só admin altera; validação (hex, https, n�
 })
 
 test('equipe: listar; mudar papel e remover só admin; nunca deixa a empresa sem admin; formato antigo migra', async () => {
-  const m = (await at1('GET', '/members')).body.items
+  const m = (await ges('GET', '/members')).body.items
   assert.deepEqual(m.map((x: { uid: string }) => x.uid).sort(), ['adm', 'at1', 'ges'])
   assert.equal(m.find((x: { uid: string }) => x.uid === 'ges').role, 'gestor')
+  assert.equal(m.find((x: { uid: string }) => x.uid === 'at1').email, 'at1@teste.invalid')
+  // atendente: só uid + nome (sem e-mail nem papel)
+  const doAtendente = await at1('GET', '/members')
+  assert.equal(doAtendente.status, 200)
+  assert.deepEqual(doAtendente.body.items.map((x: object) => Object.keys(x).sort()), [['displayName', 'uid'], ['displayName', 'uid'], ['displayName', 'uid']])
+  assert.equal(JSON.stringify(doAtendente.body).includes('@teste.invalid'), false)
+  assert.deepEqual(doAtendente.body.items.find((x: { uid: string }) => x.uid === 'ges'), { uid: 'ges', displayName: 'ges Teste' })
   assert.equal((await ges('PATCH', '/members/at1', { role: 'gestor' })).status, 403)
   assert.equal((await adm('PATCH', '/members/at1', { role: 'dono' })).status, 400)
   assert.equal((await adm('PATCH', '/members/fulano', { role: 'gestor' })).status, 404)
@@ -156,6 +163,24 @@ test('convites: só admin; código forte; duplicado/membro → 409; aceitar exig
   // auditoria não guarda e-mail nem código do convite
   const audit = await auditText('e-a')
   for (const s of ['novo@teste.invalid', inv.body.code, r2.code]) assert.equal(audit.includes(s), false, `auditoria vazou: ${s}`)
+})
+
+test('convite aceito ao mesmo tempo (vários cliques e duas contas com o mesmo e-mail): só um vence', async () => {
+  const inv = (await adm('POST', '/members/invite', { email: 'simultaneo@teste.invalid', role: 'atendente' })).body
+  const token = (uid: string) => tokenFor(uid, { email: 'simultaneo@teste.invalid' })
+  const tentativas = ['sim1', 'sim2', 'sim1', 'sim2', 'sim1', 'sim2']
+  const res = await Promise.all(tentativas.map((uid) => uni.call(token(uid), 'POST', `/invites/${inv.code}/accept`)))
+  const ok = res.map((r, i) => [r.status, tentativas[i]] as const).filter(([st]) => st === 200)
+  assert.equal(ok.length, 1, `respostas: ${res.map((r) => r.status).join(',')}`)
+  for (const r of res) assert.ok([200, 409, 410].includes(r.status), `status inesperado ${r.status}: ${JSON.stringify(r.body)}`)
+  const vencedor = ok[0][1]
+  const perdedor = vencedor === 'sim1' ? 'sim2' : 'sim1'
+  const convite = (await db.collection('crm_invites').doc(inv.id).get()).data()!
+  assert.equal(convite.acceptedBy, vencedor)
+  assert.equal((await db.collection('users').doc(vencedor).get()).data()!.companyRoles['e-a'], 'atendente')
+  assert.equal((await db.collection('users').doc(perdedor).get()).data()?.companyRoles?.['e-a'], undefined)
+  const linhas = (await db.collection('crm_audit').where('companyId', '==', 'e-a').get()).docs.map((d) => d.data()).filter((a) => a.docId === inv.id && a.action === 'update')
+  assert.equal(linhas.length, 1, 'uma única linha de aceite na auditoria')
 })
 
 test('auditoria (admin): paginada, mais recente primeiro; gestor 403; outra empresa não aparece', async () => {

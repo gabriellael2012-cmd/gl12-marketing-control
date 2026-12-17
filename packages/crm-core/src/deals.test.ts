@@ -88,6 +88,8 @@ test('mudar de etapa: status espelha a etapa; perdido exige motivo; gera ativida
   assert.ok(acts.some((a: { text: string }) => a.text.includes('Novo contato → Proposta enviada')))
   const audit = (await db.collection('crm_audit').where('docId', '==', d.id).get()).docs.map((x) => x.data())
   assert.ok(audit.filter((e) => e.action === 'update').length >= 3)
+  assert.equal(JSON.stringify(audit).includes('Preço'), false, 'motivo da perda é texto livre: não vai para a auditoria')
+  assert.ok(JSON.stringify(audit).includes('"lostReason":"[dado pessoal]"'))
   // PATCH comum não muda etapa
   assert.equal((await adm('PATCH', `/deals/${d.id}`, { stageId: pipe.stages[0].id })).status, 400)
 })
@@ -176,4 +178,35 @@ test('apagar negócio: só admin; leva as tarefas dele', async () => {
   assert.equal((await adm('GET', `/deals/${d.id}`)).status, 404)
   assert.equal((await db.collection('crm_tasks').doc(t.id).get()).exists, false)
   assert.equal((await admB('DELETE', `/deals/${d.id}`)).status, 404)
+})
+
+test('remover etapa e mover negócio para ela ao mesmo tempo: nunca sobra negócio em etapa que não existe', async () => {
+  const base = [{ name: 'Entrada', kind: 'open' }, { name: 'Ganho', kind: 'won' }, { name: 'Perda', kind: 'lost' }]
+  const p = (await adm('POST', '/pipelines', { name: 'Funil Corrida Teste', stages: [...base, { name: 'Alvo', kind: 'open' }] })).body
+  const deal = (await adm('POST', '/deals', { contactId: maria.id, pipelineId: p.id, title: 'Corrida Teste' })).body
+  const entrada = p.stages[0].id
+  const resultados = new Set<string>()
+  let current = p
+  for (let i = 0; i < 6; i++) {
+    const alvo = current.stages.find((s: { name: string }) => s.name === 'Alvo').id
+    const semAlvo = current.stages.filter((s: { id: string }) => s.id !== alvo).map(({ id, name, kind }: { id: string; name: string; kind: string }) => ({ id, name, kind }))
+    const [rem, mov] = await Promise.all([
+      adm('PUT', `/pipelines/${p.id}`, { name: current.name, stages: semAlvo }),
+      adm('PATCH', `/deals/${deal.id}/stage`, { stageId: alvo }),
+    ])
+    resultados.add(`${rem.status}/${mov.status}`)
+    // exatamente uma das duas vence
+    assert.ok((rem.status === 200 && [400, 409].includes(mov.status)) || (mov.status === 200 && rem.status === 409), `remover ${rem.status} ${JSON.stringify(rem.body)} / mover ${mov.status} ${JSON.stringify(mov.body)}`)
+    const funil = (await adm('GET', '/pipelines')).body.items.find((x: { id: string }) => x.id === p.id)
+    const negocio = (await adm('GET', `/deals/${deal.id}`)).body
+    assert.ok(funil.stages.some((s: { id: string }) => s.id === negocio.stageId), 'negócio ficou numa etapa que não existe mais')
+    // volta ao estado inicial: negócio na Entrada e etapa Alvo existindo
+    if (negocio.stageId !== entrada) assert.equal((await adm('PATCH', `/deals/${deal.id}/stage`, { stageId: entrada })).status, 200)
+    if (!funil.stages.some((s: { name: string }) => s.name === 'Alvo')) {
+      const r = await adm('PUT', `/pipelines/${p.id}`, { name: funil.name, stages: [...funil.stages.map(({ id, name, kind }: { id: string; name: string; kind: string }) => ({ id, name, kind })), { name: 'Alvo', kind: 'open' }] })
+      assert.equal(r.status, 200, JSON.stringify(r.body))
+      current = r.body
+    } else current = funil
+  }
+  assert.ok(resultados.size >= 1)
 })

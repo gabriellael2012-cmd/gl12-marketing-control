@@ -77,7 +77,8 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | `EMAIL_VERIFICATION_EXEMPT_UIDS` | as duas | uids isentos de e-mail confirmado (decisão do dono: só ele). Vazio = ninguém. Para todos os outros, **toda rota** exige `email_verified` no token (403 `code: 'email_not_verified'`) — inclusive no emulador |
 | `RECENT_LOGIN_MAX_AGE_SEC` | as duas | login recente exigido nas ações sensíveis (padrão 600 s; aceita só 1–600, ou seja, só deixa mais rígido) |
 | `APP_CHECK_ENFORCE` | as duas | `true` exige `X-Firebase-AppCheck` válido em `/api` (padrão desligado) |
-| `TRUST_PROXY` | as duas | `1` atrás de proxy (Cloud Run), para o limite por IP usar o IP real |
+| `TRUST_PROXY` | as duas | quantos proxies ficam na frente (0 a 5; vazio = 0), para o limite por IP usar o IP real. Cloud Run direto: `1`; Hosting → Cloud Run: em geral `2` (confirmar no 1º deploy, ver `docs/CRM_SEGURANCA.md`). Valor inválido impede o servidor de subir |
+| `TRUST_PROXY_DEBUG` | as duas | `1` registra UMA vez quantos endereços chegam no `X-Forwarded-For` (sem registrar IP), para acertar o `TRUST_PROXY`; depois apagar |
 
 ## 4. Coleções (Firestore; todas com `companyId`, exceto `users`)
 
@@ -93,17 +94,31 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | `crm_tasks` | tarefas (`dueAt`, `status`, `doneAt`, `suggestionKey`) |
 | `crm_suggestions/{sha256(companyId+chave)}` | decisões da próxima melhor ação (accepted/snoozed/dismissed, `until`, `taskId`) |
 | `crm_invites` | convites (código de 192 bits, expira em 7 dias, revogado/aceito) |
-| `crm_audit` | auditoria só-inserção: quem, quando, coleção, id, antes/depois **com dados pessoais mascarados** (`[dado pessoal]`; código de convite `[segredo]`) |
+| `crm_audit` | auditoria só-inserção: quem, quando, coleção, id, antes/depois **com dados pessoais mascarados** (`[dado pessoal]`, inclusive campos aninhados como `consent.text` e textos livres como `lostReason`; código de convite `[segredo]`). Também registra "sair de todos os aparelhos" (`crm_sessions`, uma linha por empresa da pessoa) |
 | `users/{uid}` | `companyRoles: { [companyId]: papel }` + `companyIds` (em sincronia, para listar membros) + e-mail/nome. O formato antigo (`companyIds` + `role` único) continua aceito e é migrado na primeira escrita |
 
 ## 5. Índices compostos
 
 Todos em `packages/crm-core/firebase/firestore.indexes.json` (24). **Cada arquivo de teste registra todas as
-consultas que faz e, no fim, confere que cada consulta que precisa de índice composto está coberta pelo
+consultas que faz e, no fim, confere que cada consulta que precisa de índice composto tem um índice EXATO no
 arquivo** (`installIndexGuard` em `src/test/helpers.ts`) — o emulador não exige índice, a produção exige.
-Regras usadas na checagem: só igualdades → índices automáticos; igualdade + ordem/desigualdade → índice composto
-(ou junção de índices com o mesmo sufixo, que o Firestore faz sozinho); soma (`sum`) inclui o campo somado.
-A lista de negócios usa só igualdades (ordem pelo id), então nenhuma combinação de filtros exige índice novo.
+Regras usadas na checagem: só igualdades → índices automáticos; igualdade + ordem/desigualdade → índice composto;
+soma (`sum`) inclui o campo somado. A junção automática de índices **não conta** (revisão de 17/12): ela não é
+garantida em produção para igualdade + ordem.
+
+**Lista de contatos (decisão da revisão de 17/12).** Em vez de criar um índice para cada combinação de filtros
+(dono × canal × etiqueta × origem × busca, com 2 papéis, daria dezenas de índices), a consulta usa **no máximo
+um filtro no Firestore**, sempre com a ordem por nome (`searchName`, e o id para desempatar), e aplica os demais
+filtros **em memória** (`contactListPlan` em `contacts.ts`). Prioridade do filtro que vai ao Firestore: busca
+exata (telefone, e-mail ou @) → dono (no atendente, `ownerId in [ele, '']`) → etiqueta → origem → canal; a busca
+por nome (prefixo) vai sempre ao Firestore como intervalo em `searchName`. Assim bastam os 8 índices
+`companyId + <campo> + searchName` que já existem. Com filtro em memória, cada página lê em lotes de 200 e para
+em no máximo **1000 documentos lidos por página** (`CONTACT_SCAN`); se o teto chegar antes de completar a página,
+a resposta traz o que achou e um `next` que continua do ponto em que parou (nada é perdido nem repetido; a tela
+só mostra "carregar mais"). O teste `src/indices.test.ts` monta **todas** as combinações de filtros para admin e
+atendente (360 consultas de contatos), confere que cada uma usa índice exato e devolve exatamente o resultado
+esperado, testa a paginação com lotes e teto pequenos, e faz o mesmo levantamento para negócios (só igualdades,
+ordem pelo id: nenhum índice composto), tarefas (todos os escopos × dono × contato), sugestões e painel.
 
 ## 6. Decisões
 
@@ -141,7 +156,14 @@ A lista de negócios usa só igualdades (ordem pelo id), então nenhuma combina�
 - **Importação (v1.2)**: cada linha da prévia traz `status` (`valid`/`duplicate`/`invalid`); `ok: true` também em
   duplicado (a linha é válida, mas nunca é gravada: com `skipDuplicates` é pulada, sem ele vira erro).
 - **Último admin**: mudar papel/remover que deixaria a empresa sem admin → 409 (em transação).
-- **Apagar contato (LGPD)**: só admin; leva atividades, negócios e tarefas; exportação (admin/gestor) fica
+- **Equipe (v1.4)**: `GET /members` devolve o membro completo para admin/gestor; para o atendente, só `uid` e
+  nome (sem e-mail nem papel). `POST /members/invite` exige login recente.
+- **Funil × negócio (v1.4)**: editar o funil (contar negócios nas etapas removidas e gravar) e criar/mover
+  negócio (conferir a etapa no funil e gravar) rodam em transações que leem o mesmo funil (`repo.transaction`):
+  se as duas coisas acontecem ao mesmo tempo, uma delas é repetida com o estado novo e nunca sobra negócio numa
+  etapa que não existe mais (teste "remover etapa e mover negócio para ela ao mesmo tempo").
+- **Apagar contato (LGPD)**: só admin; leva atividades, negócios, tarefas e as decisões sobre sugestões
+  (`crm_suggestions`) do contato e dos negócios dele; exportação (admin/gestor) fica
   registrada na auditoria (`crm_exports`, sem dados pessoais).
 - **Importação**: `;` ou `,` (o que aparecer mais no cabeçalho fora de aspas), BOM, aspas; até 2 MB e 2000
   linhas; `row` = número da linha no arquivo (cabeçalho = 1); a confirmação revalida tudo e audita (`crm_imports`).
@@ -152,8 +174,9 @@ A lista de negócios usa só igualdades (ordem pelo id), então nenhuma combina�
 
 ## 7. Limites conhecidos
 
-- Busca por nome é por **início** do nome; combinações de 3+ filtros na lista de contatos dependem da junção
-  automática de índices do Firestore — se a produção pedir um índice extra, o erro traz o link para criá-lo.
+- Busca por nome é por **início** do nome. Na lista de contatos, com filtros combinados, cada página lê no máximo
+  1000 contatos (o resto continua pelo `next`); em empresas muito grandes uma combinação rara pode trazer páginas
+  com poucos itens.
 - Limite de requisições é por instância (com várias instâncias, cada uma conta separado).
 - Painel: considera até 20 funis e 200 origens de conteúdo; faz ~3 agregações por origem e 2 por etapa.
 - Próxima melhor ação: até 50 itens por regra/etapa e 100 sugestões devolvidas; calculada na hora (sem fila).

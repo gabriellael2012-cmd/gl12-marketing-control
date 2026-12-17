@@ -1,4 +1,4 @@
-import { AggregateField, FieldValue, type DocumentReference, type Firestore, type Query, type Timestamp, type WriteBatch } from 'firebase-admin/firestore'
+import { AggregateField, FieldValue, type DocumentReference, type Firestore, type Precondition, type Query, type Timestamp, type Transaction } from 'firebase-admin/firestore'
 import { assertCan } from './permissions.js'
 import {
   AUDIT_COLLECTION,
@@ -23,9 +23,9 @@ const PROTECTED = ['companyId', 'createdAt', 'createdBy', 'updatedAt', 'id']
  */
 export const PII_MASK = '[dado pessoal]'
 const PII: Partial<Record<AuditTarget, string[]>> = {
-  crm_contacts: ['name', 'searchName', 'phone', 'email', 'instagram', 'companyName', 'jobTitle', 'city'],
+  crm_contacts: ['name', 'searchName', 'phone', 'email', 'instagram', 'companyName', 'jobTitle', 'city', 'consent.text'],
   crm_activities: ['text'],
-  crm_deals: ['contactName', 'title', 'productInterest'],
+  crm_deals: ['contactName', 'title', 'productInterest', 'lostReason'],
   crm_tasks: ['title'],
   crm_invites: ['email', 'acceptedEmail'],
   crm_suggestions: ['reason'],
@@ -33,11 +33,25 @@ const PII: Partial<Record<AuditTarget, string[]>> = {
 }
 const SECRET: Partial<Record<AuditTarget, string[]>> = { crm_invites: ['code'] }
 
+/** Campo pode ser de primeiro nível ("email") ou aninhado ("consent.text"); vale também a chave já achatada. */
+function maskPath(out: Doc, path: string, mask: string, skipEmpty: boolean) {
+  const hide = (o: Doc, k: string) => { if (k in o && !(skipEmpty && (o[k] === '' || o[k] === undefined))) o[k] = mask }
+  hide(out, path)
+  const [head, ...rest] = path.split('.')
+  if (!rest.length) return
+  const inner = out[head]
+  if (inner && typeof inner === 'object' && !Array.isArray(inner)) {
+    const copy: Doc = { ...(inner as Doc) }
+    maskPath(copy, rest.join('.'), mask, skipEmpty)
+    out[head] = copy
+  }
+}
+
 export function maskForAudit(collection: AuditTarget, d: Doc | null): Doc | null {
   if (!d) return d
   const out: Doc = { ...d }
-  for (const k of PII[collection] ?? []) if (k in out && out[k] !== '' && out[k] !== undefined) out[k] = PII_MASK
-  for (const k of SECRET[collection] ?? []) if (k in out) out[k] = '[segredo]'
+  for (const k of PII[collection] ?? []) maskPath(out, k, PII_MASK, true)
+  for (const k of SECRET[collection] ?? []) maskPath(out, k, '[segredo]', false)
   return out
 }
 
@@ -72,7 +86,19 @@ export function mapFirestoreError(e: unknown): never {
 }
 
 type Loaded = { ref: DocumentReference; data: Doc; updateTime?: Timestamp }
-type Op = (b: WriteBatch) => void
+/** O que um lote (WriteBatch) e uma transação têm em comum: as escritas do Writer valem para os dois. */
+type Sink = {
+  create(ref: DocumentReference, data: Doc): unknown
+  update(ref: DocumentReference, data: Doc, precondition?: Precondition): unknown
+  delete(ref: DocumentReference): unknown
+}
+type Op = (b: Sink) => void
+/** Leituras dentro de uma transação (`repo.transaction`): escopadas pela empresa, como as de fora. */
+export type TxRepo = {
+  load(collection: CrmCollection, id: string): Promise<Loaded>
+  count(collection: CrmCollection, build: (q: Query) => Query): Promise<number>
+  writer(): Writer
+}
 /** Lote de escritas: cada operação de dados vai junto com a sua linha de auditoria. */
 export type Writer = ReturnType<ReturnType<typeof crmRepo>['writer']>
 
@@ -150,6 +176,13 @@ export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new
         ops.push((b) => { b.create(auditRef(), audit({ action, collection: target, docId, before, after })) })
         writes += 1
       },
+      /** Põe as escritas numa transação (tudo ou nada; limite do Firestore: 500 escritas). */
+      applyTo(tx: Transaction) {
+        if (writes > 500) throw new CrmError(409, 'Operação grande demais para uma única transação.')
+        for (const op of ops) op(tx as unknown as Sink)
+        ops.length = 0
+        writes = 0
+      },
       /** Grava tudo. Até ~450 escritas é atômico (um batch); acima disso, é dividido em batches sequenciais. */
       async commit() {
         const chunks: Op[][] = [[]]
@@ -162,7 +195,7 @@ export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new
         for (const chunk of chunks) {
           if (!chunk.length) continue
           const b = db.batch()
-          for (const op of chunk) op(b)
+          for (const op of chunk) op(b as unknown as Sink)
           await b.commit().catch(mapFirestoreError)
         }
         ops.length = 0
@@ -208,6 +241,37 @@ export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new
       const after = w.update(collection, loaded, patch, opts)
       await w.commit()
       return after
+    },
+
+    /**
+     * Transação: as leituras feitas por `t.load`/`t.count` e as escritas dos writers de `t.writer()` valem juntas
+     * (o Firestore repete a função se algum documento lido mudar antes de gravar). A função pode rodar mais de uma vez.
+     */
+    async transaction<T>(fn: (t: TxRepo) => Promise<T>): Promise<T> {
+      return db.runTransaction(async (tx) => {
+        const writers: Writer[] = []
+        const t: TxRepo = {
+          async load(collection, id) {
+            if (typeof id !== 'string' || !id || id.length > 200 || id.includes('/')) throw notFound()
+            const ref = db.collection(collection).doc(id)
+            const snap = await tx.get(ref)
+            if (!snap.exists || snap.data()?.companyId !== companyId) throw notFound()
+            return { ref, data: snap.data() as Doc, updateTime: snap.updateTime }
+          },
+          async count(collection, build) {
+            assertCan(actor, collection, 'read')
+            return (await tx.get(build(scoped(collection)).count())).data().count
+          },
+          writer() {
+            const w = writer()
+            writers.push(w)
+            return w
+          },
+        }
+        const out = await fn(t)
+        for (const w of writers) w.applyTo(tx)
+        return out
+      }).catch((e: unknown) => (e instanceof CrmError ? Promise.reject(e) : mapFirestoreError(e)))
     },
 
     async remove(collection: string, id: string) {

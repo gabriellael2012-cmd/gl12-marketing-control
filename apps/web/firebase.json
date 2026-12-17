@@ -56,6 +56,10 @@
           {
             "key": "Cross-Origin-Resource-Policy",
             "value": "same-site"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       },
@@ -69,20 +73,11 @@
         ]
       },
       {
-        "source": "**/*.html",
+        "source": "/api/**",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/tema.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
+            "value": "no-store"
           }
         ]
       }

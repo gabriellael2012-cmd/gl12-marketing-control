@@ -13,6 +13,20 @@ describe('Usuário sem empresa', () => {
     expect(inviteCodeFrom('https://exemplo.test/crm/convite/CONVITE-TESTE-2?x=1')).toBe('CONVITE-TESTE-2')
     expect(inviteCodeFrom('http://localhost:5174/convite/ABC%20D')).toBe('ABC D')
     expect(inviteCodeFrom('')).toBe('')
+    // "%" solto: decodeURIComponent lançaria URIError; aqui vira null (a tela mostra "Código de convite inválido")
+    expect(inviteCodeFrom('http://localhost/crm/convite/ABC%')).toBeNull()
+    expect(inviteCodeFrom('100%')).toBeNull()
+    expect(inviteCodeFrom('%E0%A4%A')).toBeNull()
+  })
+
+  it('código com "%" solto: mostra "Código de convite inválido" e não chama a API', async () => {
+    const user = userEvent.setup()
+    const { calls } = renderCrm({ routes: { ...baseRoutes('admin', []), 'GET /session': session([]) }, path: '/crm' })
+    expect(await screen.findByText('Você ainda não faz parte de nenhuma empresa')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Código ou link do convite'), 'http://localhost/crm/convite/ABC%')
+    await user.click(screen.getByRole('button', { name: 'Usar convite' }))
+    expect(await screen.findByText('Código de convite inválido.')).toBeInTheDocument()
+    expect(calls.filter((c) => c.path.startsWith('/invites'))).toHaveLength(0)
   })
 
   it('explica a situação e leva o código colado para a tela de aceitar convite', async () => {

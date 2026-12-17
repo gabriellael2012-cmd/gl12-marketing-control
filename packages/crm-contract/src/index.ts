@@ -354,6 +354,10 @@ export type CompanySettings = {
 export type CompanySettingsPatch = Partial<CompanySettings>
 
 export type Member = { uid: string; email: string | null; displayName: string | null; role: Role; joinedAt?: ISODate }
+/** v1.4 — o que o ATENDENTE recebe em GET /members: só uid e nome (sem e-mail nem papel). */
+export type MemberSummary = { uid: string; displayName: string | null }
+/** v1.4 — item de GET /members: Member completo para admin/gestor; MemberSummary (sem os demais campos) para atendente. */
+export type MemberListItem = MemberSummary & Partial<Omit<Member, 'uid' | 'displayName'>>
 /** POST /members/invite — gera um código/link de convite para COPIAR (o sistema não envia e-mail). Válido 7 dias. */
 export type InviteInput = { email: string; role: Role }
 export type Invite = ServerFields & { email: string; role: Role; code: string; expiresAt: ISODate; acceptedBy?: string; acceptedAt?: ISODate; revoked?: boolean }
@@ -427,7 +431,7 @@ export type AuditEntry = {
   v1.3 — regras gerais: toda rota autenticada exige e-mail confirmado (403 code 'email_not_verified', menos os uids
   isentos); as rotas marcadas "login recente" exigem token com auth_time de até 10 min (403 code 'reauth_required'):
   DELETE /contacts/:id, GET /contacts/:id/export, PATCH e DELETE /members/:uid, PATCH /settings com branding (universal),
-  POST /platform/companies, POST /session/revoke. Essas rotas também têm limite próprio de tentativas (429).
+  POST /platform/companies, POST /session/revoke e (v1.4) POST /members/invite. Essas rotas também têm limite próprio de tentativas (429).
   GET    /contacts                        → Page<Contact>              (ContactListQuery)
   POST   /contacts                        → 201 Contact | 409 ApiError{duplicateOf}
   GET    /contacts/:id                    → Contact
@@ -459,11 +463,11 @@ export type AuditEntry = {
   GET    /dashboard                       → Dashboard
   GET    /settings                        → CompanySettings
   PATCH  /settings                        → CompanySettings (admin)
-  GET    /members                         → { items: Member[] }
+  GET    /members                         → { items: MemberListItem[] } (admin/gestor: Member; v1.4 atendente: só uid + nome)
   PATCH  /members/:uid                    → Member (admin; não pode rebaixar o último admin)
   DELETE /members/:uid                    → 204 (admin; não pode remover o último admin)
   GET    /invites                         → { items: Invite[] } (admin)
-  POST   /members/invite                  → 201 Invite (admin)
+  POST   /members/invite                  → 201 Invite (admin; v1.4 login recente)
   DELETE /invites/:id                     → 204 (admin; revoga)
   GET    /invites/:code                   → InvitePreview (v1.2; qualquer usuário logado; não exige empresa)
   POST   /invites/:code/accept            → InviteAcceptResponse (qualquer usuário logado; não exige empresa)
@@ -482,3 +486,6 @@ export type AuditEntry = {
 // 2026-12-17  v1.3 (segurança, só aditivo) — ApiError.code? (+ ApiErrorCode: email_not_verified, reauth_required,
 //             app_check_required); POST /session/revoke → 204; regras de e-mail confirmado e login recente
 //             documentadas no mapa de rotas; InviteBlocker 'email_not_verified' fica só por compatibilidade.
+// 2026-12-17  v1.4 (revisão) — POST /members/invite exige login recente; POST /session/revoke passa a exigir de fato
+//             (já estava documentado) e gera auditoria (collection 'crm_sessions'); GET /members devolve
+//             MemberListItem (atendente: só uid + nome, sem e-mail); + tipos MemberSummary e MemberListItem.
