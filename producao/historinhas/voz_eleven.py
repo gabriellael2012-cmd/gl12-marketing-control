@@ -14,14 +14,17 @@ VOZES={
  'hpaulo':{'pf_dora':('eleven',MARCOS),'pm_alex':('eleven',PAULO)},
  'msite':{'pm_alex':('eleven',PAULO)},
  'medicao':{'pm_alex':('eleven',PAULO)},
+ 'adcons':{'pm_alex':('eleven',MARCOS)},
+ 'adstud':{'pm_alex':('eleven',PAULO)},
+ 'adsurg':{'pm_alex':('eleven',PAULO)},
 }
 SR=24000
 
-def eleven(texto,vid):
+def eleven(texto,vid,model='eleven_multilingual_v2'):
     req=urllib.request.Request(
         f'https://api.elevenlabs.io/v1/text-to-speech/{vid}/with-timestamps?output_format=pcm_24000',
-        data=json.dumps({'text':texto,'model_id':'eleven_multilingual_v2','language_code':'pt',
-          'voice_settings':{'stability':0.5,'similarity_boost':0.75}}).encode(),
+        data=json.dumps({'text':texto,'model_id':model,'language_code':'pt',
+          'voice_settings':({'stability':0.5} if model=='eleven_v3' else {'stability':0.5,'similarity_boost':0.75})}).encode(),
         headers={'xi-api-key':'proxy-injected','Content-Type':'application/json'})  # chave real vem do proxy
     with urllib.request.urlopen(req,timeout=90) as r: j=json.load(r)
     x=np.frombuffer(base64.b64decode(j['audio_base64']),'<i2').astype(np.float32)/32768
@@ -50,10 +53,17 @@ def prop(words,dur):
 for KEY in sys.argv[1:]:
     D=defs3.S3[KEY]; d=SP+f'story/{KEY}_eleven'; os.makedirs(d+'/aud',exist_ok=True)
     t=0.25; out=[]
+    # ONLY=3,4 regera só essas falas e reaproveita o áudio já aprovado das outras
+    only={int(n) for n in os.environ.get('ONLY','').split(',') if n}
+    old=json.load(open(d+'/timeline.json'))['lines'] if only and os.path.exists(d+'/timeline.json') else None
     for i,(txt,spoken,v) in enumerate(D['lines']):
+        if old and i not in only:
+            x,_=sf.read(f'{d}/aud/s{i:02d}.wav',dtype='float32'); dur=len(x)/SR
+            out.append({**old[i],'start':round(t,3)}); print(KEY,i,'reaproveitada',txt,flush=True)
+            t+=dur+D.get('gaps',{}).get(i,D['gap']); continue
         sp=(spoken or txt).replace('GL Doze','GL Doze'); disp=txt.split(); eng=VOZES[KEY][v]
         if eng[0]=='eleven':
-            x,ws=eleven(sp,eng[1]); tm=[(a,b) for a,b in ws] if len(ws)==len(disp) else None
+            x,ws=eleven(sp,eng[1],D.get('model','eleven_multilingual_v2')); tm=[(a,b) for a,b in ws] if len(ws)==len(disp) else None
         else:
             x=kokoro(sp,eng[1],D['speed']); tm=None
             if eng[2]: x=sosfilt(butter(4,[250,5000],'bandpass',fs=SR,output='sos'),x).astype(np.float32)*1.4

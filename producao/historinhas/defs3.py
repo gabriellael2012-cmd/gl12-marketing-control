@@ -59,3 +59,29 @@ S3['medicao']=dict(speed=1.0,marca='studios',gap=0.5,gaps={0:0.7,1:0.8,3:0.8,5:0
  ('Os primeiros segundos decidem se a pessoa fica.',None,M),
  ('Corrige os três, e o mesmo vídeo parece outro.',None,M),
  ('Segue a GL12 Studios e comenta EDIÇÃO.','Segue a GL Doze Studios. E comenta edição.',M)])
+
+# Anúncios de 17/12 no estilo "app/fintech" (referência enviada pelo usuário) — voz ElevenLabs v3 (a mais natural)
+S3['adcons']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.35,gaps={1:0.55,4:0.45,5:0.5},lines=[
+ ('Você atende bem, seu cliente gosta, seu orçamento sai rápido.',None,M),
+ ('Então por que tanta venda some no meio do caminho?',None,M),
+ ('Quem cuida da empresa o dia inteiro não consegue lembrar de cada retorno.',None,M),
+ ('No CRM da GL12 Consulting, você vê tudo num lugar só: quem chamou, em que etapa está e qual é o próximo passo.','No CRM da GL Doze Consulting, você vê tudo num lugar só: quem chamou, em que etapa está e qual é o próximo passo.',M),
+ ('E quando alguém fica parado, o sistema te avisa.',None,M),
+ ('Agora você já sabe o que fazer.',None,M),
+ ('Segue a GL12 Consulting e chama a gente no direct.','Segue a GL Doze Consulting e chama a gente no direct.',M)])
+S3['adstud']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.35,gaps={1:0.55,4:0.45,5:0.5},lines=[
+ ('Seu trabalho é bom, seus clientes indicam, seu Instagram tem movimento.',None,M),
+ ('Então por que quem te procura no Google não te encontra?',None,M),
+ ('Quem vive correndo atrás de cliente não tem tempo de montar site.',None,M),
+ ('Com a GL12 Studios, seu site mostra o que você faz, as fotos do seu trabalho e um botão direto pro seu WhatsApp.','Com a GL Doze Studios, seu site mostra o que você faz, as fotos do seu trabalho e um botão direto pro seu WhatsApp.',M),
+ ('E abre rápido no celular, que é onde seu cliente está.',None,M),
+ ('Agora você já sabe o que fazer.',None,M),
+ ('Segue a GL12 Studios e comenta SITE.','Segue a GL Doze Studios e comenta site.',M)])
+S3['adsurg']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.35,gaps={1:0.55,4:0.45,5:0.5},lines=[
+ ('Sua sala é bonita, seu sofá é confortável, sua casa recebe bem.',None,M),
+ ('Então por que sempre falta lugar quando a visita chega?',None,M),
+ ('Cadeira extra ocupa espaço e não combina com nada.',None,M),
+ ('O Puff Comfy da SurgiLar é revestido em Corano, aguenta até cento e sessenta quilos e vai pra onde você precisar.','O Puff Cômfi da Surgilar é revestido em Corano, aguenta até cento e sessenta quilos e vai pra onde você precisar.',M),
+ ('Na sala, na varanda ou no quarto, ele fica bonito em qualquer canto.',None,M),
+ ('Agora você já sabe o que fazer.',None,M),
+ ('Chama a SurgiLar no direct.','Chama a Surgilar no direct.',M)])
