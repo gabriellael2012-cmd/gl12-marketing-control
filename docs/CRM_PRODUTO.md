@@ -61,6 +61,17 @@ busca, filtros) · Contato (dados, linha do tempo, negócios, tarefas, "abrir no
 conteúdo, motivos de perda, equipe e convites, marca na universal) · Auditoria (admin) · Universal:
 administração da plataforma (criar empresa) e aceitar convite.
 
+## Decisões do usuário (17/12/2026)
+
+1. **Atendente vê o painel** (por enquanto), só com os números dele e os sem dono.
+2. **E-mail verificado é exigido para aceitar convite**, para todos, **menos o dono** (exceção por lista de uids em variável de ambiente).
+3. **Etapas e prazos dos funis:** propostos por agentes especialistas (um por marca, em `docs/crm-funis/`); ficam como SUGESTÃO até o dono aprovar. É a única pendência com o dono.
+4. **Mensagens mais humanas:** a skill MIT `humanizer` foi adicionada em `.claude/skills/humanizer/` (com notas de uso em pt-BR) e deve ser usada em todo texto de mensagem e de interface.
+5. **Etapa de proposta** reconhecida pelo nome ("proposta" ou "orçamento"): aprovado.
+6. **"Universal" = base para criar CRMs de clientes.** Não é um produto literal "para todo mundo": é o modelo a partir do qual a GL12 monta CRMs sob medida para cada cliente (o dono está treinando o processo para fazer vários). Tudo que é de marca/negócio fica em configuração, nunca no código. Ver `docs/PLAYBOOK_NOVO_CRM.md`.
+
+**Logos oficiais** (enviados em 17/12): `assets/marca/gl12-studios-logo.png`, `assets/marca/gl12-consulting-logo.png`, `assets/marca/surgilar-logo.png`. Substituem os logos provisórios desenhados em `producao/remotion/src/Logos.tsx`.
+
 ## Status
 
 - 17/12/2026: estrutura criada, contrato escrito (`packages/crm-contract`), agentes BACK e FRONT iniciados.
