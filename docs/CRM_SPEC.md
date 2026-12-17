@@ -1,6 +1,6 @@
 # CRM_SPEC.md — Módulo F: CRM
 
-Status: **desenho para aprovação (16/12/2026). Nenhum código foi escrito.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
+Status: **desenho aprovado (16/12/2026). Fase 1 (base) implementada e testada em 17/12/2026; fases 2–7 ainda não iniciadas.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
 
 Regras que valem aqui (de `CLAUDE.md` e `SECURITY_AND_APPROVAL_RULES.md`): nenhum lead/cliente fictício para "encher" o sistema; nenhuma mensagem automática; tudo escopado por empresa no backend; toda ação relevante gera auditoria.
 
@@ -67,7 +67,7 @@ Guardamos só o necessário; campo de **origem** e de **consentimento** obrigat�
 O núcleo não tem nada de marca fixo: funis, etapas, etiquetas, campos extras, cores e logo são **configuração por empresa**. Para um cliente (ex.: loja de material de construção), cria-se uma empresa nova com funil próprio (ex.: Pedido recebido → Separação → Conferência → Entrega), seguindo a regra de que especificidade de negócio é dado, não código. Pendente: **modelo de entrega e cobrança** (uma instalação por cliente ou multiempresa compartilhada) — decisão sua.
 
 ## 9. Fases (uma por vez, com teste e sua aprovação entre elas)
-1. **Base:** esquema das coleções, regras do Firestore, permissões, auditoria, testes do isolamento entre empresas (rodando nos **emuladores do Firebase**, sem credencial real).
+1. **Base (FEITA em 17/12 — aguardando sua aprovação para a fase 2):** esquema das coleções, regras do Firestore, permissões, auditoria, testes do isolamento entre empresas (rodando nos **emuladores do Firebase**, sem credencial real).
 2. **Contatos:** cadastro, busca, etiquetas, histórico, **origem por vídeo**.
 3. **Funil:** pipelines, kanban, mudança de etapa com auditoria.
 4. **Tarefas e lembretes:** tela "hoje" e atrasadas, **próxima melhor ação (v1 por regras)**.
@@ -90,3 +90,12 @@ Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exi
 - Autorização para a v2 da próxima melhor ação com IA (envia dados do contato à Claude API) — não assumida.
 - Credenciais do Firebase para testar de verdade (só quando chegarmos nessa etapa; hoje usamos emulador).
 - Modelo de entrega/cobrança para os clientes da Consulting.
+
+## 12. Fase 1 — o que existe hoje (17/12/2026)
+- Código em `apps/api/src/crm/`: `types.ts` (coleções, papéis, erro), `permissions.ts` (matriz de papéis e `resolveCompany`), `repo.ts` (repositório escopado por empresa; toda escrita grava `companyId` do usuário autenticado e uma linha em `crm_audit` no mesmo *batch*; documento de outra empresa responde 404).
+- `apps/api/firestore.rules`: nega qualquer acesso direto de cliente (navegador/app) a todas as coleções; o CRM só é acessado pelo backend (Admin SDK). **Não foi publicado** (publicar exige sua autorização).
+- `apps/api/firebase.json`: configuração do emulador. Sem credencial real.
+- **Testes (17, todos passando):** `cd apps/api && npm test` (sobe o emulador do Firestore, roda os testes e desliga). Cobrem: companyId vem do usuário e não do cliente; empresa B não lê/edita/apaga dado da A; listagem só da própria empresa; papéis (atendente/gestor não apagam, só admin edita funis); coleções inválidas e `crm_audit` recusadas; auditoria com quem/quando/antes/depois; ação negada não deixa rastro; regras do Firestore negam anônimo e logado.
+- Verificação extra: com a checagem de empresa desligada de propósito, o teste de isolamento falhou (os testes de fato pegam o erro).
+- Nota técnica: o emulador exige Java; usamos `firebase-tools` 15 porque a 16 pede Java 25 e o ambiente tem Java 21.
+- **Ainda não há rotas HTTP do CRM** (`/api/crm/...`): entram a partir da fase 2.

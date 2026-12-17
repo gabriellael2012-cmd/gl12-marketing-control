@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Regras do Firestore — Módulo F (CRM).
+// O CRM é acessado SOMENTE pelo backend (Admin SDK, que ignora estas regras e aplica
+// RBAC + escopo por empresa em src/crm). Portanto nenhum cliente (navegador/app)
+// lê ou grava as coleções crm_* diretamente: isso fecha qualquer atalho que
+// pulasse a checagem de empresa/papel do backend.
+// Tudo que não está listado aqui já é negado por padrão pelo Firestore.
+// ATENÇÃO: este arquivo ainda NÃO foi publicado (deploy exige autorização expressa).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{doc=**} {
+      allow read, write: if false;
+    }
+  }
+}
