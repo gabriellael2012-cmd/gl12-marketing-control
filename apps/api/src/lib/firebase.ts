@@ -1,35 +1,17 @@
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
-import { getFirestore } from 'firebase-admin/firestore'
-
-const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
+import { initFirebaseFromEnv } from '@gl12/crm-core'
 
 /**
- * Aceita tanto o JSON bruto quanto a mesma string em base64. Base64 é mais
- * fácil de colar em campos de variável de ambiente que só aceitam uma linha
- * (sem quebra de linha, aspas ou chaves) — gerado com:
- * [Convert]::ToBase64String([IO.File]::ReadAllBytes("caminho\do\arquivo.json"))
+ * Firebase Admin do CRM Privado / Marketing Control.
+ *  - Emulador: FIRESTORE_EMULATOR_HOST + FIREBASE_AUTH_EMULATOR_HOST + projeto "demo-*" (GCLOUD_PROJECT ou
+ *    FIREBASE_PROJECT_ID) → inicializa SEM credencial (initializeApp({ projectId })); nunca usa conta real.
+ *  - Real: FIREBASE_SERVICE_ACCOUNT (JSON ou base64 do JSON), só como segredo do ambiente.
+ * A lógica fica em @gl12/crm-core (initFirebaseFromEnv) e é a mesma do CRM Universal.
  */
-function parseServiceAccount(value: string) {
-  const trimmed = value.trim()
-  const json = trimmed.startsWith('{') ? trimmed : Buffer.from(trimmed, 'base64').toString('utf8')
-  return JSON.parse(json)
-}
+const fb = initFirebaseFromEnv()
+if (!fb.ok) console.error(`Firebase Admin não configurado: ${fb.reason}`)
+else if (fb.mode === 'emulator') console.log(`Firebase Admin em modo EMULADOR (projeto ${fb.projectId}).`)
 
-let initialized = false
-
-if (rawServiceAccount && getApps().length === 0) {
-  try {
-    const serviceAccount = parseServiceAccount(rawServiceAccount)
-    initializeApp({ credential: cert(serviceAccount) })
-    initialized = true
-  } catch (error) {
-    console.error('FIREBASE_SERVICE_ACCOUNT inválido — confira o JSON (ou base64 do JSON) da conta de serviço.', error)
-  }
-} else if (getApps().length > 0) {
-  initialized = true
-}
-
-export const isFirebaseAdminConfigured = initialized
-export const auth = initialized ? getAuth() : undefined
-export const db = initialized ? getFirestore() : undefined
+export const firebase = fb
+export const isFirebaseAdminConfigured = fb.ok
+export const auth = fb.ok ? fb.auth : undefined
+export const db = fb.ok ? fb.db : undefined

@@ -1,39 +1,24 @@
-// Fase 2 — contatos, histórico e origem por vídeo, pela API HTTP (Express) no emulador do Firestore.
+// Contatos, histórico e origem por vídeo, pela API HTTP (Express) no emulador do Firestore.
 import assert from 'node:assert/strict'
-import type { AddressInfo } from 'node:net'
-import { after, before, test } from 'node:test'
-import express from 'express'
-import { getApps, initializeApp } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
-import { crmRouter } from './routes.js'
+import { before, test } from 'node:test'
+import { auditText, db, installIndexGuard, seedUser, startTestServer, tokenFor, wipeEmulator } from './test/helpers.js'
 
-assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Rode com o emulador: npm test (nunca contra o Firestore real).')
-if (getApps().length === 0) initializeApp({ projectId: 'demo-gl12' })
-const db = getFirestore()
-
-type U = { uid: string; email: null; companyIds: string[]; role: string }
-const U = (uid: string, companyIds: string[], role: string): U => ({ uid, email: null, companyIds, role })
-const adm = U('adm', ['c2-a'], 'admin'), ges = U('ges', ['c2-a'], 'gestor'), at1 = U('at1', ['c2-a'], 'atendente'), at2 = U('at2', ['c2-a'], 'atendente'), admB = U('admB', ['c2-b'], 'admin')
-
+installIndexGuard()
+type U = string
+const adm = 'adm', ges = 'ges', at1 = 'at1', at2 = 'at2', admB = 'admB'
+let call: (u: U, method: string, path: string, body?: unknown, headers?: Record<string, string>) => Promise<{ status: number; body: any }> // eslint-disable-line @typescript-eslint/no-explicit-any
 let base = ''
-let server: ReturnType<typeof express.application.listen>
+const tokenOf = (u: U) => tokenFor(u)
 before(async () => {
-  const app = express()
-  app.use(express.json())
-  app.use((req, _res, next) => { req.user = JSON.parse(String(req.headers['x-test-user'])); next() }) // no lugar do requireAuth (que valida token Firebase)
-  app.use('/api/crm', crmRouter(db))
-  server = app.listen(0)
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/crm`
-  for (const c of ['crm_contacts', 'crm_activities', 'crm_content_sources', 'crm_audit'])
-    for (const d of (await db.collection(c).where('companyId', 'in', ['c2-a', 'c2-b']).get()).docs) await d.ref.delete()
+  await wipeEmulator()
+  await seedUser(adm, { 'c2-a': 'admin' }); await seedUser(ges, { 'c2-a': 'gestor' })
+  await seedUser(at1, { 'c2-a': 'atendente' }); await seedUser(at2, { 'c2-a': 'atendente' })
+  await seedUser(admB, { 'c2-b': 'admin' })
+  const s = await startTestServer({ edition: 'universal' })
+  base = s.base
+  call = (u, method, path, body, headers = {}) => s.call(tokenFor(u), method, path, body, headers)
 })
-after(() => { server?.close() })
 
-async function call(u: U, method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
-  const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json', 'x-test-user': JSON.stringify(u), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) })
-  const text = await r.text()
-  return { status: r.status, body: text ? JSON.parse(text) : null }
-}
 const consent = { given: true, text: 'Aceitou receber contato pelo WhatsApp (teste)' }
 const novo = (o: Record<string, unknown> = {}) => ({ name: 'Maria Teste', channel: 'instagram', consent, ...o })
 
@@ -147,12 +132,13 @@ test('apagar a pedido do titular (LGPD): só admin; leva o histórico; auditoria
   assert.equal((await call(adm, 'DELETE', `/contacts/${c.id}`)).status, 204)
   assert.equal((await call(adm, 'GET', `/contacts/${c.id}`)).status, 404)
   assert.equal((await db.collection('crm_activities').where('contactId', '==', c.id).get()).size, 0)
-  const audit = JSON.stringify((await db.collection('crm_audit').where('companyId', '==', 'c2-a').get()).docs.map((d) => d.data()))
+  const audit = await auditText('c2-a')
   for (const pii of ['Zé Apagável', '5521987654321', 'ze@apagar.com', 'conversa sigilosa', 'Niterói']) assert.equal(audit.includes(pii), false, `auditoria vazou: ${pii}`)
   assert.ok(audit.includes(c.id)) // mas o fato (quem/quando/qual id) fica
 })
 
 test('entrada ruim: JSON inválido → 400; erro não vaza detalhes', async () => {
-  const r = await fetch(base + '/contacts', { method: 'POST', headers: { 'content-type': 'application/json', 'x-test-user': JSON.stringify(adm) }, body: '{ruim' })
+  const r = await fetch(base + '/contacts', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${tokenOf(adm)}` }, body: '{ruim' })
   assert.equal(r.status, 400)
+  assert.deepEqual(await r.json(), { error: 'JSON inválido.' })
 })

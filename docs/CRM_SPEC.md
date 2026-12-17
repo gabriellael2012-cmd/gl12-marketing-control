@@ -1,6 +1,6 @@
 # CRM_SPEC.md — Módulo F: CRM
 
-Status: **desenho aprovado (16/12/2026). Fase 1 (base) e fase 2 (contatos) implementadas e testadas em 17/12/2026; fases 3–7 ainda não iniciadas.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
+Status: **desenho aprovado (16/12/2026). Fases 1 e 2 implementadas em 17/12/2026; backend das fases 3–6 e da edição universal implementado e testado no emulador em 17/12/2026 (ver §14 e `docs/CRM_BACKEND.md`); telas com o agente FRONT.** Decisões do usuário em 16/12: o CRM nasce **interno** (GL12 Studios, GL12 Consulting, SurgiLar) e depois será adaptado como **produto da GL12 Consulting** para os clientes dela. Primeiro desenho, depois código.
 
 Regras que valem aqui (de `CLAUDE.md` e `SECURITY_AND_APPROVAL_RULES.md`): nenhum lead/cliente fictício para "encher" o sistema; nenhuma mensagem automática; tudo escopado por empresa no backend; toda ação relevante gera auditoria.
 
@@ -69,10 +69,10 @@ O núcleo não tem nada de marca fixo: funis, etapas, etiquetas, campos extras, 
 ## 9. Fases (uma por vez, com teste e sua aprovação entre elas)
 1. **Base (FEITA em 17/12 — aguardando sua aprovação para a fase 2):** esquema das coleções, regras do Firestore, permissões, auditoria, testes do isolamento entre empresas (rodando nos **emuladores do Firebase**, sem credencial real).
 2. **Contatos (FEITA em 17/12 — aguardando sua aprovação para a fase 3):** cadastro, busca, etiquetas, histórico, **origem por vídeo**.
-3. **Funil:** pipelines, kanban, mudança de etapa com auditoria.
-4. **Tarefas e lembretes:** tela "hoje" e atrasadas, **próxima melhor ação (v1 por regras)**.
-5. **Importar CSV** com prévia e duplicados.
-6. **Painel e configurações.**
+3. **Funil (backend FEITO em 17/12):** pipelines, mudança de etapa com auditoria (kanban: agente FRONT).
+4. **Tarefas e lembretes (backend FEITO em 17/12):** escopos hoje/atrasadas, **próxima melhor ação (v1 por regras)**.
+5. **Importar CSV (backend FEITO em 17/12)** com prévia e duplicados.
+6. **Painel e configurações (backend FEITO em 17/12)**, equipe e convites, LGPD (exportar/apagar), auditoria.
 7. Depois: integrações (D) e adaptação white-label.
 
 Cada fase termina com testes automatizados, uma checagem manual e um resumo em português; só avanço quando você aprovar.
@@ -92,6 +92,8 @@ Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exi
 - Modelo de entrega/cobrança para os clientes da Consulting.
 
 ## 12. Fase 1 — o que existe hoje (17/12/2026)
+> Histórico. Ainda em 17/12 o código foi movido para `packages/crm-core` e os arquivos do Firebase para `packages/crm-core/firebase` (ver §14 e `docs/CRM_BACKEND.md`).
+
 - Código em `apps/api/src/crm/`: `types.ts` (coleções, papéis, erro), `permissions.ts` (matriz de papéis e `resolveCompany`), `repo.ts` (repositório escopado por empresa; toda escrita grava `companyId` do usuário autenticado e uma linha em `crm_audit` no mesmo *batch*; documento de outra empresa responde 404).
 - `apps/api/firestore.rules`: nega qualquer acesso direto de cliente (navegador/app) a todas as coleções; o CRM só é acessado pelo backend (Admin SDK). **Não foi publicado** (publicar exige sua autorização).
 - `apps/api/firebase.json`: configuração do emulador. Sem credencial real.
@@ -112,3 +114,23 @@ Já baixei `atomic-crm` (licença MIT, permite reutilizar) e `twenty` (AGPL, exi
 - **LGPD:** apagar contato é só admin, leva o histórico junto, e a auditoria **não guarda dados pessoais** (nome, telefone, e-mail, Instagram, cidade, texto das atividades ficam como "[dado pessoal]"); guarda quem/quando/qual id e campos não pessoais.
 - **Testes:** `cd apps/api && npm test` → 27 passando (inclui os da fase 1). Erros plantados de propósito (atendente vendo tudo, auditoria com dado pessoal) foram detectados.
 - **Limites conhecidos:** a busca por nome é por início do nome (o Firestore não busca "no meio"); a busca por texto livre mais ampla ficaria para depois. Nenhuma tela ainda (só API).
+
+## 14. Fases 3–6 + edição universal — backend (17/12/2026)
+Decisão do usuário em 17/12: dois CRMs (privado e universal) sobre o mesmo núcleo (`docs/CRM_PRODUTO.md`).
+- **Código movido** de `apps/api/src/crm` para `packages/crm-core` (`createCrmRouter({ db, auth, edition })`).
+  `apps/api` monta a edição `privado`; `apps/crm-universal-api` monta a `universal`. Tipos da API vêm de
+  `@gl12/crm-contract` (mudanças só aditivas: `Pipeline.suggested?`, `Dashboard.valuesHidden?`, `TaskListQuery`).
+- **Papéis por empresa** (`users/{uid}.companyRoles`), com compatibilidade com o formato antigo.
+- **Rotas do contrato completas:** sessão, contatos (+ exportar/apagar LGPD, importação CSV), origens, funis,
+  negócios, tarefas, próxima melhor ação, painel, configurações, equipe, convites, auditoria e (universal)
+  criação de empresa com modelo de funil (`vendas`, `servicos`, `pedidos`, `vazio`).
+- **Privado:** `npm run seed:privado` cria as 3 empresas e um funil SUGERIDO para cada (etapas da §2,
+  `suggested: true`), sem nenhum contato/negócio. Marcas fixas: Studios `#2F6BFF`, Consulting `#E8322F`, SurgiLar `#B8892D`.
+- **Firebase:** regras e índices únicos para as duas edições em `packages/crm-core/firebase` (projetos Firebase
+  diferentes). Regras continuam negando todo acesso direto do cliente. **Nada publicado.**
+- **Testes:** `cd apps/api && PATH=$PWD/node_modules/.bin:$PWD/../../node_modules/.bin:$PATH npm test` →
+  74 passando (núcleo, servidor privado com token REAL do emulador de Auth, servidor universal, regras).
+  Cada arquivo confere que as consultas feitas têm índice em `firestore.indexes.json`.
+- **Ainda pendente de confirmação do usuário:** etapas reais e prazos por etapa; textos de mensagem; se o
+  atendente deve ver o painel; exigência de e-mail verificado nos convites; modelo de entrega/cobrança da universal.
+

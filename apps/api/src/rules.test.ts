@@ -1,4 +1,4 @@
-// Testa o arquivo firestore.rules: nenhum cliente (nem logado, nem da mesma empresa) acessa crm_* direto.
+// Testa as regras do Firestore do CRM (arquivo único das duas edições, em packages/crm-core/firebase): nenhum cliente acessa nada direto.
 import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { assertFails, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
@@ -10,7 +10,7 @@ before(async () => {
   if (!host) throw new Error('Rode com o emulador: npm test')
   env = await initializeTestEnvironment({
     projectId: 'demo-gl12-rules',
-    firestore: { host, port: Number(port), rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8') },
+    firestore: { host, port: Number(port), rules: readFileSync(new URL('../../../packages/crm-core/firebase/firestore.rules', import.meta.url), 'utf8') },
   })
   await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), 'crm_contacts/c1'), { companyId: 'empresa-a', name: 'x' })
@@ -20,7 +20,7 @@ before(async () => {
 after(async () => { await env?.cleanup() })
 
 for (const [nome, ctx] of [['anônimo', () => env.unauthenticatedContext()], ['logado da mesma empresa', () => env.authenticatedContext('u1', { companyId: 'empresa-a' })]] as const) {
-  for (const col of ['crm_contacts/c1', 'crm_audit/a1', 'crm_deals/d1']) {
+  for (const col of ['crm_contacts/c1', 'crm_audit/a1', 'crm_deals/d1', 'users/u1']) {
     test(`${nome} não lê nem grava ${col}`, async () => {
       const db = ctx().firestore()
       await assertFails(getDoc(doc(db, col)))

@@ -178,6 +178,8 @@ export type Pipeline = ServerFields & {
   /** Ordem = ordem das colunas. Precisa ter ao menos 1 'open', 1 'won' e 1 'lost'. */
   stages: Stage[]
   isDefault: boolean
+  /** true = funil criado automaticamente como SUGESTÃO (seed da privada / modelo da universal); vira false ao ser editado. */
+  suggested?: boolean
 }
 /** POST /pipelines e PUT /pipelines/:id (só admin). Etapa removida que ainda tem negócios → 409. */
 export type PipelineInput = { name: string; stages: Array<Omit<Stage, 'id'> & { id?: Id }>; isDefault?: boolean }
@@ -237,6 +239,12 @@ export type TaskInput = { title: string; dueAt: ISODate; ownerId?: string; conta
 export type TaskPatch = Partial<TaskInput> & { status?: TaskStatus }
 /** GET /tasks?scope=… — 'today' = vence hoje (fuso America/Sao_Paulo); 'overdue' = abertas vencidas. */
 export type TaskScope = 'today' | 'overdue' | 'upcoming' | 'done' | 'all'
+/**
+ * GET /tasks — filtros (query string). Escopos não se sobrepõem: 'overdue' = abertas com vencimento antes de agora;
+ * 'today' = abertas que ainda vencem hoje; 'upcoming' = abertas de amanhã em diante; 'done' = concluídas; 'all' = todas.
+ * `contactId`/`dealId`: tarefas de um contato/negócio (tela do contato).
+ */
+export type TaskListQuery = { scope?: TaskScope; ownerId?: string; contactId?: Id; dealId?: Id }
 
 /* ============================== próxima melhor ação ============================== */
 
@@ -299,6 +307,8 @@ export type Dashboard = {
   bySource: Array<{ contentSourceId: string; name: string; contacts: number; wonDeals: number; wonValueCents: number }>
   byChannel: Array<{ channel: Channel; contacts: number }>
   generatedAt: ISODate
+  /** true quando os valores estão ocultos para quem pediu (atendente + empresa esconde valores): os campos *ValueCents/valueCents vêm 0. */
+  valuesHidden?: boolean
 }
 
 /* ============================== configurações e equipe ============================== */
@@ -388,3 +398,5 @@ export type AuditEntry = {
 
 /* ============================== changelog ============================== */
 // 2026-12-17  v1 — contrato inicial (fases 1–2 já implementadas + fases 3–6 e edição universal).
+// 2026-12-17  v1.1 (agente BACK, só aditivo) — Pipeline.suggested?; Dashboard.valuesHidden?; tipo TaskListQuery
+//             (GET /tasks aceita contactId/dealId e documenta os escopos sem sobreposição).

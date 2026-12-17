@@ -14,5 +14,14 @@
     "typescript": "^7.0.2",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "emulators": "firebase -c ../../packages/crm-core/firebase/firebase.universal.json emulators:start --only firestore,auth --project demo-crm-universal",
+    "dev:emulador": "firebase -c ../../packages/crm-core/firebase/firebase.universal.json emulators:exec --only firestore,auth --project demo-crm-universal \"tsx watch src/index.ts\"",
+    "test": "firebase -c ../../packages/crm-core/firebase/firebase.universal.json emulators:exec --only firestore,auth --project demo-crm-universal \"tsx --test --test-concurrency=1 src/*.test.ts ../../packages/crm-core/src/*.test.ts\"",
+    "emulador:usuario": "tsx ../../packages/crm-core/scripts/emulador-usuario.ts"
   }
 }

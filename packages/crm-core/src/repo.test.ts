@@ -1,27 +1,21 @@
-// Testes de isolamento entre empresas — rodam no EMULADOR do Firestore (sem credencial real).
+// Repositório escopado por empresa — roda no EMULADOR do Firestore (sem credencial real).
 import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
-import { getApps, initializeApp } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
 import { crmRepo } from './repo.js'
-import { CrmError } from './types.js'
+import { db, installIndexGuard, wipeEmulator } from './test/helpers.js'
+import { CrmError, type Actor, type Role } from './types.js'
 
-assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Rode com o emulador: npm test (nunca contra o Firestore real).')
-if (getApps().length === 0) initializeApp({ projectId: 'demo-gl12' })
-const db = getFirestore()
-
-const mk = (uid: string, companyIds: string[], role: string) => ({ uid, email: null, companyIds, role })
-const adminA = mk('adminA', ['empresa-a'], 'admin')
-const adminB = mk('adminB', ['empresa-b'], 'admin')
-const gestorA = mk('gestorA', ['empresa-a'], 'gestor')
-const atendA = mk('atendA', ['empresa-a'], 'atendente')
+installIndexGuard()
+const mk = (uid: string, companyId: string, role: Role): Actor => ({ uid, companyId, role })
+const adminA = mk('adminA', 'empresa-a', 'admin')
+const adminB = mk('adminB', 'empresa-b', 'admin')
+const gestorA = mk('gestorA', 'empresa-a', 'gestor')
+const atendA = mk('atendA', 'empresa-a', 'atendente')
 const status = (n: number) => (e: unknown) => e instanceof CrmError && e.status === n
 
-before(async () => {
-  for (const c of ['crm_contacts', 'crm_audit']) for (const d of (await db.collection(c).get()).docs) await d.ref.delete()
-})
+before(wipeEmulator)
 
-test('create grava o companyId do usuário e ignora o que o cliente mandar', async () => {
+test('create grava o companyId do ator e ignora o que o cliente mandar', async () => {
   const c = await crmRepo(db, adminA).create('crm_contacts', { name: 'Fulano (teste)', companyId: 'empresa-b', createdBy: 'outro' })
   assert.equal(c.companyId, 'empresa-a')
   assert.equal(c.createdBy, 'adminA')
@@ -37,15 +31,12 @@ test('empresa B não lê, não edita e não apaga documento da empresa A (404, s
   assert.equal((await db.collection('crm_contacts').doc(c.id).get()).data()?.name, 'Só da A')
 })
 
-test('list devolve só a empresa do usuário', async () => {
+test('list, query e count devolvem só a empresa do ator', async () => {
   await crmRepo(db, adminB).create('crm_contacts', { name: 'Só da B' })
   const lista = await crmRepo(db, adminA).list('crm_contacts')
   assert.ok(lista.length > 0)
   assert.ok(lista.every((d) => d.companyId === 'empresa-a'))
-})
-
-test('empresa pedida que não é do usuário → 403', async () => {
-  assert.throws(() => crmRepo(db, adminA, 'empresa-b'), status(403))
+  assert.equal(await crmRepo(db, adminB).count('crm_contacts'), 1)
 })
 
 test('papéis: atendente e gestor não apagam; coleção inválida e crm_audit são recusadas', async () => {
@@ -60,11 +51,11 @@ test('papéis: atendente e gestor não apagam; coleção inválida e crm_audit s
 
 test('auditoria: create/update/delete registram quem, quando, antes e depois', async () => {
   const t = new Date('2026-12-17T10:00:00Z')
-  const r = crmRepo(db, adminA, undefined, () => t)
+  const r = crmRepo(db, adminA, () => t)
   const c = await r.create('crm_contacts', { name: 'Audit', stage: 'novo' })
   await r.update('crm_contacts', c.id, { stage: 'proposta' })
   await r.remove('crm_contacts', c.id)
-  const log = (await r.listAudit(500)).filter((e) => e.docId === c.id)
+  const log = (await r.listAudit({ limit: 200 })).items.filter((e) => e.docId === c.id)
   assert.deepEqual(log.map((e) => e.action).sort(), ['create', 'delete', 'update'])
   const up = log.find((e) => e.action === 'update')!
   assert.equal(up.actorUid, 'adminA')
@@ -79,7 +70,7 @@ test('auditoria: só admin lê e só da própria empresa; ação negada não dei
   const antes = (await db.collection('crm_audit').get()).size
   await assert.rejects(crmRepo(db, atendA).remove('crm_contacts', 'qualquer'), status(403))
   assert.equal((await db.collection('crm_audit').get()).size, antes)
-  assert.ok((await crmRepo(db, adminB).listAudit(500)).every((e) => e.companyId === 'empresa-b'))
+  assert.ok((await crmRepo(db, adminB).listAudit({ limit: 200 })).items.every((e) => e.companyId === 'empresa-b'))
 })
 
 test('campos protegidos não são alterados por update do cliente', async () => {
@@ -88,4 +79,16 @@ test('campos protegidos não são alterados por update do cliente', async () => 
   assert.equal(u.companyId, 'empresa-a')
   assert.equal(u.createdBy, 'adminA')
   assert.equal(u.name, 'Novo')
+})
+
+test('concorrência: atualizar com uma leitura antiga → 409 (não sobrescreve a mudança de outra pessoa)', async () => {
+  const r = crmRepo(db, adminA)
+  const c = await r.create('crm_contacts', { name: 'Concorrente' })
+  const stale = await r.load('crm_contacts', c.id)
+  await new Promise((res) => setTimeout(res, 5))
+  await r.update('crm_contacts', c.id, { city: 'primeira' })
+  const w = r.writer()
+  w.update('crm_contacts', stale, { city: 'segunda' })
+  await assert.rejects(w.commit(), status(409))
+  assert.equal((await db.collection('crm_contacts').doc(c.id).get()).data()?.city, 'primeira')
 })

@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Regras do Firestore do CRM (valem para as DUAS edições: privado e universal, cada uma no seu projeto).
+// O CRM é acessado SOMENTE pelos servidores (Admin SDK, que ignora estas regras e aplica RBAC + escopo por
+// empresa em @gl12/crm-core). Portanto nenhum cliente (navegador/app) lê ou grava NADA diretamente:
+// crm_*, crm_audit, users — tudo negado. Isso fecha qualquer atalho que pulasse a checagem do backend.
+// ATENÇÃO: este arquivo ainda NÃO foi publicado (deploy exige autorização expressa do usuário).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

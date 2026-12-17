@@ -47,7 +47,7 @@ function parseArgs() {
   const role = args.role
   const companyIds = args.companies?.split(',').map((c) => c.trim()).filter(Boolean)
 
-  if (!email || !role || !companyIds?.length) {
+  if (!email || !role || !companyIds?.length || !['admin', 'gestor', 'atendente'].includes(role)) {
     console.error('Uso: tsx scripts/create-first-user.ts --email=foo@bar.com --role=admin --companies=gl12-studios,surgilar')
     process.exit(1)
   }
@@ -66,11 +66,12 @@ async function main() {
   const existing = await auth.getUserByEmail(email).catch(() => null)
   const user = existing ?? (await auth.createUser({ email, emailVerified: false, disabled: false }))
 
+  // Formato novo: papel POR EMPRESA (companyRoles); companyIds fica em sincronia para a listagem de membros.
   await db.collection('users').doc(user.uid).set(
     {
-      email,
-      role,
-      companyIds,
+      email: email.toLowerCase(),
+      companyRoles: Object.fromEntries(companyIds.map((c) => [c, role])),
+      companyIds: [...companyIds].sort(),
       createdAt: new Date().toISOString(),
     },
     { merge: true },
@@ -79,7 +80,7 @@ async function main() {
   const resetLink = await auth.generatePasswordResetLink(email)
 
   console.log(`Usuário ${existing ? 'já existia' : 'criado'}: uid=${user.uid}`)
-  console.log(`Documento users/${user.uid} gravado com role="${role}" e companyIds=${JSON.stringify(companyIds)}.`)
+  console.log(`Documento users/${user.uid} gravado com o papel "${role}" em ${JSON.stringify(companyIds)}.`)
   console.log('Link para o usuário definir a própria senha (uso único, não compartilhe com terceiros):')
   console.log(resetLink)
 }

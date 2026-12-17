@@ -6,17 +6,22 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "firebase emulators:exec --only firestore --project demo-gl12 \"tsx --test --test-concurrency=1 src/crm/*.test.ts\""
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "seed:privado": "tsx scripts/seed-privado.ts",
+    "emulators": "firebase -c ../../packages/crm-core/firebase/firebase.privado.json emulators:start --only firestore,auth --project demo-gl12",
+    "dev:emulador": "firebase -c ../../packages/crm-core/firebase/firebase.privado.json emulators:exec --only firestore,auth --project demo-gl12 \"tsx scripts/seed-privado.ts && tsx watch src/index.ts\"",
+    "test": "firebase -c ../../packages/crm-core/firebase/firebase.privado.json emulators:exec --only firestore,auth --project demo-gl12 \"tsx --test --test-concurrency=1 ../../packages/crm-core/src/*.test.ts src/*.test.ts ../crm-universal-api/src/*.test.ts\"",
+    "test:core": "firebase -c ../../packages/crm-core/firebase/firebase.privado.json emulators:exec --only firestore,auth --project demo-gl12 \"tsx --test --test-concurrency=1 ../../packages/crm-core/src/*.test.ts\"",
+    "emulador:usuario": "tsx ../../packages/crm-core/scripts/emulador-usuario.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@gl12/crm-core": "*",
     "express": "^5.3.0",
-    "firebase-admin": "^14.5.0",
-    "@gl12/crm-core": "*"
+    "firebase-admin": "^14.5.0"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
