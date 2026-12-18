@@ -4,3 +4,18 @@
 body {
   margin: 0;
 }
+
+/* O CRM privado é produto da GL12 Consulting: antes de escolher a empresa (entrada, seletor), o destaque é o
+   vermelho da Consulting. Valores de accentVars('#E8322F'); dentro de cada empresa o AccentSync aplica a cor dela. */
+:root {
+  --crm-accent: #e8322f;
+  --crm-accent-hover: #d12d2a;
+  --crm-accent-fg: #101217;
+  --crm-accent-text: #d52e2b;
+}
+:root.dark {
+  --crm-accent: #e8322f;
+  --crm-accent-hover: #ea4744;
+  --crm-accent-fg: #101217;
+  --crm-accent-text: #e93e3b;
+}

@@ -30,7 +30,7 @@ export function privadoBranding(c: CompanySummary): CrmBranding {
   return {
     ...c.branding,
     displayName: c.branding?.displayName || c.name,
-    primaryColor: BRAND_COLORS[c.id] ?? c.branding?.primaryColor ?? '#2F6BFF',
+    primaryColor: BRAND_COLORS[c.id] ?? c.branding?.primaryColor ?? '#E8322F',
     ...BRAND_LOGOS[c.id],
   }
 }

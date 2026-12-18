@@ -20,7 +20,7 @@ export default function Login() {
 
   return (
     <SignInScreen
-      title="GL12 CRM"
+      title="GL12 Consulting CRM"
       subtitle={fromInvite ? 'Você recebeu um convite. Entre ou crie sua conta com o e-mail convidado.' : 'Entre com o seu e-mail e senha.'}
       mark={<Gl12Mark />}
       notice={notice}

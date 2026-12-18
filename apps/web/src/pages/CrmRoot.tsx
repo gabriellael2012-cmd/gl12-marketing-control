@@ -20,7 +20,7 @@ export default function CrmRoot() {
       emailVerification: { send: sendVerification, refresh: refreshVerification },
       idleTimeoutMinutes,
       getAppCheckToken,
-      productName: 'GL12 CRM',
+      productName: 'GL12 Consulting CRM',
       brandingFor: privadoBranding,
       inviteUrl: (code) => `${window.location.origin}/crm/convite/${encodeURIComponent(code)}`,
       brandingEditable: false,
