@@ -1,9 +1,9 @@
 import { focusManager } from '@tanstack/react-query'
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AUTO_SEARCH_PAGES } from '../screens/Contacts'
-import { baseRoutes, contact, renderCrm, type MockReq } from './utils'
+import { TEST_USER, baseRoutes, contact, renderCrm, type MockReq } from './utils'
 
 /** Lista de contatos: páginas vazias com `next` (teto de leitura do servidor) e custo de leitura. */
 describe('Lista de contatos com filtros combinados', () => {
@@ -107,5 +107,52 @@ describe('Nome dos colegas para o atendente', () => {
     expect((await screen.findAllByText('s•••@exemplo.test')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Colega Teste').length).toBeGreaterThan(0)
     expect(screen.queryByText('Outro membro')).not.toBeInTheDocument()
+  })
+})
+
+describe('Aba Equipe para o atendente (só leitura)', () => {
+  const equipe = {
+    items: [
+      { uid: 'uid-adm', displayName: 'Admin Teste', role: 'admin' },
+      { uid: 'uid-ges', displayName: 'Gestora Teste', role: 'gestor' },
+      { uid: 'uid-sem-nome', displayName: null, role: 'atendente', emailHint: 's•••@exemplo.test' },
+      { uid: TEST_USER.uid, displayName: TEST_USER.displayName, role: 'atendente' },
+    ],
+  }
+
+  it('mostra nome e papel de cada membro, sem e-mail e sem nenhuma ação de equipe', async () => {
+    const { calls } = renderCrm({ routes: { ...baseRoutes('atendente'), 'GET /members': equipe }, path: '/crm/configuracoes/equipe' })
+    expect(await screen.findByRole('link', { name: 'Equipe' })).toBeInTheDocument()
+    expect(await screen.findByText('Gestora Teste')).toBeInTheDocument()
+    const lista = screen.getByText('Gestora Teste').closest('ul')!
+    expect(within(lista).getByText('Admin Teste')).toBeInTheDocument()
+    expect(within(lista).getByText('Administrador')).toBeInTheDocument()
+    expect(within(lista).getByText('Gestor')).toBeInTheDocument()
+    expect(within(lista).getAllByText('Atendente')).toHaveLength(2)
+    // conta antiga sem nome: e-mail mascarado; nunca um e-mail inteiro
+    expect(within(lista).getByText('s•••@exemplo.test')).toBeInTheDocument()
+    expect(lista.textContent).not.toMatch(/[A-Za-z0-9._-]@exemplo\.test/)
+    expect(screen.getByText(/Só um administrador convida, muda papéis ou remove pessoas/)).toBeInTheDocument()
+    // nada de convidar, mudar papel, remover nem lista de convites
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Remover/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Gerar convite/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Convites')).not.toBeInTheDocument()
+    expect(calls.some((c) => c.path === '/invites')).toBe(false)
+  })
+
+  it('admin continua vendo e-mail, troca de papel, remover e convites', async () => {
+    renderCrm({
+      routes: {
+        ...baseRoutes('admin'),
+        'GET /members': { items: [{ uid: TEST_USER.uid, email: TEST_USER.email, displayName: TEST_USER.displayName, role: 'admin' }, { uid: 'uid-ges', email: 'gestora@exemplo.test', displayName: 'Gestora Teste', role: 'gestor' }] },
+        'GET /invites': { items: [] },
+      },
+      path: '/crm/configuracoes/equipe',
+    })
+    expect(await screen.findByText('gestora@exemplo.test')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Papel de Gestora Teste' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remover Gestora Teste' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Gerar convite/ })).toBeInTheDocument()
   })
 })

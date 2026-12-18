@@ -85,7 +85,7 @@ TypeScript); empacotar para produção (bundle) é tarefa da etapa de deploy.
 | Coleção | Conteúdo |
 |---|---|
 | `crm_companies/{companyId}` | nome da empresa (privado: criado pelo seed; universal: pela plataforma) |
-| `crm_settings/{companyId}` | etiquetas, motivos de perda, `hideValuesFromAtendente`, `defaultStaleDays`, marca (só universal; na privada a marca vem do código) |
+| `crm_settings/{companyId}` | etiquetas, motivos de perda (empresa nova da universal começa com os padrão do modelo de funil, `PIPELINE_TEMPLATES` em `editions.ts`; na privada, os de `docs/crm-funis/`), `hideValuesFromAtendente`, `defaultStaleDays`, marca (só universal; na privada a marca vem do código) |
 | `crm_contacts` | contatos (+ `searchName` sem acento para busca) |
 | `crm_activities` | histórico (nota, ligação, mensagem, reunião; `etapa` e `tarefa` gerados pelo sistema) |
 | `crm_content_sources` | origens de conteúdo (vídeo/post/anúncio) |
@@ -160,8 +160,10 @@ ordem pelo id: nenhum índice composto), tarefas (todos os escopos × dono × co
 - **Importação (v1.2)**: cada linha da prévia traz `status` (`valid`/`duplicate`/`invalid`); `ok: true` também em
   duplicado (a linha é válida, mas nunca é gravada: com `skipDuplicates` é pulada, sem ele vira erro).
 - **Último admin**: mudar papel/remover que deixaria a empresa sem admin → 409 (em transação).
-- **Equipe (v1.4/v1.5)**: `GET /members` devolve o membro completo para admin/gestor; para o atendente, só `uid` e
-  nome (sem e-mail nem papel) e, para contas antigas sem nome, `emailHint` com o e-mail mascarado (`m•••@dominio`).
+- **Equipe (v1.4/v1.5/v1.6)**: `GET /members` devolve o membro completo para admin/gestor; para o atendente, `uid`,
+  nome e (v1.6) papel, sem e-mail nem data de entrada, e, para contas antigas sem nome, `emailHint` com o e-mail
+  mascarado (`m•••@dominio`). Com isso o atendente vê a aba Equipe só para consulta. Convidar, mudar papel, remover
+  membro e listar/revogar convites continuam só para admin (403 para gestor e atendente).
   `POST /members/invite` exige login recente. Ao criar a conta e ao aceitar o convite, a tela pede "Seu nome"
   (obrigatório; 2 a 80 caracteres, com letras, sem @ < >, validado também no servidor por `displayNameProblem` do
   contrato); o nome vai no corpo de `POST /invites/:code/accept` e é gravado em `users/{uid}` e no Firebase Auth

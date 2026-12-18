@@ -63,6 +63,22 @@ Nas duas opções, o CRM da própria GL12 (edição privada) continua num projet
    ```
    Opções: `--logo=https://...`, `--nome-exibido="..."`. Modelos de funil: `vendas`, `servicos`, `pedidos`,
    `vazio`. O funil do modelo nasce marcado como sugestão (`suggested: true`) até alguém revisar no app.
+
+   **Motivos de perda padrão.** A empresa já nasce com uma lista de motivos de perda do modelo escolhido
+   (gravada em `crm_settings/{empresa}.lostReasons`, na mesma criação e com auditoria). São categorias de
+   processo, iguais para qualquer cliente daquele modelo, não dado comercial:
+
+   | Modelo | Motivos com que a empresa começa |
+   |---|---|
+   | `vendas` | Achou o preço alto · Fechou com outro fornecedor · Sem orçamento no momento · Parou de responder · O prazo não atendeu · Decidiu deixar para depois |
+   | `servicos` | Achou o preço alto · Fechou com outro profissional ou empresa · Sem orçamento no momento · Parou de responder · O prazo não atendeu · Decidiu deixar para depois |
+   | `pedidos` | Achou o preço alto · Frete ou prazo de entrega não atendeu · Comprou em outro lugar · Parou de responder · Produto, tamanho ou cor indisponível · Desistiu da compra |
+   | `vazio` | nenhum: ao perder um negócio, a pessoa escreve o motivo |
+
+   A janela "Marcar como perdido" mostra a lista e sempre tem "Outro motivo…", que abre um campo de texto
+   livre (por isso "Outro" não entra na lista). O admin do cliente edita, remove ou acrescenta motivos em
+   Configurações → Motivos de perda; a lista padrão só vale na criação e nunca é regravada depois. A fonte é
+   `PIPELINE_TEMPLATES` em `packages/crm-core/src/editions.ts`; mudar ali afeta só empresas criadas depois.
 4. **Mandar o convite.** O script e a tela mostram um código. Copie e mande ao cliente por um canal seu: o
    sistema não envia e-mail nem mensagem. O convite vale 7 dias e só funciona com login no e-mail convidado,
    já verificado.

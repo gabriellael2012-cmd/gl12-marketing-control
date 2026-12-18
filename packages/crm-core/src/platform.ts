@@ -12,7 +12,8 @@ import { normalizeText, parseCompanyCreate } from './validate.js'
 const slug = (name: string) => normalizeText(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'empresa'
 
 /**
- * Cria, num único lote: empresa + configurações + funil do modelo escolhido + convite do primeiro admin
+ * Cria, num único lote: empresa + configurações (com os motivos de perda padrão do modelo) + funil do modelo
+ * escolhido + convite do primeiro admin
  * (+ auditoria de cada item na empresa nova). Usado pela rota da plataforma e pelo script `novo-cliente`.
  * Nada de dado de exemplo: nenhum contato, negócio ou tarefa.
  */
@@ -32,7 +33,7 @@ export async function provisionCompany(db: Firestore, input: CompanyCreateInput,
   const inviteRef = db.collection('crm_invites').doc()
   const docs: Array<[string, string, Doc]> = [
     ['crm_companies', companyId, { ...base, name: input.name }],
-    ['crm_settings', companyId, { ...base, ...defaultSettings(branding) }],
+    ['crm_settings', companyId, { ...base, ...defaultSettings(branding), lostReasons: [...tpl.lostReasons] }],
     ['crm_pipelines', pipelineRef.id, { ...base, name: tpl.name, stages: tpl.stages.map((s) => ({ id: newStageId(), ...s })), isDefault: true, suggested: true }],
     ['crm_invites', inviteRef.id, { ...base, email: input.firstAdminEmail, role: 'admin', code: newInviteCode(), expiresAt: new Date(now.getTime() + INVITE_TTL_MS).toISOString(), revoked: false }],
   ]

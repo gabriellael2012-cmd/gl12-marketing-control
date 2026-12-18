@@ -83,6 +83,7 @@ step('funis aprovados (docs/crm-funis) nas 3 empresas, sem selo de "sugestão"',
     assert.deepEqual(labels, funnel.stages.map((s) => s.name), `funil de ${c.name}`)
     assert.equal(await page.getByText('Sugestão — edite as etapas').count(), 0, `${c.name} ainda marcado como sugestão`)
     if (c.id === ctx.companyId) ctx.stages = funnel.stages
+    if (c.id === ctx.companyId) ctx.lostReasons = funnel.lostReasons
     if (c.id === ctx.companyId) ctx.lostReason = funnel.lostReasons[0]
   }
   await page.goto(url(crmPath('empresas')))

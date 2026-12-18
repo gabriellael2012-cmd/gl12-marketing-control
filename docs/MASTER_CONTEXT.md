@@ -132,3 +132,7 @@ Nenhuma etapa além da Primeira foi iniciada.
 - `TRUST_PROXY` virou número de saltos (Hosting → Cloud Run: em geral 2, confirmar no 1º deploy). Site: `no-cache` em tudo menos `/assets`.
 - **Pendente do dono antes de publicar:** rodar `create-first-user` com as 3 empresas (o usuário real está no formato antigo, sem GL12 Consulting) e atualizar `csv-parse` para 7.x à mão — ver `CRM_SEGURANCA.md`.
 - (v1.5) Criar conta/aceitar convite pede "Seu nome" (vira o nome na equipe e no login); colega antigo sem nome aparece ao atendente pelo e-mail mascarado. Lista de contatos continua a busca sozinha quando o servidor devolve página vazia com continuação ("Procurando…" / "Continuar procurando") e não recarrega ao voltar o foco da janela.
+
+## Decisões 18/12/2026 — CRMs (contrato v1.6)
+- Atendente vê a aba Equipe só para consulta: nome e papel de cada colega, sem e-mail, sem convites e sem ações (o servidor continua recusando convidar, mudar papel e remover). Matriz de papéis em `CRM_PRODUTO.md`.
+- Universal: empresa nova começa com motivos de perda padrão conforme o modelo de funil (Vendas, Serviços, Pedidos; "Em branco" sem nenhum), editáveis em Configurações. Privada: continua com os motivos aprovados em `docs/crm-funis/` (o seed já grava; nada mudou).

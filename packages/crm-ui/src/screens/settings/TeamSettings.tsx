@@ -1,4 +1,4 @@
-import { type Invite, type Member, type MemberListItem, ROLES, type Role } from '@gl12/crm-contract'
+import { type Invite, type MemberListItem, ROLES, type Role } from '@gl12/crm-contract'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link2, MailPlus, UserMinus, Users } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
@@ -9,6 +9,7 @@ import { useToast } from '../../components/toast-context'
 import { Avatar, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, InlineError, Input, Select, Skeleton } from '../../components/ui'
 import { useCompany, useCrmConfig } from '../../context/crm-context'
 import { formatDate, formatDateTime } from '../../lib/format'
+import { memberLabel } from '../../lib/member'
 import { can, ROLE_HINTS, ROLE_LABELS } from '../../lib/permissions'
 import { useNow } from '../../lib/useNow'
 
@@ -22,15 +23,18 @@ export function TeamSettings() {
   )
 }
 
-/** Admin/gestor recebem o membro completo; o atendente (que nem vê esta tela) receberia só uid + nome. */
-const isFullMember = (m: MemberListItem): m is Member => m.role !== undefined
+/**
+ * Admin/gestor recebem o membro completo. O atendente recebe só uid + nome + papel (contrato v1.6), sem e-mail:
+ * vê a lista em modo leitura. Conta antiga sem nome aparece com o e-mail mascarado (emailHint).
+ */
+const hasRole = (m: MemberListItem): m is MemberListItem & { role: Role } => m.role !== undefined
 
 function MembersCard({ manage }: { manage: boolean }) {
   const { client, user } = useCrmConfig()
   const members = useMembers()
   const toast = useToast()
   const invalidate = useInvalidateCompany()
-  const [removing, setRemoving] = useState<Member | null>(null)
+  const [removing, setRemoving] = useState<MemberListItem | null>(null)
   const updateRole = useMutation({
     mutationFn: ({ uid, role }: { uid: string; role: Role }) => client.members.update(uid, { role }),
     onSuccess: () => {
@@ -53,7 +57,7 @@ function MembersCard({ manage }: { manage: boolean }) {
 
   return (
     <Card>
-      <CardHeader title="Membros" description="Quem tem acesso ao CRM desta empresa." />
+      <CardHeader title="Membros" description={manage ? 'Quem tem acesso ao CRM desta empresa.' : 'Quem tem acesso ao CRM desta empresa. Só um administrador convida, muda papéis ou remove pessoas.'} />
       {members.isPending ? (
         <div className="p-5"><Skeleton className="h-24 w-full" /></div>
       ) : members.isError ? (
@@ -62,9 +66,10 @@ function MembersCard({ manage }: { manage: boolean }) {
         <EmptyState icon={<Users aria-hidden />} title="Nenhum membro" />
       ) : (
         <ul className="divide-y divide-line">
-          {members.data.filter(isFullMember).map((m) => {
-            const name = m.displayName || m.email || 'Membro'
+          {members.data.filter(hasRole).map((m) => {
+            const name = memberLabel(m, 'Membro')
             const isMe = m.uid === user.uid
+            const details = [m.email, m.joinedAt ? `desde ${formatDate(m.joinedAt)}` : ''].filter(Boolean).join(' · ')
             return (
               <li key={m.uid} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap sm:px-5">
                 <Avatar name={name} />
@@ -72,10 +77,7 @@ function MembersCard({ manage }: { manage: boolean }) {
                   <p className="truncate text-sm font-medium text-fg">
                     {name} {isMe && <span className="font-normal text-muted">(você)</span>}
                   </p>
-                  <p className="truncate text-[12px] text-muted">
-                    {m.email}
-                    {m.joinedAt ? ` · desde ${formatDate(m.joinedAt)}` : ''}
-                  </p>
+                  {details && <p className="truncate text-[12px] text-muted">{details}</p>}
                 </div>
                 {manage && isMe ? (
                   <Badge title="Você não pode mudar o próprio papel. Peça a outro administrador.">{ROLE_LABELS[m.role]}</Badge>
@@ -109,7 +111,7 @@ function MembersCard({ manage }: { manage: boolean }) {
         confirmLabel="Remover acesso"
         description={
           <>
-            {removing?.displayName || removing?.email} perde o acesso ao CRM desta empresa. Os contatos e negócios dele continuam, sem responsável alterado.
+            {memberLabel(removing ?? undefined, 'Esta pessoa')} perde o acesso ao CRM desta empresa. Os contatos e negócios dele continuam, sem responsável alterado.
             {remove.error && <span className="mt-2 block text-danger">{(remove.error as Error).message}</span>}
           </>
         }

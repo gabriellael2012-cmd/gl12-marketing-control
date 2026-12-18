@@ -22,6 +22,8 @@ test('cria empresa + configurações + funil do modelo + convite do 1º admin; s
   const code = /código: (\S+)/.exec(r.stdout)?.[1]
   const settings = (await db.collection('crm_settings').doc(companyId!).get()).data()!
   assert.deepEqual(settings.branding, { displayName: 'Loja de Tintas Teste', primaryColor: '#0F766E', logoUrl: 'https://cdn.exemplo.invalid/logo.png' })
+  assert.deepEqual(settings.lostReasons, ['Achou o preço alto', 'Frete ou prazo de entrega não atendeu', 'Comprou em outro lugar', 'Parou de responder', 'Produto, tamanho ou cor indisponível', 'Desistiu da compra'])
+  assert.match(r.stdout, /Motivos de perda padrão \(6, editáveis em Configurações\)/)
   const pipes = (await db.collection('crm_pipelines').where('companyId', '==', companyId).get()).docs.map((d) => d.data())
   assert.equal(pipes.length, 1)
   assert.equal(pipes[0].suggested, true)

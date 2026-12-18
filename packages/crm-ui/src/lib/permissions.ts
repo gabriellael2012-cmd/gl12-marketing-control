@@ -32,7 +32,7 @@ const MATRIX: Record<Action, readonly Role[]> = {
   'task.assign': ['admin', 'gestor'],
   'task.deleteAny': ['admin', 'gestor'],
   'settings.manage': ['admin'],
-  'members.view': ['admin', 'gestor'],
+  'members.view': ['admin', 'gestor', 'atendente'], // atendente: só leitura (nome + papel, sem e-mail)
   'members.manage': ['admin'],
   'audit.view': ['admin'],
 }

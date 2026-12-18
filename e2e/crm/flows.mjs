@@ -165,7 +165,11 @@ export function defineCommonFlows(ctx) {
     await page.getByRole('button', { name: `Mover ${DEAL2} para outra etapa` }).click()
     await page.getByRole('menuitem', { name: lost }).click()
     dialog = page.getByRole('dialog')
-    // com motivos cadastrados é uma lista; sem nenhum (empresa nova da universal), um texto livre
+    // com motivos cadastrados é uma lista (os padrão da empresa) + "Outro motivo…"; sem nenhum, um texto livre
+    if (ctx.lostReasons) {
+      const options = await dialog.getByLabel('Motivo').locator('option').allTextContents()
+      assert.deepEqual(options, ['Escolha…', ...ctx.lostReasons, 'Outro motivo…'], 'motivos de perda na janela')
+    }
     if (ctx.lostReason) await dialog.getByLabel('Motivo').selectOption({ label: ctx.lostReason })
     else await dialog.getByLabel('Motivo').fill('Motivo Teste E2E: achou caro')
     await dialog.locator('button[type="submit"]').click()
@@ -274,7 +278,7 @@ export function defineCommonFlows(ctx) {
     await page.getByRole('combobox', { name: 'Filtrar por etiqueta' }).locator('option', { hasText: `etiqueta-teste-e2e-${tag}` }).waitFor({ state: 'attached' })
   })
 
-  step('equipe e convite: admin gera convite; pessoa cria conta (senha forte), confirma o e-mail e aceita; atendente não vê o que não pode', async () => {
+  step('equipe e convite: admin gera convite; pessoa cria conta (senha forte), confirma o e-mail e aceita; atendente vê a aba Equipe só leitura e não vê o que não pode', async () => {
     const page = ctx.page
     const email = `atendente.e2e.${tag.toLowerCase()}@teste.invalid`
     await page.goto(url(crmPath('configuracoes/equipe')))
@@ -331,16 +335,34 @@ export function defineCommonFlows(ctx) {
     const navEl = p2.getByRole('navigation', { name: 'Navegação principal' })
     await navEl.getByRole('link', { name: 'Hoje', exact: true }).waitFor()
     for (const hidden of ['Auditoria', 'Importar CSV']) assert.equal(await navEl.getByRole('link', { name: hidden, exact: true }).count(), 0, `${hidden} visível ao atendente`)
-    // Configurações: o atendente só consulta; a aba Equipe nem aparece
+    // Configurações: o atendente só consulta; a aba Equipe aparece em modo leitura (nome + papel, sem e-mail nem ações)
     await p2.goto(url(crmPath('configuracoes/geral')))
     const tabs = p2.getByRole('navigation', { name: 'Seções das configurações' })
     await tabs.getByRole('link', { name: 'Etiquetas' }).waitFor()
-    assert.equal(await tabs.getByRole('link', { name: 'Equipe' }).count(), 0, 'aba Equipe visível ao atendente')
-    // a API de membros devolve ao atendente só uid + nome (nenhum e-mail dos colegas)
-    const membros = await api(await signInRest(email), 'GET', '/members', { company: ctx.companyId })
+    await tabs.getByRole('link', { name: 'Equipe' }).click()
+    const membrosCard = p2.locator('#crm-main ul', { hasText: nome })
+    await membrosCard.getByText(nome).first().waitFor()
+    await membrosCard.getByText('Administrador').first().waitFor()
+    await membrosCard.getByText('Atendente').first().waitFor()
+    assert.equal(((await membrosCard.textContent()) ?? '').includes('@'), false, 'aba Equipe mostrou e-mail ao atendente')
+    assert.equal(await p2.getByRole('combobox').count(), 0, 'atendente pode mudar papel?')
+    assert.equal(await p2.getByRole('button', { name: /^Remover/ }).count(), 0, 'atendente pode remover membro?')
+    assert.equal(await p2.getByRole('button', { name: 'Gerar convite' }).count(), 0, 'atendente pode convidar?')
+    assert.equal(await p2.getByText('Convites', { exact: true }).count(), 0, 'atendente vê convites?')
+    // a API de membros devolve ao atendente uid + nome + papel (nenhum e-mail dos colegas)
+    const tokenEquipe = await signInRest(email)
+    const membros = await api(tokenEquipe, 'GET', '/members', { company: ctx.companyId })
     assert.equal(membros.status, 200)
     assert.ok(membros.body.items.length >= 2)
     assert.equal(JSON.stringify(membros.body).includes('@'), false, 'atendente recebeu e-mail de colega')
+    assert.equal(membros.body.items.find((m) => m.displayName === nome)?.role, 'atendente')
+    assert.ok(membros.body.items.some((m) => m.role === 'admin'))
+    // e o servidor continua recusando as ações de equipe ao atendente
+    const outro = membros.body.items.find((m) => m.role === 'admin')
+    assert.equal((await api(tokenEquipe, 'GET', '/invites', { company: ctx.companyId })).status, 403)
+    assert.equal((await api(tokenEquipe, 'POST', '/members/invite', { company: ctx.companyId, body: { email: 'pelo.atendente.e2e@teste.invalid', role: 'atendente' } })).status, 403)
+    assert.equal((await api(tokenEquipe, 'PATCH', `/members/${outro.uid}`, { company: ctx.companyId, body: { role: 'atendente' } })).status, 403)
+    assert.equal((await api(tokenEquipe, 'DELETE', `/members/${outro.uid}`, { company: ctx.companyId })).status, 403)
     await p2.goto(url(crmPath('auditoria')))
     await p2.getByText('Esta área não está disponível para o seu papel').first().waitFor()
     await p2.goto(url(crmPath('importar')))

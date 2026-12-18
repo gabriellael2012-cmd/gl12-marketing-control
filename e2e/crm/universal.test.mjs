@@ -97,7 +97,10 @@ step('primeiro admin: cria a conta pelo link, confirma o e-mail, vê a marca no 
   const pipes = await api(token, 'GET', '/pipelines', { company: mine.id })
   ctx.stages = pipes.body.items.find((p) => p.isDefault).stages
   const settings = await api(token, 'GET', '/settings', { company: mine.id })
-  ctx.lostReason = settings.body.lostReasons[0] // empresa nova começa sem motivos (nada inventado): texto livre
+  // empresa nova começa com os motivos de perda padrão do modelo escolhido (o formulário vem com "Vendas")
+  assert.deepEqual(settings.body.lostReasons, ['Achou o preço alto', 'Fechou com outro fornecedor', 'Sem orçamento no momento', 'Parou de responder', 'O prazo não atendeu', 'Decidiu deixar para depois'])
+  ctx.lostReasons = settings.body.lostReasons
+  ctx.lostReason = settings.body.lostReasons[0]
 
   // a plataforma passa a contar 1 pessoa
   await ctx.platformPage.reload()

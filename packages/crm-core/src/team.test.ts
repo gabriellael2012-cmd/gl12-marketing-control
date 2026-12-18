@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
 import { PRIVATE_COMPANIES } from './editions.js'
 import { seedPrivateCompanies } from './platform.js'
+import { parseSettingsPatch } from './validate.js'
 import { auditText, db, installIndexGuard, seedUser, startTestServer, testClock, tokenFor, wipeEmulator } from './test/helpers.js'
 
 installIndexGuard()
@@ -94,12 +95,24 @@ test('equipe: listar; mudar papel e remover só admin; nunca deixa a empresa sem
   assert.deepEqual(m.map((x: { uid: string }) => x.uid).sort(), ['adm', 'at1', 'ges'])
   assert.equal(m.find((x: { uid: string }) => x.uid === 'ges').role, 'gestor')
   assert.equal(m.find((x: { uid: string }) => x.uid === 'at1').email, 'at1@teste.invalid')
-  // atendente: só uid + nome (sem e-mail nem papel)
+  // atendente: uid + nome + papel (v1.6, aba Equipe só leitura), sem e-mail nem data de entrada
   const doAtendente = await at1('GET', '/members')
   assert.equal(doAtendente.status, 200)
-  assert.deepEqual(doAtendente.body.items.map((x: object) => Object.keys(x).sort()), [['displayName', 'uid'], ['displayName', 'uid'], ['displayName', 'uid']])
+  assert.deepEqual(doAtendente.body.items.map((x: object) => Object.keys(x).sort()), [['displayName', 'role', 'uid'], ['displayName', 'role', 'uid'], ['displayName', 'role', 'uid']])
   assert.equal(JSON.stringify(doAtendente.body).includes('@teste.invalid'), false)
-  assert.deepEqual(doAtendente.body.items.find((x: { uid: string }) => x.uid === 'ges'), { uid: 'ges', displayName: 'ges Teste' })
+  assert.deepEqual(doAtendente.body.items.find((x: { uid: string }) => x.uid === 'ges'), { uid: 'ges', displayName: 'ges Teste', role: 'gestor' })
+  assert.deepEqual(
+    Object.fromEntries(doAtendente.body.items.map((x: { uid: string; role: string }) => [x.uid, x.role])),
+    { adm: 'admin', ges: 'gestor', at1: 'atendente' },
+  )
+  // e as ações de equipe continuam fechadas para o atendente
+  assert.equal((await at1('PATCH', '/members/ges', { role: 'atendente' })).status, 403)
+  assert.equal((await at1('PATCH', '/members/at1', { role: 'admin' })).status, 403)
+  assert.equal((await at1('DELETE', '/members/ges')).status, 403)
+  assert.equal((await at1('POST', '/members/invite', { email: 'pelo.atendente@teste.invalid', role: 'atendente' })).status, 403)
+  assert.equal((await at1('GET', '/invites')).status, 403)
+  assert.equal((await at1('DELETE', '/invites/qualquer')).status, 403)
+  assert.equal((await db.collection('users').doc('ges').get()).data()!.companyRoles['e-a'], 'gestor')
   assert.equal((await ges('PATCH', '/members/at1', { role: 'gestor' })).status, 403)
   assert.equal((await adm('PATCH', '/members/at1', { role: 'dono' })).status, 400)
   assert.equal((await adm('PATCH', '/members/fulano', { role: 'gestor' })).status, 404)
@@ -201,8 +214,8 @@ test('aceitar convite com "Seu nome": validado, gravado na equipe e no Auth; ate
   // conta antiga sem nome: o atendente recebe só o e-mail mascarado
   await db.collection('users').doc('semnome').set({ email: 'sem.nome@teste.invalid', companyRoles: { 'e-a': 'gestor' }, companyIds: ['e-a'] })
   const lista = (await at1('GET', '/members')).body.items as Array<Record<string, unknown>>
-  assert.deepEqual(lista.find((m) => m.uid === 'semnome'), { uid: 'semnome', displayName: null, emailHint: 's•••@teste.invalid' })
-  assert.deepEqual(lista.find((m) => m.uid === 'comnome'), { uid: 'comnome', displayName: 'Ana Teste Convite' })
+  assert.deepEqual(lista.find((m) => m.uid === 'semnome'), { uid: 'semnome', displayName: null, role: 'gestor', emailHint: 's•••@teste.invalid' })
+  assert.deepEqual(lista.find((m) => m.uid === 'comnome'), { uid: 'comnome', displayName: 'Ana Teste Convite', role: 'atendente' })
   assert.equal(JSON.stringify(lista).includes('sem.nome@'), false)
   // admin/gestor continuam vendo o e-mail
   assert.equal(((await ges('GET', '/members')).body.items as Array<Record<string, unknown>>).find((m) => m.uid === 'semnome')!.email, 'sem.nome@teste.invalid')
@@ -249,6 +262,33 @@ test('plataforma (universal): só admin da plataforma cria empresa (+ configura�
   // a empresa nova não enxerga a A, e a A não enxerga a nova
   assert.equal((await dona('GET', '/members')).body.items.length, 1)
   assert.equal((await adm('GET', '/members')).body.items.every((m: { uid: string }) => m.uid !== 'dona'), true)
+  // motivos de perda padrão do modelo "pedidos"; o admin da empresa edita, remove e acrescenta
+  assert.deepEqual((await dona('GET', '/settings')).body.lostReasons, ['Achou o preço alto', 'Frete ou prazo de entrega não atendeu', 'Comprou em outro lugar', 'Parou de responder', 'Produto, tamanho ou cor indisponível', 'Desistiu da compra'])
+  const editado = await dona('PATCH', '/settings', { lostReasons: ['Achou o preço alto', 'Comprou em outro lugar', 'Loja fechada no dia da retirada'] })
+  assert.equal(editado.status, 200, JSON.stringify(editado.body))
+  assert.deepEqual((await dona('GET', '/settings')).body.lostReasons, ['Achou o preço alto', 'Comprou em outro lugar', 'Loja fechada no dia da retirada'])
+  assert.equal((await dona('PATCH', '/settings', { lostReasons: [] })).status, 200)
+  assert.deepEqual((await dona('GET', '/settings')).body.lostReasons, [])
+})
+
+test('empresa nova (universal): motivos de perda padrão conforme o modelo de funil; "vazio" começa sem nenhum', async () => {
+  const esperado: Record<string, string[]> = {
+    vendas: ['Achou o preço alto', 'Fechou com outro fornecedor', 'Sem orçamento no momento', 'Parou de responder', 'O prazo não atendeu', 'Decidiu deixar para depois'],
+    servicos: ['Achou o preço alto', 'Fechou com outro profissional ou empresa', 'Sem orçamento no momento', 'Parou de responder', 'O prazo não atendeu', 'Decidiu deixar para depois'],
+    pedidos: ['Achou o preço alto', 'Frete ou prazo de entrega não atendeu', 'Comprou em outro lugar', 'Parou de responder', 'Produto, tamanho ou cor indisponível', 'Desistiu da compra'],
+    vazio: [],
+  }
+  const plat = uni.as('plat')
+  for (const [modelo, motivos] of Object.entries(esperado)) {
+    const r = await plat('POST', '/platform/companies', { name: `Empresa ${modelo} Teste`, firstAdminEmail: `admin.${modelo}@teste.invalid`, pipelineTemplate: modelo })
+    assert.equal(r.status, 201, JSON.stringify(r.body))
+    const settings = (await db.collection('crm_settings').doc(r.body.companyId).get()).data()!
+    assert.deepEqual(settings.lostReasons, motivos, modelo)
+    // cabem na validação das configurações (o admin consegue salvar a mesma lista de volta)
+    assert.deepEqual(parseSettingsPatch({ lostReasons: motivos }).lostReasons, motivos)
+    // a auditoria da criação registra as configurações com os motivos
+    if (motivos.length) assert.ok((await auditText(r.body.companyId)).includes(motivos[0]), modelo)
+  }
 })
 
 test('limite de tentativas no aceite de convite → 429', async () => {

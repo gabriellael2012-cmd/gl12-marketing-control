@@ -357,8 +357,9 @@ export type Member = { uid: string; email: string | null; displayName: string | 
 /**
  * v1.4 — o que o ATENDENTE recebe em GET /members: só uid e nome (sem e-mail nem papel).
  * v1.5 — `emailHint` (ex.: "m•••@dominio.com") só quando a pessoa não tem nome cadastrado (contas antigas).
+ * v1.6 — `role`: o atendente passa a ver o papel de cada colega (aba Equipe em modo leitura). Continua sem e-mail.
  */
-export type MemberSummary = { uid: string; displayName: string | null; emailHint?: string }
+export type MemberSummary = { uid: string; displayName: string | null; emailHint?: string; role?: Role }
 /** v1.4 — item de GET /members: Member completo para admin/gestor; MemberSummary (sem os demais campos) para atendente. */
 export type MemberListItem = MemberSummary & Partial<Omit<Member, 'uid' | 'displayName'>>
 /** POST /members/invite — gera um código/link de convite para COPIAR (o sistema não envia e-mail). Válido 7 dias. */
@@ -481,7 +482,7 @@ export type AuditEntry = {
   GET    /dashboard                       → Dashboard
   GET    /settings                        → CompanySettings
   PATCH  /settings                        → CompanySettings (admin)
-  GET    /members                         → { items: MemberListItem[] } (admin/gestor: Member; v1.4 atendente: só uid + nome)
+  GET    /members                         → { items: MemberListItem[] } (admin/gestor: Member; atendente: uid + nome + v1.6 papel, sem e-mail)
   PATCH  /members/:uid                    → Member (admin; não pode rebaixar o último admin)
   DELETE /members/:uid                    → 204 (admin; não pode remover o último admin)
   GET    /invites                         → { items: Invite[] } (admin)
@@ -510,3 +511,6 @@ export type AuditEntry = {
 // 2026-12-17  v1.5 (revisão, só aditivo) — POST /invites/:code/accept aceita { displayName } (InviteAcceptInput;
 //             validado por displayNameProblem; grava o nome na equipe e no Auth); MemberSummary.emailHint? para o
 //             atendente quando o colega não tem nome (e-mail mascarado, nunca o e-mail inteiro).
+// 2026-12-18  v1.6 (só aditivo) — MemberSummary.role?: o atendente recebe o papel de cada colega em GET /members
+//             (aba Equipe em modo leitura). Continua sem e-mail e sem joinedAt. Empresa nova da universal passa a
+//             começar com motivos de perda padrão do modelo de funil (CompanySettings.lostReasons; formato igual).

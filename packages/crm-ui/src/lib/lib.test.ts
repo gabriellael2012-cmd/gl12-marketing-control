@@ -66,6 +66,9 @@ describe('permissões na interface', () => {
     expect(can('gestor', 'pipeline.manage')).toBe(false)
     expect(can('atendente', 'audit.view')).toBe(false)
     expect(can(null, 'members.view')).toBe(false)
+    expect(can('atendente', 'members.view')).toBe(true) // aba Equipe só leitura
+    expect(can('atendente', 'members.manage')).toBe(false)
+    expect(can('gestor', 'members.manage')).toBe(false)
   })
   it('atendente não vê valores se a empresa esconder', () => {
     expect(canSeeValues('atendente', { hideValuesFromAtendente: true })).toBe(false)

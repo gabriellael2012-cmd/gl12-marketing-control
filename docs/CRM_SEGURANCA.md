@@ -135,7 +135,7 @@ Nada disto foi ligado por agente. Marque cada item nos **dois** projetos.
 - [ ] **Política de senha** do Authentication (Identity Platform): mínimo 12 caracteres, valendo também para "esqueci minha senha" (a regra da tela vale só no cadastro).
 - [ ] **MFA** (Identity Platform, segundo fator por SMS ou app): pelo menos para o dono e os administradores.
 - [ ] **Domínios autorizados** (Authentication → Configurações): só `<id>.web.app`, `<id>.firebaseapp.com` e `localhost`; tirar qualquer outro.
-- [ ] **Modelos de e-mail em pt-BR** (Authentication → Modelos): idioma português, nome do remetente ("GL12 CRM" / nome do CRM do cliente), assunto e texto da confirmação de e-mail e da nova senha revisados pelo dono.
+- [ ] **Modelos de e-mail em pt-BR** (Authentication → Modelos): idioma português, nome do remetente ("GL12 Consulting CRM" / nome do CRM do cliente), assunto e texto da confirmação de e-mail e da nova senha revisados pelo dono.
 - [ ] **Provedores**: só e-mail/senha ligado; cadastro público é permitido pelo Firebase, mas o CRM não dá acesso a ninguém sem convite.
 - [ ] **App Check** (opcional): registrar o app com reCAPTCHA Enterprise, pôr a chave do site em `VITE_APP_CHECK_SITE_KEY`, publicar, acompanhar as métricas e só então `APP_CHECK_ENFORCE=true` na API.
 - [ ] **Secret Manager**: conta de serviço nova (a antiga descartada), acesso só para a conta do Cloud Run.

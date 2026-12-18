@@ -57,7 +57,7 @@ O sistema **sugere** o próximo passo de cada contato/negócio; um humano decide
 ## 4. Permissões (RBAC, checado no backend em cada rota)
 - `admin`: tudo, nas empresas liberadas para ele (hoje: `gl12-studios` e `surgilar`; a Consulting entra quando for criada como empresa).
 - `gestor`: tudo do CRM da empresa, menos apagar definitivamente e editar funis.
-- `atendente`: contatos, negócios e tarefas dos quais é responsável ou que estejam sem dono; não vê valores se a empresa assim configurar.
+- `atendente`: contatos, negócios e tarefas dos quais é responsável ou que estejam sem dono; não vê valores se a empresa assim configurar. Vê as Configurações e a aba Equipe só para consulta (nome e papel dos colegas, sem e-mail; decisão de 18/12/2026, matriz em `docs/CRM_PRODUTO.md`).
 - Nenhum usuário vê dados de outra empresa. O `companyId` vem sempre do usuário autenticado (middleware já existente), nunca de parâmetro do cliente. As regras do Firestore reforçam o mesmo isolamento.
 
 ## 5. API (`/api/crm`, Express)

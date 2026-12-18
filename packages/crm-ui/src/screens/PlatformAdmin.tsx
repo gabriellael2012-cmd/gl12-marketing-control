@@ -50,10 +50,10 @@ function CompanyList() {
 }
 
 const TEMPLATES: Array<{ value: CompanyCreateInput['pipelineTemplate']; label: string; hint: string }> = [
-  { value: 'vendas', label: 'Vendas', hint: 'Funil de vendas consultivas. As etapas podem ser editadas depois.' },
-  { value: 'servicos', label: 'Serviços', hint: 'Para quem vende serviço. As etapas podem ser editadas depois.' },
-  { value: 'pedidos', label: 'Pedidos', hint: 'Para acompanhar pedidos. As etapas podem ser editadas depois.' },
-  { value: 'vazio', label: 'Em branco', hint: 'Só as etapas mínimas (aberta, ganho, perdido); a empresa monta o resto.' },
+  { value: 'vendas', label: 'Vendas', hint: 'Funil de vendas consultivas, já com motivos de perda comuns. Tudo pode ser editado depois.' },
+  { value: 'servicos', label: 'Serviços', hint: 'Para quem vende serviço, já com motivos de perda comuns. Tudo pode ser editado depois.' },
+  { value: 'pedidos', label: 'Pedidos', hint: 'Para acompanhar pedidos, já com motivos de perda comuns (frete, estoque…). Tudo pode ser editado depois.' },
+  { value: 'vazio', label: 'Em branco', hint: 'Só as etapas mínimas (aberta, ganho, perdido) e nenhum motivo de perda; a empresa monta o resto.' },
 ]
 
 /** Administração da plataforma (edição universal): criar empresa e gerar o convite do primeiro admin. */

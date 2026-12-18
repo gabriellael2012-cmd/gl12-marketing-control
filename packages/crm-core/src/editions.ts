@@ -30,12 +30,22 @@ const open = (name: string, messageTemplate?: string): StageSeed => ({ name, kin
 // pelo sistema (quem envia é a pessoa, copiando ou abrindo o WhatsApp).
 const FOLLOW_UP = 'Olá, {nome}! Tudo bem? Passando para saber se você conseguiu ver o que enviamos. Fico à disposição para qualquer dúvida. {responsavel} — {empresa}'
 
-/** Edição universal: modelos de funil (nomes genéricos, editáveis depois pelo admin da empresa). */
-export const PIPELINE_TEMPLATES: Record<CompanyCreateInput['pipelineTemplate'], { name: string; stages: StageSeed[] }> = {
-  vendas: { name: 'Vendas', stages: [open('Novo contato'), open('Em conversa'), open('Proposta enviada', FOLLOW_UP), open('Negociação'), won('Ganho'), lost('Perdido')] },
-  servicos: { name: 'Serviços', stages: [open('Novo contato'), open('Entendimento da necessidade'), open('Orçamento enviado', FOLLOW_UP), open('Aprovação'), won('Fechado'), lost('Perdido')] },
-  pedidos: { name: 'Pedidos', stages: [open('Pedido recebido'), open('Em separação'), open('Conferência'), open('Saiu para entrega'), won('Entregue'), lost('Cancelado')] },
-  vazio: { name: 'Funil', stages: [open('Em andamento'), won('Ganho'), lost('Perdido')] },
+// Motivos de perda padrão de cada modelo: categorias genéricas de processo (não são dado comercial de ninguém).
+// "Outro" não entra na lista porque a janela de perda sempre oferece "Outro motivo…" com texto livre.
+const LOST_SALES = ['Achou o preço alto', 'Fechou com outro fornecedor', 'Sem orçamento no momento', 'Parou de responder', 'O prazo não atendeu', 'Decidiu deixar para depois']
+const LOST_SERVICES = ['Achou o preço alto', 'Fechou com outro profissional ou empresa', 'Sem orçamento no momento', 'Parou de responder', 'O prazo não atendeu', 'Decidiu deixar para depois']
+const LOST_ORDERS = ['Achou o preço alto', 'Frete ou prazo de entrega não atendeu', 'Comprou em outro lugar', 'Parou de responder', 'Produto, tamanho ou cor indisponível', 'Desistiu da compra']
+
+/**
+ * Edição universal: modelos de funil (nomes genéricos, editáveis depois pelo admin da empresa) e os motivos de
+ * perda com que a empresa nova começa (o admin edita, remove ou acrescenta em Configurações → Motivos de perda).
+ * O modelo "vazio" começa sem motivos: ao perder um negócio, a pessoa escreve o motivo.
+ */
+export const PIPELINE_TEMPLATES: Record<CompanyCreateInput['pipelineTemplate'], { name: string; stages: StageSeed[]; lostReasons: readonly string[] }> = {
+  vendas: { name: 'Vendas', stages: [open('Novo contato'), open('Em conversa'), open('Proposta enviada', FOLLOW_UP), open('Negociação'), won('Ganho'), lost('Perdido')], lostReasons: LOST_SALES },
+  servicos: { name: 'Serviços', stages: [open('Novo contato'), open('Entendimento da necessidade'), open('Orçamento enviado', FOLLOW_UP), open('Aprovação'), won('Fechado'), lost('Perdido')], lostReasons: LOST_SERVICES },
+  pedidos: { name: 'Pedidos', stages: [open('Pedido recebido'), open('Em separação'), open('Conferência'), open('Saiu para entrega'), won('Entregue'), lost('Cancelado')], lostReasons: LOST_ORDERS },
+  vazio: { name: 'Funil', stages: [open('Em andamento'), won('Ganho'), lost('Perdido')], lostReasons: [] },
 }
 
 /**

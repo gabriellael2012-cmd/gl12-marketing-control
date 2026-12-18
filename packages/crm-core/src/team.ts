@@ -48,7 +48,10 @@ export function teamService(ctx: Ctx) {
   const audit = (a: Parameters<typeof auditEntry>[2]) => auditEntry(actor, ctx.now(), a)
 
   return {
-    /** Admin/gestor: dados completos. Atendente: só uid + nome (sem e-mail nem papel), o que basta para mostrar responsáveis. */
+    /**
+     * Admin/gestor: dados completos. Atendente: uid + nome + papel (contrato v1.6), sem e-mail nem data de entrada.
+     * Basta para mostrar responsáveis e a aba Equipe em modo leitura.
+     */
     async listMembers(): Promise<MemberListItem[]> {
       const snap = await db.collection(USERS_COLLECTION).where('companyIds', 'array-contains', actor.companyId).limit(MAX_MEMBERS_LISTED).get()
       const all = snap.docs
@@ -57,7 +60,7 @@ export function teamService(ctx: Ctx) {
         .sort((a, b) => (a.displayName ?? a.email ?? a.uid).localeCompare(b.displayName ?? b.email ?? b.uid, 'pt-BR'))
       // sem nome cadastrado (conta antiga): o atendente vê o e-mail MASCARADO ("m•••@dominio.com"), nunca o inteiro
       return actor.role === 'atendente'
-        ? all.map((m) => ({ uid: m.uid, displayName: m.displayName, ...(!m.displayName && m.email ? { emailHint: maskEmail(m.email) } : {}) }))
+        ? all.map((m) => ({ uid: m.uid, displayName: m.displayName, role: m.role, ...(!m.displayName && m.email ? { emailHint: maskEmail(m.email) } : {}) }))
         : all
     },
 

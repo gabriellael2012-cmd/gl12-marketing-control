@@ -70,6 +70,22 @@ administração da plataforma (criar empresa) e aceitar convite.
 4. **Mensagens mais humanas:** a skill MIT `humanizer` foi adicionada em `.claude/skills/humanizer/` (com notas de uso em pt-BR) e deve ser usada em todo texto de mensagem e de interface.
 5. **Etapa de proposta** reconhecida pelo nome ("proposta" ou "orçamento"): aprovado.
 6. **"Universal" = base para criar CRMs de clientes.** Não é um produto literal "para todo mundo": é o modelo a partir do qual a GL12 monta CRMs sob medida para cada cliente (o dono está treinando o processo para fazer vários). Tudo que é de marca/negócio fica em configuração, nunca no código. Ver `docs/PLAYBOOK_NOVO_CRM.md`.
+8. **Atendente vê a aba Equipe, só para consulta** (decisão do dono em 18/12/2026: "com a aba equipe com certeza"). Vê o nome e o papel de cada colega; não vê e-mail (conta antiga sem nome aparece com o e-mail mascarado `m•••@dominio`), nem convites, e não convida, não muda papel nem remove ninguém. O servidor continua recusando essas ações (403). Contrato v1.6: `role` no resumo que o atendente recebe de `GET /members`.
+9. **Motivos de perda padrão na universal** (18/12/2026): empresa nova já começa com uma lista de motivos de perda conforme o modelo de funil escolhido (Vendas, Serviços, Pedidos; "Em branco" começa sem nenhum). São categorias genéricas de processo, editáveis pelo admin em Configurações → Motivos de perda. A janela de perda sempre oferece "Outro motivo…" com texto livre. A edição privada continua com os motivos aprovados em `docs/crm-funis/` (já gravados pelo seed).
+
+### Quem faz o quê (matriz de papéis na interface; o servidor é a autoridade)
+
+| Área | Administrador | Gestor | Atendente |
+|---|---|---|---|
+| Contatos, negócios, tarefas | tudo da empresa | tudo da empresa | só os dele e os sem dono |
+| Apagar contato (LGPD) / apagar negócio | sim | não | não |
+| Exportar dados do contato, importar CSV, origens de conteúdo | sim | sim | não |
+| Passar registro para outra pessoa | sim | sim | não |
+| Painel | sim | sim | só os números dele e os sem dono |
+| Configurações (geral, funil, etiquetas, motivos de perda, marca) | consulta e altera | só consulta | só consulta |
+| Equipe: ver membros | nome, e-mail, papel e data de entrada | nome, e-mail, papel e data de entrada | **só nome e papel** (sem e-mail) |
+| Equipe: convidar, mudar papel, remover, ver/revogar convites | sim | não | não |
+| Auditoria | sim | não | não |
 
 **Logos oficiais** (enviados em 17/12): `assets/marca/gl12-studios-logo.png`, `assets/marca/gl12-consulting-logo.png`, `assets/marca/surgilar-logo.png`. Substituem os logos provisórios desenhados em `producao/remotion/src/Logos.tsx`.
 
@@ -84,3 +100,10 @@ administração da plataforma (criar empresa) e aceitar convite.
   v1.3 (só aditivos). Logos otimizadas (WebP/PNG 64/128/256) a partir de `assets/marca/` (originais intactos).
   Segurança e passo a passo de publicação: `docs/CRM_SEGURANCA.md`. **Não publicado** (exige autorização e o
   checklist do dono).
+
+## Decisão do dono (18/12/2026) — o CRM é da GL12 Consulting
+
+O CRM é um produto da **GL12 Consulting**. Na edição privada, a identidade do produto (nome "GL12 Consulting CRM",
+logo da tela de entrada, ícone da aba do navegador e cor de destaque antes de escolher a empresa) usa a marca da
+Consulting: vermelho `#E8322F`, preto e branco. GL12 Studios e SurgiLar continuam como empresas atendidas dentro do
+CRM, cada uma com a sua cor e logo só quando estiver selecionada. A lista de empresas mostra a GL12 Consulting primeiro.
