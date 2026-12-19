@@ -17,6 +17,8 @@ VOZES={
  'adcons':{'pm_alex':('eleven',MARCOS)},
  'adstud':{'pm_alex':('eleven',PAULO)},
  'adsurg':{'pm_alex':('eleven',PAULO)},
+ 'sabcons':{'pm_alex':('eleven',MARCOS)},
+ 'sabstud':{'pm_alex':('eleven',PAULO)},
 }
 SR=24000
 

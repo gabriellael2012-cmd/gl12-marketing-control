@@ -33,6 +33,7 @@ import {ESurgiPuff, ESURGI_LEN} from './ESurgiPuff';
 import {EPodConsult, EPODCONS_LEN} from './EPodConsult';
 import {MEdicao, MEDICAO_LEN} from './MEdicao';
 import {AdProCons, AdProStud, AdProSurg, ADPRO_LEN} from './AdPro';
+import {AdSabCons, AdSabStud, SABCONS_LEN, SABSTUD_LEN} from './AdSab';
 import {MProc, MPROC_LEN} from './MProc';
 import {AdSurgi, AD_LEN} from './AdSurgi';
 import {VSurgiUI, SURGIUI_LEN} from './VSurgiUI';
@@ -80,6 +81,8 @@ export const Root: React.FC = () => (
     <Composition id="AdProCons" component={AdProCons} durationInFrames={ADPRO_LEN('cons')} fps={60} width={1080} height={1920} />
     <Composition id="AdProStud" component={AdProStud} durationInFrames={ADPRO_LEN('stud')} fps={60} width={1080} height={1920} />
     <Composition id="AdProSurg" component={AdProSurg} durationInFrames={ADPRO_LEN('surg')} fps={60} width={1080} height={1920} />
+    <Composition id="AdSabCons" component={AdSabCons} durationInFrames={SABCONS_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="AdSabStud" component={AdSabStud} durationInFrames={SABSTUD_LEN} fps={60} width={1080} height={1920} />
     <Composition id="EPodConsult" component={EPodConsult} durationInFrames={EPODCONS_LEN} fps={60} width={1080} height={1920} />
     <Composition id="ESurgiPuff" component={ESurgiPuff} durationInFrames={ESURGI_LEN} fps={60} width={1080} height={1920} />
     <Composition id="MPuff" component={MPuff} durationInFrames={MPUFF_LEN} fps={60} width={1080} height={1920} />

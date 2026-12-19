@@ -85,3 +85,21 @@ S3['adsurg']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.35,gaps={1:
  ('Na sala, na varanda ou no quarto, ele fica bonito em qualquer canto.',None,M),
  ('Agora você já sabe o que fazer.',None,M),
  ('Chama a SurgiLar no direct.','Chama a Surgilar no direct.',M)])
+
+# Anúncios da semana (sábado 19/12): Consulting = planilha financeira, Studios = edição de vídeo. Voz ElevenLabs v3.
+S3['sabcons']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.35,gaps={1:0.5,3:0.5,5:0.5},lines=[
+ ('Entrou dinheiro o mês inteiro.',None,M),
+ ('Então por que a conta nunca fecha?',None,M),
+ ('Pix aqui, boleto ali, uma compra no cartão que ninguém anotou.',None,M),
+ ('E no fim do mês sobra dúvida, não lucro.',None,M),
+ ('A planilha financeira da GL12 Consulting separa o que entrou, o que saiu e o que ainda vai vencer.','A planilha financeira da GL Doze Consulting separa o que entrou, o que saiu e o que ainda vai vencer.',M),
+ ('Você lança, e ela mostra na hora quanto sobrou de verdade.',None,M),
+ ('Segue a GL12 Consulting e comenta PLANILHA.','Segue a GL Doze Consulting e comenta planilha.',M)])
+S3['sabstud']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.35,gaps={0:0.45,2:0.5,4:0.4},lines=[
+ ('Você grava, posta, e quase ninguém assiste até o fim.',None,M),
+ ('O problema quase nunca é o que você fala.',None,M),
+ ('É como o vídeo começa: nos primeiros segundos a pessoa decide se fica ou passa.',None,M),
+ ('Na GL12 Studios, a gente edita com gancho forte, legenda palavra por palavra, corte no ritmo e som que prende.','Na GL Doze Studios, a gente edita com gancho forte, legenda palavra por palavra, corte no ritmo e som que prende.',M),
+ ('Você manda o vídeo cru, a gente devolve pronto pra postar.',None,M),
+ ('Igual a esse que você está vendo agora.',None,M),
+ ('Segue a GL12 Studios e comenta VÍDEO.','Segue a GL Doze Studios e comenta vídeo.',M)])

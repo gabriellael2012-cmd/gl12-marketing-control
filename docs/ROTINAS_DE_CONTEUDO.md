@@ -96,6 +96,10 @@ Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - **Foco de formato:** priorizar **historinhas animadas no formato "Na minha cidade, todo mundo…"** e **motions** (motion graphics de verdade). Os planos diários passam a puxar para esses dois.
 - **Terça, 15/12/2026: pausa de posts.** O dia é dedicado aos **sites, CRMs e planilhas da GL12** (produto, não conteúdo). Não mandar plano de post nem carrossel nesse dia; a campanha "Pedra, papel ou… ___?" de terça fica suspensa nessa data.
 
+## Anúncios de sábado produzidos (motion graphics + voz ElevenLabs v3)
+- **17/12/2026** (estilo app escuro): `AdProCons` (CRM), `AdProStud` (sites), `AdProSurg` (Puff Comfy). Som em `producao/historinhas/som_adpro.py`.
+- **19/12/2026** (estilo claro, frases palavra por palavra): `AdSabCons` (planilha financeira, voz Marcos, CTA "Comenta PLANILHA") e `AdSabStud` (edição de vídeo, voz Paulo, CTA "Comenta VÍDEO"). Código em `producao/remotion/src/AdSab.tsx`, roteiro em `producao/historinhas/defs3.py` (`sabcons`/`sabstud`), som em `producao/historinhas/som_adsab.py`. Todos os valores da planilha e do extrato aparecem com o selo "VALORES DE EXEMPLO" e não são dados reais. Entregues com e sem música, a −14 LUFS.
+
 ## Pendências
 - @ confirmados (10/12): GL12 Studios **@gl12studios.tec**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
 - Fontes dos carrosséis: o usuário vai enviar uma por conta.
