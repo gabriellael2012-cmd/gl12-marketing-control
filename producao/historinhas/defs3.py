@@ -103,3 +103,47 @@ S3['sabstud']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.35,gaps={0:
  ('Você manda o vídeo cru, a gente devolve pronto pra postar.',None,M),
  ('Igual a esse que você está vendo agora.',None,M),
  ('Segue a GL12 Studios e comenta VÍDEO.','Segue a GL Doze Studios e comenta vídeo.',M)])
+
+# ---- Lote de motions 21/12/2026 (motion graphics escuro, voz ElevenLabs v3) ----
+S3['mcpreco']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.35,gaps={1:0.5,2:0.45,4:0.5},lines=[
+ ('Você vende, o cliente paga, e mesmo assim falta dinheiro.',None,M),
+ ('Às vezes o erro está no preço.',None,M),
+ ('Quem copia o preço do concorrente esquece o custo, a taxa da maquininha, o imposto e o próprio tempo.',None,M),
+ ('A GL12 Consulting monta com você a conta do preço, item por item.','A GL Doze Consulting monta com você a conta do preço, item por item.',M),
+ ('Aí você sabe quanto ganha de verdade em cada venda.',None,M),
+ ('Segue a GL12 Consulting e comenta PREÇO.','Segue a GL Doze Consulting e comenta preço.',M)])
+S3['mcnum']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.35,gaps={0:0.5,3:0.5,4:0.5},lines=[
+ ('Três números que todo dono de negócio deveria olhar toda semana.',None,M),
+ ('Um: quanto entrou.',None,M),
+ ('Dois: quanto sobrou depois de pagar tudo.',None,M),
+ ('Três: quanto você ainda tem pra receber.',None,M),
+ ('Se você não sabe responder agora, a GL12 Consulting monta esse painel pra você.','Se você não sabe responder agora, a GL Doze Consulting monta esse painel pra você.',M),
+ ('Segue a GL12 Consulting e comenta NÚMEROS.','Segue a GL Doze Consulting e comenta números.',M)])
+S3['mssite']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.35,gaps={1:0.5,3:0.45,4:0.5},lines=[
+ ('Duas da manhã. Alguém procura o seu serviço no Google.',None,M),
+ ('Se você não tem site, ele encontra o concorrente.',None,M),
+ ('Com um site da GL12 Studios, ele vê o que você faz, vê seus trabalhos e chama no WhatsApp.','Com um site da GL Doze Studios, ele vê o que você faz, vê seus trabalhos e chama no WhatsApp.',M),
+ ('Tudo isso enquanto você dorme.',None,M),
+ ('Site rápido, bonito no celular e feito pra virar conversa.',None,M),
+ ('Segue a GL12 Studios e comenta SITE.','Segue a GL Doze Studios e comenta site.',M)])
+S3['msagenda']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.35,gaps={1:0.5,3:0.4,4:0.5},lines=[
+ ('Seu cliente quer marcar um horário e manda mensagem.',None,M),
+ ('Você responde três horas depois, e ele já marcou com outro.',None,M),
+ ('A GL12 Studios faz sistemas sob medida pra sua empresa.','A GL Doze Studios faz sistemas sob medida pra sua empresa.',M),
+ ('Como uma agenda online: o cliente escolhe o dia, o horário e confirma sozinho.',None,M),
+ ('Você só recebe o aviso.',None,M),
+ ('Segue a GL12 Studios e comenta SISTEMA.','Segue a GL Doze Studios e comenta sistema.',M)])
+S3['mglow']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.35,gaps={0:0.5,3:0.45,4:0.5},lines=[
+ ('Um puff pra afundar. Outro pra apoiar os pés.',None,M),
+ ('Esse é o conjunto Puff Comfy e Puff Low, da SurgiLar.','Esse é o conjunto Puff Cômfi e Puff Lôu... da Surgilar.',M),
+ ('O Puff Comfy aguenta até cento e sessenta quilos.','O Puff Cômfi aguenta até cento e sessenta quilos.',M),
+ ('O Puff Low tem trinta e cinco centímetros de altura, sessenta e cinco de diâmetro e aguenta até cento e quarenta quilos.','O Puff Lôu tem trinta e cinco centímetros de altura, sessenta e cinco de diâmetro e aguenta até cento e quarenta quilos.',M),
+ ('Juntos, eles montam o canto mais confortável da casa.',None,M),
+ ('Segue a SurgiLar e comenta CONJUNTO.','Segue a Surgilar e comenta conjunto.',M)])
+S3['mgmao']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.4,gaps={0:0.5,3:0.5,4:0.5},lines=[
+ ('O que vai em um móvel SurgiLar?','O que vai em um móvel Surgilar?',M),
+ ('Estrutura de alumínio com solda TIG.','Estrutura de alumínio com solda tígui.',M),
+ ('Corda náutica ou fibra sintética.',None,M),
+ ('Madeira Cumaru.','Madeira cumarú.',M),
+ ('Cada peça é feita à mão, e os materiais mudam conforme o modelo.',None,M),
+ ('Segue a SurgiLar e comenta MÓVEL.','Segue a Surgilar e comenta móvel.',M)])

@@ -34,6 +34,9 @@ import {EPodConsult, EPODCONS_LEN} from './EPodConsult';
 import {MEdicao, MEDICAO_LEN} from './MEdicao';
 import {AdProCons, AdProStud, AdProSurg, ADPRO_LEN} from './AdPro';
 import {AdSabCons, AdSabStud, SABCONS_LEN, SABSTUD_LEN} from './AdSab';
+import {MCPreco, MCNum, MCPRECO_LEN, MCNUM_LEN} from './MLoteCons';
+import {MSSite, MSAgenda, MSSITE_LEN, MSAGENDA_LEN} from './MLoteStud';
+import {MGLow, MGMao, MGLOW_LEN, MGMAO_LEN} from './MLoteSurg';
 import {MProc, MPROC_LEN} from './MProc';
 import {AdSurgi, AD_LEN} from './AdSurgi';
 import {VSurgiUI, SURGIUI_LEN} from './VSurgiUI';
@@ -81,6 +84,12 @@ export const Root: React.FC = () => (
     <Composition id="AdProCons" component={AdProCons} durationInFrames={ADPRO_LEN('cons')} fps={60} width={1080} height={1920} />
     <Composition id="AdProStud" component={AdProStud} durationInFrames={ADPRO_LEN('stud')} fps={60} width={1080} height={1920} />
     <Composition id="AdProSurg" component={AdProSurg} durationInFrames={ADPRO_LEN('surg')} fps={60} width={1080} height={1920} />
+    <Composition id="MCPreco" component={MCPreco} durationInFrames={MCPRECO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MCNum" component={MCNum} durationInFrames={MCNUM_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MSSite" component={MSSite} durationInFrames={MSSITE_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MSAgenda" component={MSAgenda} durationInFrames={MSAGENDA_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MGLow" component={MGLow} durationInFrames={MGLOW_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="MGMao" component={MGMao} durationInFrames={MGMAO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="AdSabCons" component={AdSabCons} durationInFrames={SABCONS_LEN} fps={60} width={1080} height={1920} />
     <Composition id="AdSabStud" component={AdSabStud} durationInFrames={SABSTUD_LEN} fps={60} width={1080} height={1920} />
     <Composition id="EPodConsult" component={EPodConsult} durationInFrames={EPODCONS_LEN} fps={60} width={1080} height={1920} />

@@ -19,6 +19,12 @@ VOZES={
  'adsurg':{'pm_alex':('eleven',PAULO)},
  'sabcons':{'pm_alex':('eleven',MARCOS)},
  'sabstud':{'pm_alex':('eleven',PAULO)},
+ 'mcpreco':{'pm_alex':('eleven',MARCOS)},
+ 'mcnum':{'pm_alex':('eleven',MARCOS)},
+ 'mssite':{'pm_alex':('eleven',PAULO)},
+ 'msagenda':{'pm_alex':('eleven',PAULO)},
+ 'mglow':{'pm_alex':('eleven',PAULO)},
+ 'mgmao':{'pm_alex':('eleven',PAULO)},
 }
 SR=24000
 
