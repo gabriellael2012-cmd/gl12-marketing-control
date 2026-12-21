@@ -1,0 +1,9 @@
+# Monta a imagem da API de um CRM no Cloud Build (chamado por deploy/publicar-crm.sh).
+# _APP: api (CRM Privado) ou crm-universal-api (CRM Universal). _IMAGE: endereço completo da imagem no Artifact Registry.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-f', 'deploy/crm-api.Dockerfile', '--build-arg', 'APP=${_APP}', '-t', '${_IMAGE}', '.']
+images:
+  - '${_IMAGE}'
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -66,6 +66,15 @@ test('Firebase pelo ambiente: modo emulador exige os dois hosts e projeto demo-*
   assert.match(!r2.ok ? r2.reason : '', /demo-/)
   const r3 = initFirebaseFromEnv({})
   assert.equal(r3.ok, false)
+  // Cloud Run / Cloud Shell sem chave: só com o id do projeto real; nunca com projeto demo-* nem sem projeto
+  const r4 = initFirebaseFromEnv({ K_SERVICE: 'gl12-crm-api' })
+  assert.equal(r4.ok, false)
+  assert.match(!r4.ok ? r4.reason : '', /FIREBASE_PROJECT_ID/)
+  const r5 = initFirebaseFromEnv({ FIREBASE_USE_ADC: '1', FIREBASE_PROJECT_ID: 'demo-x' })
+  assert.equal(r5.ok, false)
+  const r6 = initFirebaseFromEnv({ FIREBASE_USE_ADC: '0', FIREBASE_PROJECT_ID: 'projeto-real' })
+  assert.equal(r6.ok, false)
+  assert.match(!r6.ok ? r6.reason : '', /FIREBASE_SERVICE_ACCOUNT/)
   assert.deepEqual(parseUidList(' a1, b_2 ,, inválido!, c-3'), ['a1', 'b_2', 'c-3'])
 })
 

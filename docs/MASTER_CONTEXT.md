@@ -136,3 +136,9 @@ Nenhuma etapa além da Primeira foi iniciada.
 ## Decisões 18/12/2026 — CRMs (contrato v1.6)
 - Atendente vê a aba Equipe só para consulta: nome e papel de cada colega, sem e-mail, sem convites e sem ações (o servidor continua recusando convidar, mudar papel e remover). Matriz de papéis em `CRM_PRODUTO.md`.
 - Universal: empresa nova começa com motivos de perda padrão conforme o modelo de funil (Vendas, Serviços, Pedidos; "Em branco" sem nenhum), editáveis em Configurações. Privada: continua com os motivos aprovados em `docs/crm-funis/` (o seed já grava; nada mudou).
+
+## Decisões 21/12/2026 — publicação dos CRMs sem chave
+- A API passou a aceitar o **modo Google Cloud**: no Cloud Run (ou com `FIREBASE_USE_ADC=1`, ex.: Cloud Shell) e sem `FIREBASE_SERVICE_ACCOUNT`, usa a credencial do próprio ambiente Google. **Não é mais preciso gerar, baixar nem guardar chave de conta de serviço** — a chave corrompida antiga deixa de ser bloqueio. Exige `FIREBASE_PROJECT_ID` (recusa sem ele ou com projeto `demo-*`).
+- Imagem de produção da API: `deploy/crm-api.Dockerfile` (servidor em um arquivo só via esbuild, roda como usuário sem privilégio). Testada aqui com Docker contra o emulador nas duas edições.
+- Publicação em um comando, rodado pelo dono no Cloud Shell: `deploy/publicar-crm.sh privado|universal <id-do-projeto>` (detalhes em `CRM_SEGURANCA.md`, seção 3). O script não ativa faturamento nem gasta; pede para digitar PUBLICAR. Não foi executado contra projeto real.
+- `csv-parse` atualizado para 7.0.3 (alerta moderado resolvido). Testes 77/107/92, e2e privado e universal, typecheck, lint e build: OK.

@@ -1,0 +1,13 @@
+# Arquivos que NÃO sobem para o Cloud Build (deploy/publicar-crm.sh). Mesma lista do .dockerignore.
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+.git
+.e2e-saida
+producao
+assets
+docs
+ferramentas
+e2e

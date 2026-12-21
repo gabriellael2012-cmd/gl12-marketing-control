@@ -1,0 +1,13 @@
+# Só o necessário para a imagem da API dos CRMs (deploy/crm-api.Dockerfile)
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+.git
+.e2e-saida
+producao
+assets
+docs
+ferramentas
+e2e

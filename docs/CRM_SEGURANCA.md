@@ -78,6 +78,15 @@ local (privado em `http://127.0.0.1:5173/login`, universal em `http://127.0.0.1:
 
 ## 3. Como publicar (o dono faz, com autorização; nada disso foi executado)
 
+**Caminho atual (21/12/2026) — um comando, sem chave.** No Cloud Shell (https://shell.cloud.google.com, já logado na
+conta Google do dono): clonar o repositório e rodar `bash deploy/publicar-crm.sh privado <id-do-projeto>` (ou
+`universal <id-do-projeto-universal>`). O script confere o acesso e o faturamento (se o plano Blaze não estiver ativo,
+para e explica; ele **nunca** ativa faturamento), mostra o resumo e só continua se o dono digitar `PUBLICAR`. Depois
+faz sozinho os passos 1 a 7 abaixo: APIs, Firestore, login por e-mail/senha, conta de serviço própria da API (só
+Firestore + Authentication, **sem chave**), regras e índices, imagem no Cloud Build (`deploy/crm-api.Dockerfile`),
+Cloud Run e site no Hosting. No fim mostra os comandos do primeiro acesso (também sem chave, com
+`FIREBASE_USE_ADC=1`). `DRY_RUN=1` mostra tudo sem executar. Os passos manuais abaixo continuam valendo como referência.
+
 Pré-requisito: conta Google do dono com faturamento (o Cloud Run e o Secret Manager pedem o plano Blaze; o uso
 de um CRM pequeno costuma ficar dentro da cota grátis, mas configure o alerta de orçamento do checklist).
 
