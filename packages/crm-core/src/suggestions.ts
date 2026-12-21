@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { Query } from 'firebase-admin/firestore'
 import type { Stage, Suggestion, SuggestionRule } from '@gl12/crm-contract'
-import { memberChecker, readCompany, type Ctx } from './context.js'
+import { memberChecker, peopleOf, readCompany, type Ctx } from './context.js'
 import { NO_OWNER } from './permissions.js'
 import { DAY_MS } from './time.js'
-import { CrmError, USERS_COLLECTION, type Doc, type WithId } from './types.js'
+import { CrmError, type Doc, type WithId } from './types.js'
 import { normalizeText, parseSuggestionDecision } from './validate.js'
 
 /**
@@ -86,11 +86,7 @@ export function suggestionsService(ctx: Ctx) {
       if (s.exists && d?.companyId === actor.companyId) contacts.set(s.id, d)
     }
     const ownerIds = new Set<string>(stalled.map((s) => s.deal.ownerId as string).filter(Boolean))
-    const ownerNames = new Map<string, string>()
-    if (ownerIds.size) for (const s of await db.getAll(...[...ownerIds].map((id) => db.collection(USERS_COLLECTION).doc(id)))) {
-      const n = s.data()?.displayName
-      ownerNames.set(s.id, typeof n === 'string' ? n : '')
-    }
+    const ownerNames = await peopleOf(ctx).displayNames(actor.companyId, [...ownerIds])
     const lastManualActivityAfter = async (contactId: string, sinceIso: string) => {
       const acts = await repo.query('crm_activities', (q) => q.where('contactId', '==', contactId).orderBy('createdAt', 'desc').limit(10))
       return acts.some((a) => a.type !== 'etapa' && String(a.createdAt) > sinceIso)

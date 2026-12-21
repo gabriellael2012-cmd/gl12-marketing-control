@@ -8,6 +8,7 @@ export { initFirebaseFromEnv, parseServiceAccount, parseUidList, type FirebaseFr
 export { PRIVATE_COMPANIES, PIPELINE_TEMPLATES, PRIVATE_PIPELINE_SUGGESTIONS, PRIVATE_LOST_REASONS, type FixedCompany } from './editions.js'
 export { PRIVATE_FUNNEL_PROPOSALS, type FunnelProposal, type FunnelStageProposal } from './funis-privados.js'
 export { seedPrivateCompanies, createCompany, provisionCompany } from './platform.js'
+export { seedServerless, type ServerlessOwner, type SeedReport } from './serverless-seed.js'
 export { can, assertCan, resolveActor, rolesFromUserDoc, isRole, visibleTo, type Action } from './permissions.js'
 export { crmRepo, maskForAudit, PII_MASK, type CrmRepo } from './repo.js'
 export { rolesWrite } from './team.js'

@@ -15,7 +15,40 @@ export type CrmDeps = {
   platformAdminUids: ReadonlySet<string>
   /** Aceitar convite exige e-mail verificado, exceto para estes uids (o dono; env EMAIL_VERIFICATION_EXEMPT_UIDS). */
   emailVerificationExemptUids: ReadonlySet<string>
+  /** Onde ficam os membros (nome e se é da empresa). Padrão: `users/{uid}` (servidor). Sem servidor: `crm_members`. */
+  people?: PeopleDirectory
+  /**
+   * Edição sem servidor (o núcleo roda no navegador e a regra do Firestore decide): consultas do atendente sempre
+   * levam o filtro "meus ou sem dono", porque o banco recusa qualquer lista sem ele.
+   */
+  serverless?: boolean
 }
+
+export type PeopleDirectory = {
+  isMember(companyId: string, uid: string): Promise<boolean>
+  /** Nome de cada uid ('' se não tiver). */
+  displayNames(companyId: string, uids: string[]): Promise<Map<string, string>>
+}
+
+/** Membros no formato do servidor: papéis por empresa em `users/{uid}`. */
+export function usersDirectory(db: Firestore): PeopleDirectory {
+  return {
+    async isMember(companyId, uid) {
+      const s = await db.collection(USERS_COLLECTION).doc(uid).get()
+      return s.exists && Object.hasOwn(rolesFromUserDoc(s.data()), companyId)
+    },
+    async displayNames(_companyId, uids) {
+      const out = new Map<string, string>()
+      if (!uids.length) return out
+      for (const s of await db.getAll(...uids.map((id) => db.collection(USERS_COLLECTION).doc(id)))) {
+        const n = s.data()?.displayName
+        out.set(s.id, typeof n === 'string' ? n : '')
+      }
+      return out
+    },
+  }
+}
+export const peopleOf = (deps: Pick<CrmDeps, 'db' | 'people'>) => deps.people ?? usersDirectory(deps.db)
 
 /** Contexto de uma requisição já ligada a uma empresa. */
 export type Ctx = CrmDeps & { user: AuthenticatedUser; actor: Actor; repo: CrmRepo }
@@ -59,7 +92,7 @@ export function memberChecker(ctx: Ctx) {
     if (uid === ctx.actor.uid) return Promise.resolve(true)
     let p = cache.get(uid)
     if (!p) {
-      p = ctx.db.collection(USERS_COLLECTION).doc(uid).get().then((s) => s.exists && Object.hasOwn(rolesFromUserDoc(s.data()), ctx.actor.companyId))
+      p = peopleOf(ctx).isMember(ctx.actor.companyId, uid)
       cache.set(uid, p)
     }
     return p
@@ -74,10 +107,7 @@ export function memberChecker(ctx: Ctx) {
   }
 }
 
-export async function displayNameOf(ctx: Pick<Ctx, 'db'>, uid: string): Promise<string> {
+export async function displayNameOf(ctx: Pick<Ctx, 'db' | 'people' | 'actor'>, uid: string): Promise<string> {
   if (!uid) return ''
-  const s = await ctx.db.collection(USERS_COLLECTION).doc(uid).get()
-  const d = s.data() ?? {}
-  if (typeof d.displayName === 'string' && d.displayName) return d.displayName
-  return ''
+  return (await peopleOf(ctx).displayNames(ctx.actor.companyId, [uid])).get(uid) ?? ''
 }

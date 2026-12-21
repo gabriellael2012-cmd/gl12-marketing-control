@@ -163,7 +163,7 @@ service cloud.firestore {
 
     match /crm_members/{mid} {
       allow get: if sessionOk() && (resource == null || resource.data.uid == me() || isMember(resource.data.companyId));
-      allow list: if sessionOk() && (resource.data.uid == me() || isMember(resource.data.companyId));
+      allow list: if sessionOk() && (resource.data.uid == me() || isMember(resource.data.companyId) || platformAdmin());
       allow create: if sessionOk()
         && request.resource.data.uid == me()
         && mid == request.resource.data.companyId + '_' + me()
@@ -201,7 +201,7 @@ service cloud.firestore {
     // =====================================================================================================
     match /crm_invites/{code} {
       allow get: if signedIn();
-      allow list: if sessionOk() && isAdmin(resource.data.companyId);
+      allow list: if sessionOk() && (isAdmin(resource.data.companyId) || platformAdmin());
       allow create: if sessionOk()
         && code.size() >= 20
         && ((isAdmin(cidNew()) && recent()) || (platformAdmin() && recent() && exists(companyPath(cidNew()))))
@@ -350,7 +350,8 @@ service cloud.firestore {
     match /crm_suggestions/{id} {
       allow get: if sessionOk() && (resource == null
         || (isMember(cidOld()) && (!isAtendente(cidOld()) || suggestionVisible(resource.data))));
-      allow list: if false;
+      // lista: só admin/gestor (apagar contato a pedido leva junto as decisões dele)
+      allow list: if sessionOk() && roleIn(cidOld(), ['admin', 'gestor']);
       allow create: if sessionOk() && isMember(cidNew())
         && (!isAtendente(cidNew()) || request.resource.data.decidedBy == me())
         && createAudited('crm_suggestions', id);

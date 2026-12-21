@@ -5,7 +5,10 @@
   "type": "module",
   "description": "Núcleo do CRM (backend): regras, permissões, repositório, rotas Express",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./web": "./src/web/index.ts",
+    "./web/admin-firestore": "./src/web/admin-firestore.ts",
+    "./web/node-crypto": "./src/web/node-crypto.ts"
   },
   "dependencies": {
     "@gl12/crm-contract": "*",

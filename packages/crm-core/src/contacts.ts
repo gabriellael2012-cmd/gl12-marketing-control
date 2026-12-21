@@ -24,6 +24,9 @@ export function contactListPlan(p: ContactListQuery, atendenteUid: string | null
   const cands: Array<IndexedFilter & { test: (d: WithId) => boolean }> = []
   let prefix: string | undefined
   const s = (p.q ?? '').trim()
+  // Atendente: o filtro "meus ou sem dono" vai SEMPRE na consulta (a regra do Firestore da edição sem servidor só
+  // libera a lista com ele); os outros filtros do atendente ficam em memória.
+  if (atendenteUid !== null) { const v = [atendenteUid, NO_OWNER]; cands.push({ field: 'ownerId', op: 'in', value: v, test: (d) => v.includes(d.ownerId as string) }) }
   // ordem = prioridade (mais seletivo primeiro)
   if (s) {
     if (/^[\d\s()+-]{8,}$/.test(s)) { const v = normalizePhone(s); cands.push({ field: 'phone', op: '==', value: v, test: (d) => d.phone === v }) }
@@ -31,7 +34,7 @@ export function contactListPlan(p: ContactListQuery, atendenteUid: string | null
     else if (s.startsWith('@')) { const v = normalizeInstagram(s); cands.push({ field: 'instagram', op: '==', value: v, test: (d) => d.instagram === v }) }
     else prefix = normalizeText(s)
   }
-  if (atendenteUid !== null) { const v = [atendenteUid, NO_OWNER]; cands.push({ field: 'ownerId', op: 'in', value: v, test: (d) => v.includes(d.ownerId as string) }) }
+  if (atendenteUid !== null) { /* já entrou acima */ }
   else if (p.ownerId !== undefined) { const v = p.ownerId; cands.push({ field: 'ownerId', op: '==', value: v, test: (d) => d.ownerId === v }) }
   if (p.tag) { const v = normalizeText(p.tag); cands.push({ field: 'tags', op: 'array-contains', value: v, test: (d) => Array.isArray(d.tags) && d.tags.includes(v) }) }
   if (p.contentSourceId !== undefined) { const v = p.contentSourceId; cands.push({ field: 'contentSourceId', op: '==', value: v, test: (d) => d.contentSourceId === v }) }
@@ -58,7 +61,9 @@ export function contactsService(ctx: Ctx) {
     for (const field of ['phone', 'email', 'instagram'] as const) {
       const value = c[field]
       if (!value) continue
-      const hit = (await repo.query('crm_contacts', (q) => q.where(field, '==', value).limit(2))).find((d) => d.id !== ignoreId)
+      // Sem servidor, o atendente só consulta o que vê: o aviso de duplicado vale entre os contatos dele ou sem dono.
+      const mine = (q: Query) => (ctx.serverless && isAtendente ? q.where('ownerId', 'in', [actor.uid, NO_OWNER]) : q)
+      const hit = (await repo.query('crm_contacts', (q) => mine(q.where(field, '==', value)).limit(2))).find((d) => d.id !== ignoreId)
       if (hit) throw new CrmError(409, `Já existe um contato com este ${DUP_LABEL[field]}.`, { duplicateOf: hit.id })
     }
   }
@@ -105,7 +110,9 @@ export function contactsService(ctx: Ctx) {
       if (input.contentSourceId !== undefined && input.contentSourceId !== loaded.data.contentSourceId) denorm.contentSourceId = input.contentSourceId
       if (Object.keys(denorm).length) {
         // Leitura direta (sem filtro de dono): o nome do contato é atualizado em todos os negócios dele.
-        for (const d of await repo.queryLoaded('crm_deals', (q) => q.where('contactId', '==', id).limit(400))) w.update('crm_deals', d, denorm)
+        // Sem servidor, o atendente só alcança os negócios dele ou sem dono (o banco recusa os outros).
+        const reach = (q: Query) => (ctx.serverless && isAtendente ? q.where('ownerId', 'in', [actor.uid, NO_OWNER]) : q)
+        for (const d of await repo.queryLoaded('crm_deals', (q) => reach(q.where('contactId', '==', id)).limit(400))) w.update('crm_deals', d, denorm)
       }
       await w.commit()
       return after

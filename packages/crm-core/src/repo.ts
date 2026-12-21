@@ -1,4 +1,5 @@
 import { AggregateField, FieldValue, type DocumentReference, type Firestore, type Precondition, type Query, type Timestamp, type Transaction } from 'firebase-admin/firestore'
+import { randomId } from './ids.js'
 import { assertCan } from './permissions.js'
 import {
   AUDIT_COLLECTION,
@@ -14,7 +15,7 @@ import {
 } from './types.js'
 
 // Campos controlados pelo servidor: nunca aceitos do cliente.
-const PROTECTED = ['companyId', 'createdAt', 'createdBy', 'updatedAt', 'id']
+const PROTECTED = ['companyId', 'createdAt', 'createdBy', 'updatedAt', 'id', 'rev']
 
 /**
  * Dados pessoais (e segredos) não vão para a auditoria: assim apagar um contato a pedido (LGPD) não deixa
@@ -82,6 +83,9 @@ export function mapFirestoreError(e: unknown): never {
   if (code === 9 || code === 10 || code === 'failed-precondition' || code === 'aborted')
     throw new CrmError(409, 'O registro foi alterado ao mesmo tempo por outra pessoa. Recarregue e tente de novo.')
   if (code === 6 || code === 'already-exists') throw new CrmError(409, 'Registro já existe.')
+  // Edição sem servidor: a regra do Firestore recusou (sem permissão, login antigo ou versão desatualizada).
+  if (code === 7 || code === 'permission-denied') throw new CrmError(403, 'Sem permissão para esta ação (ou o registro mudou: recarregue e tente de novo).')
+  if (code === 'not-found') throw new CrmError(404, 'Não encontrado.')
   throw e
 }
 
@@ -108,10 +112,30 @@ export type Writer = ReturnType<ReturnType<typeof crmRepo>['writer']>
  * + uma entrada em crm_audit no mesmo batch (ou grava as duas coisas, ou nenhuma).
  * `now` é injetável para testes.
  */
-export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new Date()) {
+export type CrmRepoOptions = {
+  /**
+   * Itens (documento + auditoria) por lote ao gravar fora de transação. Servidor: 200. Edição sem servidor: poucos,
+   * porque o Firebase limita as consultas que a regra faz por lote (ver docs/CRM_SEM_SERVIDOR.md).
+   */
+  maxItemsPerBatch?: number
+}
+
+/**
+ * Id da auditoria amarrada ao documento: `{coleção}~{id}~{rev}` (exclusão: rev + 1). A regra do Firestore da edição
+ * sem servidor só aceita a gravação se esta linha vier no mesmo lote; no servidor serve como trava extra.
+ */
+export const auditDocId = (collection: string, id: string, rev: number) => `${collection}~${id}~${rev}`
+/** Auditoria sem documento (exportação, importação, sair dos aparelhos). */
+export const freeAuditDocId = () => `free~${randomId(12)}`
+/** Revisão do documento: a criação usa a hora em ms (um id recriado nunca esbarra em auditoria antiga); cada alteração soma 1. */
+export const nextRev = (data: Doc) => (typeof data.rev === 'number' && Number.isFinite(data.rev) ? data.rev : 0) + 1
+
+export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new Date(), opts: CrmRepoOptions = {}) {
   const { companyId } = actor
-  const auditRef = () => db.collection(AUDIT_COLLECTION).doc()
-  const audit = (a: Omit<InternalAuditEntry, 'companyId' | 'actorUid' | 'at'>) => auditEntry(actor, now(), a)
+  const maxItems = Math.max(1, opts.maxItemsPerBatch ?? 200)
+  const auditRef = (id: string) => db.collection(AUDIT_COLLECTION).doc(id)
+  // `ts` = hora do SERVIDOR do Firestore (a regra confere); `at` (texto) fica para exibição e compatibilidade.
+  const audit = (a: Omit<InternalAuditEntry, 'companyId' | 'actorUid' | 'at'>) => ({ ...auditEntry(actor, now(), a), ts: FieldValue.serverTimestamp() })
 
   // Documento de outra empresa responde "não encontrado" (não revela que existe).
   async function load(collection: CrmCollection, id: string): Promise<Loaded> {
@@ -124,56 +148,63 @@ export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new
 
   const scoped = (collection: CrmCollection) => db.collection(collection).where('companyId', '==', companyId)
 
-  function writer() {
+  /** `trusted`: coleções fora da matriz (equipe da edição sem servidor); quem chama já conferiu a permissão. */
+  function writer(wopts: { trusted?: boolean } = {}) {
     const ops: Op[] = []
     let writes = 0
+    const check = (collection: string, action: 'write' | 'delete') => {
+      if (wopts.trusted) return
+      checkCollection(collection)
+      assertCan(actor, collection, action)
+    }
     const w = {
       get size() { return writes },
       create(collection: string, data: Doc, opts: { id?: string } = {}): WithId {
-        checkCollection(collection)
-        assertCan(actor, collection, 'write')
+        check(collection, 'write')
         const ref = opts.id ? db.collection(collection).doc(opts.id) : db.collection(collection).doc()
         const at = now().toISOString()
-        const doc = { ...cleanInput(data), companyId, createdAt: at, updatedAt: at, createdBy: actor.uid }
+        const rev = now().getTime()
+        const doc = { ...cleanInput(data), companyId, createdAt: at, updatedAt: at, createdBy: actor.uid, rev }
         ops.push((b) => {
           b.create(ref, doc)
-          b.create(auditRef(), audit({ action: 'create', collection, docId: ref.id, before: null, after: doc }))
+          b.create(auditRef(auditDocId(collection, ref.id, rev)), audit({ action: 'create', collection: collection as AuditTarget, docId: ref.id, before: null, after: doc }))
         })
         writes += 2
         return { id: ref.id, ...doc }
       },
       /** Atualiza só os campos enviados; falha (409) se o documento mudou desde a leitura (`loaded.updateTime`). */
       update(collection: string, loaded: Loaded, patch: Doc, opts: { unset?: string[] } = {}): WithId {
-        checkCollection(collection)
-        assertCan(actor, collection, 'write')
+        check(collection, 'write')
         const changes = cleanInput(patch)
         const unset = (opts.unset ?? []).filter((k) => !PROTECTED.includes(k) && k in loaded.data)
         const at = now().toISOString()
-        const after: Doc = { ...loaded.data, ...changes, updatedAt: at }
+        const rev = nextRev(loaded.data)
+        const after: Doc = { ...loaded.data, ...changes, updatedAt: at, rev }
         for (const k of unset) delete after[k]
-        const fields: Doc = { ...changes, updatedAt: at }
+        const fields: Doc = { ...changes, updatedAt: at, rev }
         for (const k of unset) fields[k] = FieldValue.delete()
         ops.push((b) => {
           if (loaded.updateTime) b.update(loaded.ref, fields, { lastUpdateTime: loaded.updateTime })
           else b.update(loaded.ref, fields)
-          b.create(auditRef(), audit({ action: 'update', collection, docId: loaded.ref.id, before: loaded.data, after }))
+          b.create(auditRef(auditDocId(collection, loaded.ref.id, rev)), audit({ action: 'update', collection: collection as AuditTarget, docId: loaded.ref.id, before: loaded.data, after }))
         })
         writes += 2
         return { id: loaded.ref.id, ...after }
       },
       /** `ownerOverride`: o serviço já confirmou que o ator é o dono (ex.: atendente apagando a própria tarefa). */
       remove(collection: string, loaded: Loaded, opts: { ownerOverride?: boolean } = {}) {
-        checkCollection(collection)
-        if (!opts.ownerOverride) assertCan(actor, collection, 'delete')
+        if (!opts.ownerOverride) check(collection, 'delete')
+        else if (!wopts.trusted) checkCollection(collection)
+        const rev = nextRev(loaded.data)
         ops.push((b) => {
           b.delete(loaded.ref)
-          b.create(auditRef(), audit({ action: 'delete', collection, docId: loaded.ref.id, before: loaded.data, after: null }))
+          b.create(auditRef(auditDocId(collection, loaded.ref.id, rev)), audit({ action: 'delete', collection: collection as AuditTarget, docId: loaded.ref.id, before: loaded.data, after: null }))
         })
         writes += 2
       },
       /** Só auditoria (ex.: exportação LGPD, resumo de importação). */
       log(target: AuditTarget, docId: string, action: InternalAuditEntry['action'], before: Doc | null, after: Doc | null) {
-        ops.push((b) => { b.create(auditRef(), audit({ action, collection: target, docId, before, after })) })
+        ops.push((b) => { b.create(auditRef(freeAuditDocId()), audit({ action, collection: target, docId, before, after })) })
         writes += 1
       },
       /** Põe as escritas numa transação (tudo ou nada; limite do Firestore: 500 escritas). */
@@ -183,14 +214,12 @@ export function crmRepo(db: Firestore, actor: Actor, now: () => Date = () => new
         ops.length = 0
         writes = 0
       },
-      /** Grava tudo. Até ~450 escritas é atômico (um batch); acima disso, é dividido em batches sequenciais. */
+      /** Grava tudo. Até `maxItemsPerBatch` itens é atômico (um lote); acima disso, é dividido em lotes sequenciais. */
       async commit() {
         const chunks: Op[][] = [[]]
-        let n = 0
         for (const op of ops) {
-          if (n >= 400) { chunks.push([]); n = 0 }
+          if (chunks[chunks.length - 1].length >= maxItems) chunks.push([])
           chunks[chunks.length - 1].push(op)
-          n += 2
         }
         for (const chunk of chunks) {
           if (!chunk.length) continue
