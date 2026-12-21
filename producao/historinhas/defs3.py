@@ -147,3 +147,73 @@ S3['mgmao']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.4,gaps={0:0.
  ('Madeira Cumaru.','Madeira cumarú.',M),
  ('Cada peça é feita à mão, e os materiais mudam conforme o modelo.',None,M),
  ('Segue a SurgiLar e comenta MÓVEL.','Segue a Surgilar e comenta móvel.',M)])
+
+# ---- Lote de historinhas 21/12/2026 — formato "Na minha cidade, todo mundo…" (pedido do dono: foi o que mais deu views)
+# M = narrador, F = personagem (segunda voz). Vozes ElevenLabs v3 no voz_eleven.py.
+S3['hfiado']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.5,4:0.4,5:0.55,8:0.5},lines=[
+ ('Na minha cidade, todo mundo compra fiado no Seu Jorge.',None,M),
+ ('É só falar "anota aí", e ele anota no caderninho.',None,M),
+ ('Fim do mês, todo mundo acerta. Sempre foi assim.',None,F),
+ ('Até que o caderno molhou. Nome borrado, conta sem data.',None,M),
+ ('E ninguém lembrava direito quanto devia.',None,M),
+ ('Eu vendi. Só não sei pra quem.',None,F),
+ ('Então ele chamou a GL12 Consulting.','Então ele chamou a GL Doze Consulting.',M),
+ ('A consultora montou a planilha financeira com as contas a receber: quem comprou, quanto e quando vence.',None,M),
+ ('O fiado continua. Mas agora cada conta tem nome e data.',None,M),
+ ('Segue a GL12 Consulting e comenta PLANILHA.','Segue a GL Doze Consulting e comenta planilha.',M)])
+S3['hleo']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.45,4:0.4,5:0.55,8:0.5},lines=[
+ ('Na minha cidade, todo mundo corta o cabelo com o Léo.',None,M),
+ ('E todo mundo marca horário do mesmo jeito: mandando mensagem.',None,M),
+ ('Tem horário hoje? Que horas fecha? Quanto é a barba?',None,M),
+ ('O Léo respondia entre um corte e outro, com a máquina numa mão e o celular na outra.',None,M),
+ ('Desculpa, só vi agora!',None,F),
+ ('Mas aí o cliente já tinha marcado em outro lugar.',None,M),
+ ('Então ele chamou a GL12 Studios.','Então ele chamou a GL Doze Studios.',M),
+ ('Fizeram uma agenda online: o cliente escolhe o dia, o horário e confirma sozinho.',None,M),
+ ('Agora o Léo só corta. E o celular avisa: horário confirmado.',None,M),
+ ('Segue a GL12 Studios e comenta AGENDA.','Segue a GL Doze Studios e comenta agenda.',M)])
+S3['hantonio']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.5,3:0.5,4:0.45,7:0.5,8:0.5},lines=[
+ ('Na minha cidade, todo mundo tem cadeira de plástico na varanda.',None,M),
+ ('O Seu Antônio tinha quatro. Uma de cada cor.',None,M),
+ ('Sol, chuva, mais sol. E a cadeira foi ficando mole.',None,M),
+ ('Até que, no aniversário da neta… crec.',None,M),
+ ('Tá na hora de trocar essas cadeiras.',None,F),
+ ('A neta mostrou o Puff Comfy, no site da SurgiLar.','A neta mostrou o Puff Cômfi, no site da Surrgilar.',M),
+ ('Revestido em Corano, ele aguenta até cento e sessenta quilos.',None,M),
+ ('Cento e sessenta? Então aguenta até eu!',None,F),
+ ('Agora, quando a família chega, ninguém tem medo de sentar.',None,M),
+ ('Segue a SurgiLar e chama no direct.','Segue a Surrgilar e chama no direct.',M)])
+# ---- Lote 2 de historinhas 21/12/2026
+S3['hze']=dict(speed=1.0,marca='consulting',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.5,4:0.4,5:0.55,8:0.5},lines=[
+ ('Na minha cidade, todo mundo pede orçamento pro Zé eletricista.',None,M),
+ ('Ele vai, olha, mede, e manda o preço no mesmo dia.',None,M),
+ ('Se o cliente quiser, ele me chama.',None,F),
+ ('Só que o cliente esquecia. E o Zé também.',None,M),
+ ('Orçamento enviado, e ninguém voltava a falar.',None,M),
+ ('Eu mandei tanto orçamento esse mês… e fechei quase nada.',None,F),
+ ('Então ele chamou a GL12 Consulting.','Então ele chamou a GL Doze Consulting.',M),
+ ('No CRM, cada orçamento virou uma etapa, e quem fica parado aparece com um aviso pra ele retornar.',None,M),
+ ('Agora o Zé não esquece ninguém. E o cliente lembra dele.',None,M),
+ ('Segue a GL12 Consulting e comenta CRM.','Segue a GL Doze Consulting e comenta cê erre eme.',M)])
+S3['hbeto']=dict(speed=1.0,marca='studios',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.5,4:0.4,5:0.55,8:0.5},lines=[
+ ('Na minha cidade, todo mundo sabe onde fica a pizzaria do Beto.',None,M),
+ ('É só perguntar pra qualquer um na rua.',None,M),
+ ('Pizzaria boa a gente não precisa procurar.',None,F),
+ ('Mas quem vinha de fora procurava no Google…',None,M),
+ ('e não achava cardápio, nem endereço, nem telefone.',None,M),
+ ('Achava a pizzaria do lado.',None,M),
+ ('Então o Beto chamou a GL12 Studios.','Então o Beto chamou a GL Doze Studios.',M),
+ ('Fizeram um site com o cardápio, as fotos das pizzas, o endereço no mapa e um botão pro WhatsApp.',None,M),
+ ('Agora quem é de fora também acha o Beto. E pede.',None,M),
+ ('Segue a GL12 Studios e comenta SITE.','Segue a GL Doze Studios e comenta site.',M)])
+S3['hdomingo']=dict(speed=1.0,marca='surgilar',model='eleven_v3',gap=0.32,gaps={0:0.45,2:0.5,3:0.45,4:0.45,7:0.5,8:0.5},lines=[
+ ('Na minha cidade, todo mundo cochila no sofá depois do almoço de domingo.',None,M),
+ ('O Seu Válter cochila com os pés em cima de um balde virado.',None,M),
+ ('Já tentou a mesinha de centro. A cadeira da cozinha. Até a caixa de som.',None,M),
+ ('Pé no alto descansa. Só falta onde pôr.',None,F),
+ ('No Natal, o filho chegou com um presente redondo.',None,M),
+ ('O conjunto Puff Comfy e Puff Low, da SurgiLar.','O conjunto Puff Cômfi e Puff Lôu, da Surrgilar.',M),
+ ('O Low tem trinta e cinco centímetros de altura e aguenta até cento e quarenta quilos.','O Lôu tem trinta e cinco centímetros de altura e aguenta até cento e quarenta quilos.',M),
+ ('Agora sim. Isso é que é domingo.',None,F),
+ ('E o balde voltou pra lavanderia.',None,M),
+ ('Segue a SurgiLar e comenta CONJUNTO.','Segue a Surrgilar e comenta conjunto.',M)])

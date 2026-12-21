@@ -25,6 +25,12 @@ VOZES={
  'msagenda':{'pm_alex':('eleven',PAULO)},
  'mglow':{'pm_alex':('eleven',PAULO)},
  'mgmao':{'pm_alex':('eleven',PAULO)},
+ 'hfiado':{'pm_alex':('eleven',MARCOS),'pf_dora':('eleven',PAULO)},
+ 'hleo':{'pm_alex':('eleven',PAULO),'pf_dora':('eleven',MARCOS)},
+ 'hantonio':{'pm_alex':('eleven',PAULO),'pf_dora':('eleven',MARCOS)},
+ 'hze':{'pm_alex':('eleven',MARCOS),'pf_dora':('eleven',PAULO)},
+ 'hbeto':{'pm_alex':('eleven',PAULO),'pf_dora':('eleven',MARCOS)},
+ 'hdomingo':{'pm_alex':('eleven',PAULO),'pf_dora':('eleven',MARCOS)},
 }
 SR=24000
 

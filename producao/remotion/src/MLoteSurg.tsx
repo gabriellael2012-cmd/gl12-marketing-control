@@ -15,7 +15,7 @@ const TLw = tLow as TL, TM = tMao as TL;
 const spring = (t: number, at: number, amp = 1) => { const d = t - at; return d < 0 ? 0 : amp * Math.exp(-d * 5) * Math.sin(d * 18); };
 
 /* Puff Comfy (gota grande) e Puff Low (cilindro baixo) — ilustrações */
-const Comfy: React.FC<{x: number; y: number; w: number; sq?: number; z?: number}> = ({x, y, w, sq = 0, z = 30}) => <div style={{position: 'absolute', left: x - w / 2, top: y - w * 0.86, width: w, height: w * 0.86, zIndex: z, transformOrigin: '50% 100%', transform: `scale(${1 + sq * 0.12}, ${1 - sq * 0.16})`}}>
+export const Comfy: React.FC<{x: number; y: number; w: number; sq?: number; z?: number}> = ({x, y, w, sq = 0, z = 30}) => <div style={{position: 'absolute', left: x - w / 2, top: y - w * 0.86, width: w, height: w * 0.86, zIndex: z, transformOrigin: '50% 100%', transform: `scale(${1 + sq * 0.12}, ${1 - sq * 0.16})`}}>
   <div style={{position: 'absolute', left: -w * 0.05, right: -w * 0.05, bottom: -w * 0.06, height: w * 0.14, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.6), transparent)'}} />
   <svg viewBox="0 0 600 520" width={w} height={w * 0.86} style={{position: 'absolute', inset: 0}}>
     <defs><radialGradient id="cg" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#E9C79B" /><stop offset=".55" stopColor="#B88555" /><stop offset="1" stopColor="#6E4A2C" /></radialGradient></defs>
@@ -23,7 +23,7 @@ const Comfy: React.FC<{x: number; y: number; w: number; sq?: number; z?: number}
     <path d="M300 30 C300 200 280 380 300 515" stroke="rgba(60,35,20,.35)" strokeWidth="4" fill="none" />
     <ellipse cx="220" cy="190" rx="60" ry="110" fill="rgba(255,255,255,.18)" transform="rotate(20 220 190)" />
   </svg></div>;
-const Low: React.FC<{x: number; y: number; w: number; sq?: number; z?: number}> = ({x, y, w, sq = 0, z = 31}) => { const h = w * 35 / 65, e = w * 0.28;
+export const Low: React.FC<{x: number; y: number; w: number; sq?: number; z?: number}> = ({x, y, w, sq = 0, z = 31}) => { const h = w * 35 / 65, e = w * 0.28;
   return <div style={{position: 'absolute', left: x - w / 2, top: y - h - e / 2, width: w, height: h + e, zIndex: z, transformOrigin: '50% 100%', transform: `scale(${1 + sq * 0.08}, ${1 - sq * 0.12})`}}>
     <div style={{position: 'absolute', left: -w * 0.05, right: -w * 0.05, bottom: -w * 0.07, height: w * 0.16, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(0,0,0,.6), transparent)'}} />
     <div style={{position: 'absolute', left: 0, right: 0, top: e / 2, height: h, background: 'linear-gradient(90deg,#6E4A2C,#C49263 35%,#E3BE8F 50%,#B88555 70%,#5E3E24)', borderRadius: `0 0 ${w / 2}px ${w / 2}px / 0 0 ${e / 2}px ${e / 2}px`}} />

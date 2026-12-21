@@ -33,7 +33,7 @@ export const Scene: React.FC<{t: number; a: number; b: number; bg?: string; z?: 
 
 /* ---------- personagem 2D ---------- */
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shock' | 'think' | 'angry' | 'smile';
-export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?: string; hair?: string; hairStyle?: 'short' | 'bun' | 'long' | 'curly'; shirt?: string; shirt2?: string; pants?: string; expr?: Expr; talk?: boolean; armL?: number; armR?: number; look?: number; flip?: boolean; z?: number; sit?: boolean; seed?: number}> = ({t, x, y, s = 1, skin = '#E9B48C', hair = '#2B1D16', hairStyle = 'short', shirt = '#2F6BFF', shirt2, pants = '#22283A', expr = 'neutral', talk = false, armL = 8, armR = -8, look = 0, flip = false, z = 5, sit = false, seed = 1}) => {
+export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?: string; hair?: string; hairStyle?: 'short' | 'bun' | 'long' | 'curly'; shirt?: string; shirt2?: string; pants?: string; expr?: Expr; talk?: boolean; armL?: number; armR?: number; look?: number; flip?: boolean; z?: number; sit?: boolean; lounge?: boolean; seed?: number}> = ({t, x, y, s = 1, skin = '#E9B48C', hair = '#2B1D16', hairStyle = 'short', shirt = '#2F6BFF', shirt2, pants = '#22283A', expr = 'neutral', talk = false, armL = 8, armR = -8, look = 0, flip = false, z = 5, sit = false, lounge = false, seed = 1}) => {
   const bob = Math.sin(t * 2.1 + seed) * 4;
   const blinkT = (t + seed * 0.7) % 3.4; const blink = blinkT < 0.12 ? 0.12 : 1;
   const sk2 = shade(skin, -0.12), sh2 = shirt2 || shade(shirt, -0.18);
@@ -58,7 +58,9 @@ export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?:
       default: return <path d="M90 196 Q84 84 200 80 Q318 84 310 190 Q296 130 246 122 Q196 136 150 120 Q104 132 90 196 Z" fill={hair} />;
     }
   })();
-  const legs = sit
+  const legs = lounge
+    ? <g><rect x={122} y={640} width={46} height={130} rx={23} fill={shade(pants, -0.15)} /><rect x={232} y={640} width={46} height={130} rx={23} fill={shade(pants, -0.15)} /><ellipse cx={140} cy={782} rx={46} ry={19} fill="#1a1a1a" /><ellipse cx={260} cy={782} rx={46} ry={19} fill="#1a1a1a" /><ellipse cx={150} cy={606} rx={60} ry={50} fill={pants} /><ellipse cx={250} cy={606} rx={60} ry={50} fill={pants} /><ellipse cx={140} cy={592} rx={26} ry={16} fill="#fff" opacity={0.12} /><ellipse cx={240} cy={592} rx={26} ry={16} fill="#fff" opacity={0.12} /></g>
+    : sit
     ? <g><rect x={140} y={560} width={150} height={52} rx={26} fill={pants} /><rect x={250} y={590} width={46} height={200} rx={23} fill={pants} /><rect x={150} y={590} width={46} height={200} rx={23} fill={pants} /><ellipse cx={278} cy={800} rx={40} ry={18} fill="#1a1a1a" /><ellipse cx={168} cy={800} rx={40} ry={18} fill="#1a1a1a" /></g>
     : <g><rect x={150} y={560} width={46} height={300} rx={23} fill={pants} /><rect x={206} y={560} width={46} height={300} rx={23} fill={pants} /><ellipse cx={168} cy={868} rx={42} ry={18} fill="#1a1a1a" /><ellipse cx={234} cy={868} rx={42} ry={18} fill="#1a1a1a" /></g>;
   const arm = (side: 1 | -1, ang: number) => {
@@ -67,7 +69,7 @@ export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?:
   };
   return <Abs style={{left: x, top: y + bob * s, width: 400 * s, height: 900 * s, zIndex: z, transform: flip ? 'scaleX(-1)' : undefined}}>
     <svg width={400 * s} height={900 * s} viewBox="0 0 400 900" style={{overflow: 'visible'}}>
-      <ellipse cx={200} cy={sit ? 810 : 880} rx={130} ry={20} fill="rgba(0,0,0,.18)" />
+      <ellipse cx={200} cy={lounge ? 792 : sit ? 810 : 880} rx={130} ry={20} fill="rgba(0,0,0,.18)" />
       {legs}
       {arm(-1, armL)}
       <path d="M120 400 Q120 330 200 326 Q280 330 280 400 L284 580 Q200 600 116 580 Z" fill={shirt} />

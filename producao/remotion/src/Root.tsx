@@ -25,6 +25,12 @@ import {HConsult, HCONSULT_LEN} from './HConsult';
 import {HSurgi, HSURGI_LEN} from './HSurgi';
 import {HMedellin, HMEDELLIN_LEN} from './HMedellin';
 import {HClara, HCLARA_LEN} from './HClara';
+import {HFiado, HFIADO_LEN} from './HFiado';
+import {HLeo, HLEO_LEN} from './HLeo';
+import {HAntonio, HANTONIO_LEN} from './HAntonio';
+import {HZe, HZE_LEN} from './HZe';
+import {HBeto, HBETO_LEN} from './HBeto';
+import {HDomingo, HDOMINGO_LEN} from './HDomingo';
 import {HPaulo, HPAULO_LEN} from './HPaulo';
 import {MPuff, MPUFF_LEN} from './MPuff';
 import {MIA, MIA_LEN} from './MIA';
@@ -100,6 +106,12 @@ export const Root: React.FC = () => (
     <Composition id="HStudios" component={HStudios} durationInFrames={HSTUDIOS_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HMedellin" component={HMedellin} durationInFrames={HMEDELLIN_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HClara" component={HClara} durationInFrames={HCLARA_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HFiado" component={HFiado} durationInFrames={HFIADO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HLeo" component={HLeo} durationInFrames={HLEO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HAntonio" component={HAntonio} durationInFrames={HANTONIO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HZe" component={HZe} durationInFrames={HZE_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HBeto" component={HBeto} durationInFrames={HBETO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HDomingo" component={HDomingo} durationInFrames={HDOMINGO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HPaulo" component={HPaulo} durationInFrames={HPAULO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />
   </>

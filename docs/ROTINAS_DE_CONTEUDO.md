@@ -105,3 +105,28 @@ Base: carrossel "Guia do Puff" (8 slides, 1080×1350).
 - @ confirmados (10/12): GL12 Studios **@gl12studios.tec**, GL12 Consulting **@gl12.consulting**, SurgiLar **@surgilar**.
 - Fontes dos carrosséis: o usuário vai enviar uma por conta.
 - Tabela oficial de serviços da GL12 (sem preços nos posts, a menos que o usuário peça).
+
+## Decisão do dono em 21/12/2026 — investir nas historinhas animadas
+- Pedido: **"Invista nas historinhas animadas, foi o que mais deu certo em views."** As historinhas viram o formato
+  principal das três contas; motions e anúncios continuam, mas em menor quantidade.
+- Padrão das novas historinhas: gancho **"Na minha cidade, todo mundo…"**, personagem com nome, problema do dia a dia,
+  virada com a marca, final com prova visual e chamada. Duas vozes ElevenLabs v3 (narrador + personagem). 35 a 40 s.
+- **Lote de 21/12** (kit `producao/remotion/src/HKit.tsx`, roteiros em `defs3.py`, som em `producao/historinhas/som_hlote.py`):
+  - Consulting `HFiado` — Seu Jorge e o fiado no caderninho que molhou → planilha financeira com contas a receber
+    (CTA PLANILHA). Narrador Marcos, Seu Jorge = Paulo. Valores da planilha marcados "VALORES DE EXEMPLO".
+  - Studios `HLeo` — o barbeiro Léo que respondia horário no meio do corte → agenda online (CTA AGENDA). Narrador Paulo,
+    Léo = Marcos. Telas marcadas "exemplo".
+  - SurgiLar `HAntonio` — cadeira de plástico que quebra no aniversário da neta → Puff Comfy (Corano, até 160 kg, dados
+    já confirmados) (CTA DIRECT). Narrador Paulo, Seu Antônio = Marcos. Puff desenhado com "ILUSTRAÇÃO · NÃO É FOTO DO PRODUTO".
+  - Pronúncia: a ElevenLabs engole o "r" de SurgiLar; a grafia falada **"Surrgilar"** (só na voz) resolveu, e o nome
+    funciona melhor no fim da frase.
+  - Personagens sentados usam a pose nova `lounge` do `Char` (joelhos para frente), que lê como "sentado" de frente.
+- **Lote 2 de 21/12** (mesmo kit e mesmo arquivo de som):
+  - Consulting `HZe` — o Zé eletricista que mandava orçamento e ninguém voltava → CRM com etapas e aviso de parado
+    (CTA CRM). Narrador Marcos, Zé = Paulo. Quadro do CRM e valores marcados "exemplo".
+  - Studios `HBeto` — a pizzaria do Beto que todo mundo da cidade conhece, mas quem é de fora não acha no Google → site
+    com cardápio, fotos, mapa e botão de WhatsApp (CTA SITE). Narrador Paulo, Beto = Marcos. Preços do cardápio em branco
+    ("R$ —"), telas marcadas "exemplo".
+  - SurgiLar `HDomingo` — Seu Válter cochila com os pés num balde virado → conjunto Puff Comfy + Puff Low (Low: 35 cm de
+    altura, até 140 kg, dados já confirmados) (CTA CONJUNTO). Narrador Paulo, Seu Válter = Marcos. Puffs desenhados com
+    "ILUSTRAÇÃO · NÃO É FOTO DO PRODUTO".
