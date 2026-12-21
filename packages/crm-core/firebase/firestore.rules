@@ -1,12 +1,410 @@
 rules_version = '2';
 
-// Regras do Firestore do CRM (valem para as DUAS edições: privado e universal, cada uma no seu projeto).
-// O CRM é acessado SOMENTE pelos servidores (Admin SDK, que ignora estas regras e aplica RBAC + escopo por
-// empresa em @gl12/crm-core). Portanto nenhum cliente (navegador/app) lê ou grava NADA diretamente:
-// crm_*, crm_audit, users — tudo negado. Isso fecha qualquer atalho que pulasse a checagem do backend.
-// ATENÇÃO: este arquivo ainda NÃO foi publicado (deploy exige autorização expressa do usuário).
+// =====================================================================================================
+// CRM — regras do Firestore (edição sem servidor, plano Spark). Arquivo único das duas edições.
+//
+// Sem servidor próprio, ESTAS regras são o "backend": rodam nos servidores do Google e decidem tudo o que o
+// navegador pode ler e gravar. O site só repete as checagens para mostrar mensagens; quem garante é aqui.
+// Desenho completo: docs/CRM_SEM_SERVIDOR.md. Testes: apps/api/src/rules.test.ts (emulador, papel por papel).
+//
+// Resumo:
+// - Só usuário logado, com e-mail confirmado (ou isento: `users/{uid}.emailExempt`, gravado só pelo dono),
+//   com `users/{uid}` criado e sessão não encerrada ("sair de todos os aparelhos": `sessionsRevokedAt`).
+// - Papel por empresa em `crm_members/{empresa}_{uid}`. Todo documento crm_* tem `companyId` e só quem é da
+//   empresa lê/grava, conforme a matriz de papéis (admin / gestor / atendente).
+// - Atendente só vê e mexe no que é dele ou sem dono (`ownerId` == uid ou '').
+// - Toda gravação em crm_* vem com a auditoria NO MESMO LOTE: `crm_audit/{coleção}~{id}~{rev}`. O `rev` sobe
+//   de 1 em 1 a cada alteração (quem gravou com base numa versão velha é recusado). Auditoria: só inserção.
+// - Login recente (até 10 min) para: convidar, mudar papel, remover membro, apagar contato, mudar a marca,
+//   criar empresa e "sair de todos os aparelhos".
+// - Nunca a empresa fica sem administrador (`crm_companies.adminCount`).
+// =====================================================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- quem é o usuário ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function profilePath() { return /databases/$(database)/documents/users/$(me()); }
+    function profile() { return get(profilePath()).data; }
+
+    // Sessão válida: logado, perfil criado, e-mail confirmado (ou isento) e login depois do último
+    // "sair de todos os aparelhos".
+    function sessionOk() {
+      return signedIn()
+        && exists(profilePath())
+        && (request.auth.token.email_verified == true || profile().get('emailExempt', false) == true)
+        && (!('sessionsRevokedAt' in profile())
+            || request.auth.token.auth_time * 1000 > profile().sessionsRevokedAt.toMillis());
+    }
+    // Login com senha há no máximo 10 minutos (mesmo limite da versão com servidor).
+    function recent() {
+      return request.auth.token.auth_time is int
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 <= 600000;
+    }
+    function platformAdmin() { return profile().get('platformAdmin', false) == true; }
+
+    // ---------- equipe ----------
+    function memberPath(cid, uid) { return /databases/$(database)/documents/crm_members/$(cid + '_' + uid); }
+    function isMember(cid) { return exists(memberPath(cid, me())); }
+    function isMemberAfter(cid) { return existsAfter(memberPath(cid, me())); }
+    function role(cid) { return get(memberPath(cid, me())).data.role; }
+    function roleIn(cid, roles) { return isMember(cid) && role(cid) in roles; }
+    function isAdmin(cid) { return roleIn(cid, ['admin']); }
+    function isAtendente(cid) { return role(cid) == 'atendente'; }
+    function companyPath(cid) { return /databases/$(database)/documents/crm_companies/$(cid); }
+
+    // ---------- dono do registro ----------
+    function visibleOwner(data) { return data.ownerId in [me(), '']; }
+    // Responsável válido: vazio, o próprio usuário ou alguém da equipe da empresa.
+    function ownerOk(cid, ownerId) {
+      return ownerId is string && (ownerId == '' || ownerId == me() || exists(memberPath(cid, ownerId)));
+    }
+    function refVisible(col, id, cid) {
+      let r = get(/databases/$(database)/documents/$(col)/$(id)).data;
+      return r.companyId == cid && visibleOwner(r);
+    }
+
+    // ---------- revisão + auditoria amarrada ----------
+    function auditPath(col, id, rev) { return /databases/$(database)/documents/crm_audit/$(col + '~' + id + '~' + string(rev)); }
+    function createAudited(col, id) {
+      let d = request.resource.data;
+      return d.companyId is string
+        && d.createdBy == me()
+        && d.createdAt is string
+        && d.rev is int
+        && existsAfter(auditPath(col, id, d.rev));
+    }
+    function updateAudited(col, id) {
+      let d = request.resource.data;
+      return !d.diff(resource.data).affectedKeys().hasAny(['companyId', 'createdAt', 'createdBy'])
+        && d.rev == resource.data.get('rev', 0) + 1
+        && existsAfter(auditPath(col, id, d.rev));
+    }
+    function deleteAudited(col, id) {
+      return existsAfter(auditPath(col, id, resource.data.get('rev', 0) + 1));
+    }
+    function cidNew() { return request.resource.data.companyId; }
+    function cidOld() { return resource.data.companyId; }
+
+    // =====================================================================================================
+    // Perfil do usuário: só o próprio lê. Campos de permissão (emailExempt, platformAdmin) só pelo script do dono.
+    // =====================================================================================================
+    match /users/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'createdAt'])
+        && (!('displayName' in request.resource.data)
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120));
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'sessionsRevokedAt'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName'])
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['sessionsRevokedAt'])
+            || (request.resource.data.sessionsRevokedAt == request.time && recent()));
+      allow list, delete: if false;
+    }
+
+    // =====================================================================================================
+    // Empresas. Criar: só administrador da plataforma (edição universal), com login recente.
+    // Alterar: só o contador de administradores, junto com a mudança de papel que o justifica.
+    // =====================================================================================================
+    function adminBefore(mid) {
+      let p = /databases/$(database)/documents/crm_members/$(mid);
+      return exists(p) && get(p).data.role == 'admin';
+    }
+    function adminAfter(mid) {
+      let p = /databases/$(database)/documents/crm_members/$(mid);
+      return existsAfter(p) && getAfter(p).data.role == 'admin';
+    }
+    function adminDelta(mid) { return (adminAfter(mid) ? 1 : 0) - (adminBefore(mid) ? 1 : 0); }
+    // Toda mudança de "é admin" de um membro anda junto com o contador da empresa (mesmo lote).
+    function adminCountFollows(cid, mid) {
+      return adminDelta(mid) == 0
+        || (getAfter(companyPath(cid)).data.get('adminChange', '') == mid
+            && getAfter(companyPath(cid)).data.adminCount == get(companyPath(cid)).data.get('adminCount', 0) + adminDelta(mid));
+    }
+
+    match /crm_companies/{cid} {
+      allow get: if sessionOk() && (isMember(cid) || platformAdmin());
+      allow list: if sessionOk() && platformAdmin();
+      allow create: if sessionOk() && platformAdmin() && recent()
+        && request.resource.data.companyId == cid
+        && request.resource.data.adminCount == 0
+        && createAudited('crm_companies', cid);
+      allow update: if sessionOk()
+        && (isMember(cid) || isMemberAfter(cid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminCount', 'adminChange'])
+        && request.resource.data.adminCount is int
+        && request.resource.data.adminCount >= 1
+        && request.resource.data.adminChange.matches(cid + '_[A-Za-z0-9]+')
+        && adminDelta(request.resource.data.adminChange) != 0
+        && request.resource.data.adminCount == resource.data.get('adminCount', 0) + adminDelta(request.resource.data.adminChange);
+      allow delete: if false;
+    }
+
+    // =====================================================================================================
+    // Equipe. `crm_members/{empresa}_{uid}`: nome + papel (todos da empresa veem). E-mail em crm_member_emails
+    // (só admin vê). Entrar na empresa = aceitar um convite válido no mesmo lote.
+    // =====================================================================================================
+    function inviteAcceptable(code, cid, roleName) {
+      let inv = get(/databases/$(database)/documents/crm_invites/$(code)).data;
+      let invAfter = getAfter(/databases/$(database)/documents/crm_invites/$(code)).data;
+      return inv.companyId == cid
+        && inv.role == roleName
+        && request.auth.token.email is string
+        && inv.email == request.auth.token.email.lower()
+        && inv.revoked == false
+        && inv.get('acceptedBy', null) == null
+        && inv.expiresAtTs > request.time
+        && invAfter.get('acceptedBy', null) == me();
+    }
+
+    match /crm_members/{mid} {
+      allow get: if sessionOk() && (resource == null || resource.data.uid == me() || isMember(resource.data.companyId));
+      allow list: if sessionOk() && (resource.data.uid == me() || isMember(resource.data.companyId));
+      allow create: if sessionOk()
+        && request.resource.data.uid == me()
+        && mid == request.resource.data.companyId + '_' + me()
+        && request.resource.data.keys().hasOnly(['companyId', 'uid', 'role', 'displayName', 'joinedAt', 'inviteCode', 'rev', 'createdAt', 'updatedAt', 'createdBy'])
+        && request.resource.data.role in ['admin', 'gestor', 'atendente']
+        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 120))
+        && inviteAcceptable(request.resource.data.inviteCode, request.resource.data.companyId, request.resource.data.role)
+        && createAudited('crm_members', mid)
+        && adminCountFollows(request.resource.data.companyId, mid);
+      allow update: if sessionOk() && isAdmin(cidOld()) && recent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'rev', 'updatedAt'])
+        && request.resource.data.role in ['admin', 'gestor', 'atendente']
+        && updateAudited('crm_members', mid)
+        && adminCountFollows(cidOld(), mid);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && recent()
+        && deleteAudited('crm_members', mid)
+        && adminCountFollows(cidOld(), mid);
+    }
+
+    match /crm_member_emails/{mid} {
+      allow get, list: if sessionOk() && isAdmin(resource.data.companyId);
+      allow create: if sessionOk()
+        && mid == request.resource.data.companyId + '_' + me()
+        && request.resource.data.keys().hasOnly(['companyId', 'uid', 'email'])
+        && request.resource.data.uid == me()
+        && request.resource.data.email == request.auth.token.email.lower()
+        && !exists(memberPath(request.resource.data.companyId, me()))
+        && existsAfter(memberPath(request.resource.data.companyId, me()));
+      allow delete: if sessionOk() && isAdmin(cidOld()) && recent();
+      allow update: if false;
+    }
+
+    // =====================================================================================================
+    // Convites. O código é o id do documento (aleatório, longo): quem tem o link abre; ninguém lista, só o admin.
+    // =====================================================================================================
+    match /crm_invites/{code} {
+      allow get: if signedIn();
+      allow list: if sessionOk() && isAdmin(resource.data.companyId);
+      allow create: if sessionOk()
+        && code.size() >= 20
+        && ((isAdmin(cidNew()) && recent()) || (platformAdmin() && recent() && exists(companyPath(cidNew()))))
+        && request.resource.data.keys().hasOnly(['companyId', 'email', 'role', 'expiresAt', 'expiresAtTs', 'revoked', 'companyName', 'branding', 'rev', 'createdAt', 'updatedAt', 'createdBy'])
+        && request.resource.data.role in ['admin', 'gestor', 'atendente']
+        && request.resource.data.email is string
+        && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.revoked == false
+        && request.resource.data.expiresAtTs > request.time
+        && request.resource.data.expiresAtTs < request.time + duration.value(8, 'd')
+        && createAudited('crm_invites', code);
+      allow update: if sessionOk() && updateAudited('crm_invites', code) && (
+        // revogar: admin, convite ainda não aceito
+        (isAdmin(cidOld())
+          && resource.data.get('acceptedBy', null) == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked', 'revokedAt', 'revokedBy', 'updatedAt', 'rev'])
+          && request.resource.data.revoked == true
+          && request.resource.data.revokedBy == me())
+        ||
+        // aceitar: o próprio convidado, entrando na equipe no mesmo lote (a regra de crm_members confere o resto)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acceptedBy', 'acceptedAt', 'updatedAt', 'rev'])
+          && request.resource.data.acceptedBy == me()
+          && !exists(memberPath(cidOld(), me()))
+          && existsAfter(memberPath(cidOld(), me())))
+      );
+      allow delete: if false;
+    }
+
+    // =====================================================================================================
+    // Configurações da empresa (id = empresa).
+    // =====================================================================================================
+    match /crm_settings/{cid} {
+      allow get: if sessionOk() && (isMember(cid) || platformAdmin());
+      allow list: if false;
+      allow create: if sessionOk()
+        && request.resource.data.companyId == cid
+        && (isAdmin(cid) || (platformAdmin() && exists(companyPath(cid))))
+        && createAudited('crm_settings', cid);
+      allow update: if sessionOk() && isAdmin(cid)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['branding']) || recent())
+        && updateAudited('crm_settings', cid);
+      allow delete: if false;
+    }
+
+    // =====================================================================================================
+    // Dados da empresa.
+    // =====================================================================================================
+
+    // Contatos: atendente só os dele ou sem dono; apagar = admin com login recente (LGPD).
+    match /crm_contacts/{id} {
+      allow read: if sessionOk() && isMember(cidOld()) && (!isAtendente(cidOld()) || visibleOwner(resource.data));
+      allow create: if sessionOk() && isMember(cidNew())
+        && ownerOk(cidNew(), request.resource.data.ownerId)
+        && (!isAtendente(cidNew()) || request.resource.data.ownerId == me())
+        && createAudited('crm_contacts', id);
+      allow update: if sessionOk() && isMember(cidOld())
+        && (!isAtendente(cidOld()) || (visibleOwner(resource.data)
+            && (request.resource.data.ownerId == resource.data.ownerId || request.resource.data.ownerId == me())))
+        && (request.resource.data.ownerId == resource.data.get('ownerId', '') || ownerOk(cidOld(), request.resource.data.ownerId))
+        && updateAudited('crm_contacts', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && recent() && deleteAudited('crm_contacts', id);
+    }
+
+    // Negócios: atendente só os dele ou sem dono, e só ligados a contato que ele vê.
+    match /crm_deals/{id} {
+      allow read: if sessionOk() && isMember(cidOld()) && (!isAtendente(cidOld()) || visibleOwner(resource.data));
+      allow create: if sessionOk() && isMember(cidNew())
+        && ownerOk(cidNew(), request.resource.data.ownerId)
+        && (!isAtendente(cidNew()) || (request.resource.data.ownerId == me()
+            && refVisible('crm_contacts', request.resource.data.contactId, cidNew())))
+        && createAudited('crm_deals', id);
+      allow update: if sessionOk() && isMember(cidOld())
+        && request.resource.data.contactId == resource.data.contactId
+        && (!isAtendente(cidOld()) || (visibleOwner(resource.data)
+            && (request.resource.data.ownerId == resource.data.ownerId || request.resource.data.ownerId == me())))
+        && (request.resource.data.ownerId == resource.data.get('ownerId', '') || ownerOk(cidOld(), request.resource.data.ownerId))
+        && updateAudited('crm_deals', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && deleteAudited('crm_deals', id);
+    }
+
+    // Tarefas: atendente só as dele ou sem dono; o dono pode apagar a própria.
+    function taskLinksOk(cid) {
+      let d = request.resource.data;
+      return (!('dealId' in d) || refVisible('crm_deals', d.dealId, cid))
+        && (!('contactId' in d) || refVisible('crm_contacts', d.contactId, cid));
+    }
+    function taskLinksChanged() {
+      let d = request.resource.data;
+      return d.get('dealId', '') != resource.data.get('dealId', '') || d.get('contactId', '') != resource.data.get('contactId', '');
+    }
+    match /crm_tasks/{id} {
+      allow read: if sessionOk() && isMember(cidOld()) && (!isAtendente(cidOld()) || visibleOwner(resource.data));
+      allow create: if sessionOk() && isMember(cidNew())
+        && ownerOk(cidNew(), request.resource.data.ownerId)
+        && (!isAtendente(cidNew()) || (request.resource.data.ownerId == me() && taskLinksOk(cidNew())))
+        && createAudited('crm_tasks', id);
+      allow update: if sessionOk() && isMember(cidOld())
+        && (!isAtendente(cidOld()) || (visibleOwner(resource.data)
+            && (request.resource.data.ownerId == resource.data.ownerId || request.resource.data.ownerId == me())
+            && (!taskLinksChanged() || taskLinksOk(cidOld()))))
+        && (request.resource.data.ownerId == resource.data.get('ownerId', '') || ownerOk(cidOld(), request.resource.data.ownerId))
+        && updateAudited('crm_tasks', id);
+      allow delete: if sessionOk() && isMember(cidOld())
+        && (role(cidOld()) in ['admin', 'gestor'] || resource.data.ownerId == me())
+        && deleteAudited('crm_tasks', id);
+    }
+
+    // Atividades (histórico do contato): atendente vê as dos contatos que ele vê.
+    match /crm_activities/{id} {
+      allow read: if sessionOk() && isMember(cidOld())
+        && (!isAtendente(cidOld()) || refVisible('crm_contacts', resource.data.contactId, cidOld()));
+      allow create: if sessionOk() && isMember(cidNew())
+        && request.resource.data.contactId is string
+        && (!isAtendente(cidNew())
+            || refVisible('crm_contacts', request.resource.data.contactId, cidNew())
+            || (('dealId' in request.resource.data) && refVisible('crm_deals', request.resource.data.dealId, cidNew())))
+        && createAudited('crm_activities', id);
+      allow update: if sessionOk() && roleIn(cidOld(), ['admin', 'gestor']) && updateAudited('crm_activities', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && deleteAudited('crm_activities', id);
+    }
+
+    // Funis: todos leem; só admin altera.
+    match /crm_pipelines/{id} {
+      allow read: if sessionOk() && (isMember(cidOld()) || platformAdmin());
+      allow create: if sessionOk()
+        && (isAdmin(cidNew()) || (platformAdmin() && exists(companyPath(cidNew()))))
+        && createAudited('crm_pipelines', id);
+      allow update: if sessionOk() && isAdmin(cidOld()) && updateAudited('crm_pipelines', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && deleteAudited('crm_pipelines', id);
+    }
+
+    // Origem por vídeo/post: todos leem; admin e gestor cadastram; só admin apaga.
+    match /crm_content_sources/{id} {
+      allow read: if sessionOk() && isMember(cidOld());
+      allow create: if sessionOk() && roleIn(cidNew(), ['admin', 'gestor']) && createAudited('crm_content_sources', id);
+      allow update: if sessionOk() && roleIn(cidOld(), ['admin', 'gestor']) && updateAudited('crm_content_sources', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && deleteAudited('crm_content_sources', id);
+    }
+
+    // Decisões sobre a "próxima melhor ação" (id = hash da sugestão; ninguém lista).
+    function suggestionVisible(data) {
+      return data.decidedBy == me()
+        || (('contactId' in data) && refVisible('crm_contacts', data.contactId, data.companyId))
+        || (('dealId' in data) && refVisible('crm_deals', data.dealId, data.companyId));
+    }
+    match /crm_suggestions/{id} {
+      allow get: if sessionOk() && (resource == null
+        || (isMember(cidOld()) && (!isAtendente(cidOld()) || suggestionVisible(resource.data))));
+      allow list: if false;
+      allow create: if sessionOk() && isMember(cidNew())
+        && (!isAtendente(cidNew()) || request.resource.data.decidedBy == me())
+        && createAudited('crm_suggestions', id);
+      allow update: if sessionOk() && isMember(cidOld())
+        && (!isAtendente(cidOld()) || (suggestionVisible(resource.data) && request.resource.data.decidedBy == me()))
+        && updateAudited('crm_suggestions', id);
+      allow delete: if sessionOk() && isAdmin(cidOld()) && deleteAudited('crm_suggestions', id);
+    }
+
+    // =====================================================================================================
+    // Auditoria: só inserção; leitura só do admin da empresa. Cada linha precisa corresponder a uma gravação
+    // real do mesmo lote (criar / alterar / apagar, deduzido comparando o documento antes e depois).
+    // Linhas "livres" (exportação LGPD, importação, sair dos aparelhos): `crm_audit/free~{aleatório}`.
+    // =====================================================================================================
+    function auditBaseOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['companyId', 'actorUid', 'action', 'collection', 'docId', 'before', 'after', 'at', 'ts'])
+        && d.actorUid == me()
+        && d.ts == request.time
+        && d.companyId is string
+        && d.action in ['create', 'update', 'delete']
+        && (isMemberAfter(d.companyId) || platformAdmin());
+    }
+    function docAuditOk(parts) {
+      let d = request.resource.data;
+      let t = /databases/$(database)/documents/$(parts[0])/$(parts[1]);
+      let rev = int(parts[2]);
+      return d.collection == parts[0]
+        && d.docId == parts[1]
+        && parts[0] in ['crm_contacts', 'crm_deals', 'crm_pipelines', 'crm_activities', 'crm_tasks', 'crm_content_sources',
+                        'crm_suggestions', 'crm_settings', 'crm_invites', 'crm_companies', 'crm_members']
+        && (
+          (d.action == 'create' && !exists(t) && existsAfter(t)
+            && getAfter(t).data.rev == rev && getAfter(t).data.companyId == d.companyId)
+          || (d.action == 'update' && exists(t) && existsAfter(t)
+            && getAfter(t).data.rev == rev && get(t).data.get('rev', 0) + 1 == rev
+            && get(t).data.companyId == d.companyId)
+          || (d.action == 'delete' && exists(t) && !existsAfter(t)
+            && get(t).data.get('rev', 0) + 1 == rev && get(t).data.companyId == d.companyId)
+        );
+    }
+    match /crm_audit/{aid} {
+      allow get, list: if sessionOk() && isAdmin(resource.data.companyId);
+      allow create: if sessionOk() && auditBaseOk() && (
+        (aid.split('~').size() == 3 && docAuditOk(aid.split('~')))
+        || (aid.split('~').size() == 2 && aid.split('~')[0] == 'free'
+            && aid.split('~')[1].size() >= 16
+            && request.resource.data.collection in ['crm_exports', 'crm_imports', 'crm_sessions']
+            && isMember(request.resource.data.companyId))
+      );
+      allow update, delete: if false;
+    }
+
+    // Qualquer outra coleção: fechada.
     match /{document=**} {
       allow read, write: if false;
     }
