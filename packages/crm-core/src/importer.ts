@@ -25,7 +25,7 @@ export function detectDelimiter(text: string): ';' | ',' {
 }
 
 export function parseCsv(csv: string): { columns: string[]; rows: string[][] } {
-  if (Buffer.byteLength(csv, 'utf8') > MAX_CSV_BYTES) throw new CrmError(413, 'Arquivo maior que 2 MB.')
+  if (new TextEncoder().encode(csv).length > MAX_CSV_BYTES) throw new CrmError(413, 'Arquivo maior que 2 MB.')
   const text = csv.replace(/^\uFEFF/, '')
   if (!text.trim()) throw new CrmError(400, 'Arquivo vazio.')
   let records: string[][]

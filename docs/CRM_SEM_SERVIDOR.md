@@ -59,6 +59,12 @@ remover, apagar contato e exportar, "sair de todos os aparelhos", auditoria de t
 | Máscara de dado pessoal na auditoria | servidor garantia | o site aplica; quem lê a auditoria é só o administrador, que já vê os dados |
 | App Check obrigatório | opcional no servidor | continua opcional (no console do Firebase) |
 | `TRUST_PROXY` e cabeçalhos da API | existiam | não existem mais (não há API) |
+| E-mails da equipe para o gestor | gestor via | **só o administrador** vê os e-mails (gestor vê nome e papel) |
+| Aviso de contato duplicado para o atendente | olhava o banco inteiro | olha só os contatos que ele pode ver (dele ou sem dono) |
+| Atendente renomeia contato | o nome mudava em todos os negócios | muda nos negócios que ele vê; nos de outro dono fica o nome antigo até alguém editar |
+| E-mail do convite | só o servidor lia | quem tem o código do convite consegue ler o e-mail convidado (o código é longo e aleatório) |
+| "Sair de todos os aparelhos" | derrubava o login no Firebase | **bloqueia o CRM** em todos os aparelhos (o banco recusa); o login do Firebase em si só expira sozinho (até 1 h) |
+| Contagens dentro de uma gravação | dentro da transação | lidas logo antes (ex.: "último administrador" — a regra do banco garante mesmo assim) |
 
 Cotas grátis do Spark (por dia): 50 mil leituras, 20 mil gravações, 20 mil exclusões; 1 GiB de banco; login por
 e-mail ilimitado na prática para o tamanho do CRM. Passando da cota, o Firebase **para de atender até o dia seguinte —
@@ -73,6 +79,38 @@ não cobra nada**, porque não há cartão.
 4. Publicação grátis: script só com Hosting + regras + índices (sem Cloud Run, sem cartão). O dono roda.
 
 A versão com servidor (Cloud Run, `deploy/crm-api.Dockerfile`) fica no repositório para o dia em que valer a pena.
+
+## Como ficou (22/12/2026) — Etapas 1 a 4 prontas, nada publicado
+
+- **Regras**: `packages/crm-core/firebase/firestore.rules` — 38 testes papel por papel (`apps/api/src/rules.test.ts`).
+- **Núcleo no navegador**: `packages/crm-core/src/web/` (`createLocalApi`, adaptador `webFirestore`, equipe e convites).
+  Responde as mesmas rotas `/api/crm` dentro do navegador; as telas não mudaram. Testes ponta a ponta contra o emulador
+  com as regras ligadas: `apps/api/src/local-api.test.ts`.
+- **Sites**: com `VITE_CRM_SEM_SERVIDOR=true` (`apps/web`, `apps/crm-universal-web`) o site usa o núcleo local.
+  Sem essa variável continua igual à versão com servidor.
+- **e2e**: `npm run e2e:crm:sem-servidor` (as duas edições, navegador de verdade, emulador com regras).
+- **Funil**: enquanto uma mudança de etapa grava, aparece "Salvando…" e o navegador avisa se a pessoa tentar fechar
+  a página (sem servidor a gravação leva um pouco mais).
+- **Publicação grátis**: `deploy/publicar-crm-gratis.sh privado|universal <projeto>` — Hosting + regras + índices +
+  primeiro acesso (`packages/crm-core/scripts/primeiro-acesso-sem-servidor.ts`). Para se o projeto tiver faturamento
+  ligado. Configuração do site: `apps/*/firebase.gratis.json` (sem `/api`, CSP liberando só `firestore.googleapis.com`
+  a mais). **Quem roda é o dono.**
+
+### O que falta — trabalho manual do dono (por último)
+
+1. Criar o projeto **`gl12-consulting-crm`** em https://console.firebase.google.com → Adicionar projeto → **sem**
+   Google Analytics → plano **Spark** (não cadastrar cartão). Se o nome já existir, o console sugere outro id: anote o
+   id final.
+2. No console do projeto: **Authentication → Começar → E-mail/senha → Ativar → Salvar** (o script tenta ligar
+   sozinho; se não conseguir, ele para e pede isso).
+3. No Cloud Shell (https://shell.cloud.google.com), logado na mesma conta:
+   ```
+   git clone https://github.com/gabriellael2012-cmd/gl12-marketing-control.git
+   cd gl12-marketing-control && git checkout claude/rotinas-tres-marcas-1796869999
+   bash deploy/publicar-crm-gratis.sh privado gl12-consulting-crm
+   ```
+   Digitar `PUBLICAR`, depois o seu e-mail e nome. Abrir o link de senha que aparece, definir a senha e entrar em
+   `https://gl12-consulting-crm.web.app/login`.
 
 ## Prioridade
 

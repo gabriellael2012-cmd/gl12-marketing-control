@@ -37,6 +37,7 @@ export async function newPage() {
   const page = await ctx.newPage()
   page.setDefaultTimeout(15_000)
   page.on('pageerror', (e) => console.log(`[navegador] erro na página: ${e.message}`))
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && m.text().startsWith('CRM:')) console.log(`[navegador] ${m.text()}`) })
   pages.add(page)
   page.on('close', () => pages.delete(page))
   return page
@@ -109,8 +110,12 @@ async function authPost(pathname, body, owner = false) {
   return j
 }
 
+// Sem servidor: guarda quem é o dono de cada token, para `api()` entrar como a mesma pessoa no servidor de bolso.
+const credOf = new Map()
 export async function signInRest(email, password = PASSWORD) {
-  return (await authPost('accounts:signInWithPassword', { email, password, returnSecureToken: true })).idToken
+  const token = (await authPost('accounts:signInWithPassword', { email, password, returnSecureToken: true })).idToken
+  credOf.set(token, { email, password })
+  return token
 }
 
 /** Nome (displayName) da conta no Auth do emulador. */
@@ -148,6 +153,12 @@ export async function completePasswordReset(email, newPassword) {
 /* ------------------------- API do CRM (preparação e conferência) ------------------------- */
 
 export async function api(token, method, pathname, { body, company } = {}) {
+  if (STACK.semServidor) {
+    const cred = credOf.get(token)
+    if (!cred) throw new Error('api() sem servidor: use um token de signInRest()')
+    const { localApiCall } = await import('./sem-servidor.ts')
+    return localApiCall(STACK, cred, method, pathname, { body, company })
+  }
   const r = await fetch(`${STACK.apiUrl}${pathname}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(company ? { 'X-Company-Id': company } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },

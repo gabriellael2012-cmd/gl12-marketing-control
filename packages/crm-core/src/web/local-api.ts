@@ -47,10 +47,17 @@ export type LocalApiOptions = {
   now?: () => Date
   /** Itens por lote de gravação (padrão 3; ver docs/CRM_SEM_SERVIDOR.md — limite de consultas da regra por lote). */
   maxItemsPerBatch?: number
+  /**
+   * Prazo do "login recente" checado AQUI para pedir a senha (padrão 600 s). Só pode ser MENOR que o da regra do
+   * Firestore (600 s), nunca maior: valores fora de 1–600 são ignorados. Os testes e2e usam um prazo curto.
+   */
+  recentLoginMaxAgeSec?: number
   /** Relógio real para o login recente (testes). */
   wallClockMs?: () => number
   /** Erros inesperados (o site manda para o console). */
   onError?: (e: unknown) => void
+  /** Respostas de erro esperadas (4xx), para diagnóstico no emulador. */
+  onRefused?: (method: string, path: string, status: number, message: string) => void
 }
 
 type Req = { method: string; path: string; query: URLSearchParams; body: unknown; companyHeader?: string }
@@ -126,7 +133,8 @@ export function createLocalApi(opts: LocalApiOptions) {
     return cache.value
   }
 
-  const recent = (user: AuthenticatedUser) => assertRecentLogin(user, RECENT_LOGIN_MAX_AGE_SEC, wallClock())
+  const maxAge = opts.recentLoginMaxAgeSec && opts.recentLoginMaxAgeSec >= 1 && opts.recentLoginMaxAgeSec <= RECENT_LOGIN_MAX_AGE_SEC ? opts.recentLoginMaxAgeSec : RECENT_LOGIN_MAX_AGE_SEC
+  const recent = (user: AuthenticatedUser) => assertRecentLogin(user, maxAge, wallClock())
 
   async function ctxOf(req: Req): Promise<Ctx> {
     const { user, deps } = await identify()
@@ -319,7 +327,10 @@ export function createLocalApi(opts: LocalApiOptions) {
         if (!(err instanceof CrmError)) {
           try { mapFirestoreError(err) } catch (mapped) { err = mapped }
         }
-        if (err instanceof CrmError) return json({ error: err.message, ...(err.extra ?? {}) }, err.status)
+        if (err instanceof CrmError) {
+          opts.onRefused?.(req.method, req.path, err.status, err.message)
+          return json({ error: err.message, ...(err.extra ?? {}) }, err.status)
+        }
         opts.onError?.(e)
         return json({ error: 'Erro interno.' }, 500)
       }

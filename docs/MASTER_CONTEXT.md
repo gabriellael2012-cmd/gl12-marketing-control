@@ -146,3 +146,10 @@ Nenhuma etapa além da Primeira foi iniciada.
 ## Decisão 21/12/2026 — ordem de prioridade
 - O CRM da GL12 Consulting no plano grátis do Firebase (`docs/CRM_SEM_SERVIDOR.md`) fica **por último** (dono: "vamos
   deixar esse projeto por último"). Prioridade atual: historinhas animadas (formato que mais deu views).
+
+## 22/12/2026 — CRM sem servidor (plano Spark, grátis) pronto para publicar
+- Dono: "Faz tudo que deve fazer com CRM e deixa o meu trabalho manual por último". Etapas 1–4 de
+  `docs/CRM_SEM_SERVIDOR.md` feitas e testadas no emulador (regras, núcleo no navegador, sites, e2e, script de publicação).
+- Nada foi publicado. Falta só o trabalho manual do dono (criar `gl12-consulting-crm` no Spark, ligar e-mail/senha,
+  rodar `deploy/publicar-crm-gratis.sh privado gl12-consulting-crm` no Cloud Shell) — passo a passo em
+  `CRM_SEM_SERVIDOR.md`, seção "O que falta".

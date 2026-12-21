@@ -13,9 +13,9 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowRightLeft, Clock, GripVertical, KanbanSquare, MoreHorizontal, Plus, Settings2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { keys, useAllDeals, useCid, useMemberName, useMembers, usePipelines, useSettings } from '../api/hooks'
 import { DealSheet, NewDealDialog } from '../components/DealDialogs'
@@ -35,13 +35,32 @@ type DealsData = { items: Deal[]; truncated: boolean }
 type MoveVars = { deal: Deal; stage: Stage; lostReason?: string }
 
 /** Mudança de etapa com atualização otimista e volta ao estado anterior se o servidor recusar. */
+const moveDealKey = (cid: string) => ['moveDeal', cid]
+
+/** Mudança de etapa ainda sendo gravada: mostra "Salvando…" e avisa antes de fechar/recarregar a página. */
+function useSavingMoves() {
+  const saving = useIsMutating({ mutationKey: moveDealKey(useCid()) }) > 0
+  useEffect(() => {
+    if (!saving) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [saving])
+  return saving
+}
+
 function useMoveDeal(pipelineId: string | undefined) {
   const { client } = useCrmConfig()
   const cid = useCid()
   const qc = useQueryClient()
   const toast = useToast()
   const key = keys.deals(cid, { pipelineId })
+  const mutationKey = moveDealKey(cid)
+  // Outra mudança de etapa ainda em andamento (a que está terminando também conta)? Então a resposta desta é
+  // velha: não sobrescreve a tela nem recarrega a lista, senão o cartão "volta" por um instante. A última recarrega.
+  const othersPending = () => qc.isMutating({ mutationKey }) > 1
   return useMutation({
+    mutationKey,
     mutationFn: ({ deal, stage, lostReason }: MoveVars) => client.deals.moveStage(deal.id, { stageId: stage.id, ...(lostReason ? { lostReason } : {}) }),
     onMutate: async ({ deal, stage, lostReason }) => {
       await qc.cancelQueries({ queryKey: key })
@@ -56,12 +75,12 @@ function useMoveDeal(pipelineId: string | undefined) {
       toast.error(`Não foi possível mover “${deal.title}”. ${(err as Error).message}`)
     },
     onSuccess: (updated, { stage }) => {
-      qc.setQueryData<DealsData>(key, (cur) => (cur ? { ...cur, items: cur.items.map((d) => (d.id === updated.id ? updated : d)) } : cur))
+      if (!othersPending()) qc.setQueryData<DealsData>(key, (cur) => (cur ? { ...cur, items: cur.items.map((d) => (d.id === updated.id ? updated : d)) } : cur))
       qc.setQueryData(keys.deal(cid, updated.id), updated)
       toast.success(`“${updated.title}” movido para ${stage.name}.`)
     },
     onSettled: (_d, _e, { deal }) => {
-      void qc.invalidateQueries({ queryKey: keys.deals(cid) })
+      if (!othersPending()) void qc.invalidateQueries({ queryKey: keys.deals(cid) })
       void qc.invalidateQueries({ queryKey: keys.dashboard(cid) })
       void qc.invalidateQueries({ queryKey: keys.suggestions(cid) })
       void qc.invalidateQueries({ queryKey: keys.activities(cid, deal.contactId) })
@@ -116,6 +135,7 @@ function Board({ pipeline, pipelines, onPipeline }: { pipeline: Pipeline; pipeli
   const settings = useSettings()
   const members = useMembers()
   const move = useMoveDeal(pipeline.id)
+  const saving = useSavingMoves()
   const [owner, setOwner] = useState<string>('*')
   const [openDeal, setOpenDeal] = useState<string | null>(null)
   const [newDealStage, setNewDealStage] = useState<string | null>(null)
@@ -239,6 +259,7 @@ function Board({ pipeline, pipelines, onPipeline }: { pipeline: Pipeline; pipeli
           <DragOverlay dropAnimation={null}>{dragging ? <DealCard deal={dragging} stage={pipeline.stages.find((s) => s.id === dragging.stageId)} showValue={showValue} staleDefault={settings.data?.defaultStaleDays} overlay /> : null}</DragOverlay>
         </DndContext>
       )}
+      <p role="status" className="mt-2 min-h-[18px] text-[12px] text-muted">{saving ? 'Salvando…' : ''}</p>
       {deals.data?.truncated && <p className="mt-2 text-[12px] text-warning">Mostrando os primeiros 4.000 negócios deste funil.</p>}
       {!deals.isPending && deals.data && !deals.data.items.length && (
         <p className="mt-2 text-center text-[13px] text-muted">Nenhum negócio neste funil ainda. Crie um pelo botão “Novo negócio” ou a partir de um contato.</p>

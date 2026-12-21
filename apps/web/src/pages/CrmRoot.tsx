@@ -1,10 +1,13 @@
 import { type CrmEditionConfig, CrmApp, CrmProvider } from '@gl12/crm-ui'
 import { useMemo } from 'react'
 import { useAuth } from '../contexts/auth-context'
-import { getAppCheckToken, idleTimeoutMinutes } from '../lib/firebase'
+import { app, auth, getAppCheckToken, idleTimeoutMinutes, useEmulators } from '../lib/firebase'
+import { localCrmFetch, semServidor } from '../lib/sem-servidor'
 import { privadoBranding } from '../lib/branding'
 
 const apiBaseUrl = import.meta.env.VITE_CRM_API_URL || '/api/crm'
+/** Sem servidor: as chamadas /api/crm são respondidas aqui no navegador (ver lib/sem-servidor.ts). */
+const localFetch = semServidor && app && auth ? localCrmFetch(app, auth, useEmulators) : undefined
 
 export default function CrmRoot() {
   const { user, logout, getIdToken, reauthenticate, sendVerification, refreshVerification } = useAuth()
@@ -14,6 +17,7 @@ export default function CrmRoot() {
       basePath: '/crm',
       apiBaseUrl,
       getToken: getIdToken,
+      ...(localFetch ? { fetch: localFetch } : {}),
       user: { uid: user?.uid ?? '', email: user?.email ?? null, displayName: user?.displayName ?? null },
       signOut: logout,
       reauthenticate,

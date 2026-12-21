@@ -89,6 +89,13 @@ describe('edição privada sem servidor', () => {
     ids.deal = deal.id
     const moved = await c.deals.moveStage(deal.id, { stageId: open[1].id })
     assert.equal(moved.stageId, open[1].id)
+    const lost = pipe.stages.find((s) => s.kind === 'lost')!
+    const deal2 = await c.deals.create({ contactId: contact.id, pipelineId: pipe.id, title: 'Outra proposta (exemplo)' } as never)
+    const lostDeal = await c.deals.moveStage(deal2.id, { stageId: lost.id, lostReason: 'Achou caro (exemplo)' })
+    assert.equal(lostDeal.status, 'lost')
+    const won = pipe.stages.find((s) => s.kind === 'won')!
+    assert.equal((await c.deals.moveStage(deal2.id, { stageId: won.id })).status, 'won')
+    await c.deals.remove(deal2.id)
     const acts = await c.contacts.activities(contact.id)
     assert.ok(acts.items.some((a) => a.type === 'etapa'))
     const task = await c.tasks.create({ title: 'Ligar para o cliente (exemplo)', dueAt: new Date(Date.now() + 3600_000).toISOString(), dealId: deal.id } as never)

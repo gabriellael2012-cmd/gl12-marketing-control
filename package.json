@@ -13,6 +13,7 @@
     "e2e:crm": "node e2e/crm/run.mjs",
     "e2e:crm:privado": "node e2e/crm/run.mjs --edicao=privado",
     "e2e:crm:universal": "node e2e/crm/run.mjs --edicao=universal",
+    "e2e:crm:sem-servidor": "node e2e/crm/run.mjs --sem-servidor",
     "typecheck:crm": "npm -w @gl12/crm-ui run typecheck && cd packages/crm-core && ../../node_modules/.bin/tsc --noEmit -p . && cd ../../apps/api && ../../node_modules/.bin/tsc --noEmit -p . && cd ../crm-universal-api && ../../node_modules/.bin/tsc --noEmit -p . && cd ../web && ../../node_modules/.bin/tsc -b && cd ../crm-universal-web && ../../node_modules/.bin/tsc -b",
     "lint:crm": "apps/web/node_modules/.bin/oxlint -c packages/crm-ui/.oxlintrc.json packages/crm-ui/src && cd apps/web && node_modules/.bin/oxlint src && cd ../crm-universal-web && ../web/node_modules/.bin/oxlint src",
     "build:crm": "npm -w web run build && npm -w crm-universal-web run build"

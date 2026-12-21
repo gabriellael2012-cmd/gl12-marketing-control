@@ -3,5 +3,5 @@
 // vite.config.ts de apps/web e apps/crm-universal-web).
 export { createLocalApi, type LocalApiOptions, type LocalAuthUser } from './local-api.js'
 export { webFirestore, type WebSdk } from './adapter.js'
-export { seedServerless, type ServerlessOwner, type SeedReport } from '../serverless-seed.js'
+export { addServerlessMember, seedServerless, type ServerlessOwner, type SeedReport } from '../serverless-seed.js'
 export { MEMBERS, MEMBER_EMAILS, memberDocId } from './team-local.js'

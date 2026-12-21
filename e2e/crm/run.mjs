@@ -6,11 +6,15 @@
 // Uso (da raiz):  npm run e2e:crm                       → as duas edições
 //                 node e2e/crm/run.mjs --edicao=privado  → só uma
 //                 node e2e/crm/run.mjs --edicao=universal --manter   → só sobe a pilha (para olhar no navegador); Ctrl+C derruba
+//                 node e2e/crm/run.mjs --sem-servidor     → edição SEM SERVIDOR (plano Spark): sem API, o site grava
+//                                                           direto no Firestore do emulador, com as regras ligadas
 import { spawn } from 'node:child_process'
 import path from 'node:path'
-import { busyPorts, EDITIONS, killAllSync, OUT_DIR, ROOT, startStack, stopAll } from './stack.mjs'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v = 'true'] = a.replace(/^--/, '').split('='); return [k, v] }))
+// precisa valer antes de importar stack.mjs (lá decide quais scripts e processos usar)
+if (args['sem-servidor']) process.env.E2E_SEM_SERVIDOR = '1'
+const { busyPorts, EDITIONS, killAllSync, OUT_DIR, ROOT, startStack, stopAll, SEM_SERVIDOR } = await import('./stack.mjs')
 const editions = !args.edicao || args.edicao === 'todas' ? ['privado', 'universal'] : [args.edicao]
 for (const ed of editions) if (!EDITIONS[ed]) { console.error(`Edição desconhecida: ${ed} (use privado, universal ou todas).`); process.exit(2) }
 
@@ -28,7 +32,9 @@ process.on('exit', killAllSync) // rede de segurança: nada fica rodando
 function runTests(edition, stack) {
   return new Promise((resolve) => {
     const file = path.join(ROOT, 'e2e/crm', `${edition}.test.mjs`)
-    const child = spawn(process.execPath, ['--test', '--test-concurrency=1', '--test-reporter=spec', file], {
+    // sem servidor: o teste carrega o núcleo do CRM (TypeScript) para conferir pelo servidor de bolso → precisa do tsx
+    const loader = SEM_SERVIDOR ? ['--import', 'tsx'] : []
+    const child = spawn(process.execPath, [...loader, '--test', '--test-concurrency=1', '--test-reporter=spec', file], {
       cwd: ROOT,
       stdio: 'inherit',
       env: { ...process.env, E2E_STACK: JSON.stringify(stack), E2E_OUT_DIR: OUT_DIR },

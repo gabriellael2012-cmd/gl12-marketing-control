@@ -99,9 +99,17 @@ function run(name, cmd, args, { env = {}, cwd = ROOT } = {}) {
   return r.stdout
 }
 
-/** Cria usuário de teste no emulador pelo script do projeto (packages/crm-core/scripts/emulador-usuario.ts). */
+/** Edição sem servidor (--sem-servidor): sem API; o site grava direto no Firestore do emulador, com as regras. */
+export const SEM_SERVIDOR = process.env.E2E_SEM_SERVIDOR === '1'
+
+/**
+ * Cria usuário de teste no emulador pelo script do projeto (packages/crm-core/scripts/emulador-usuario.ts; sem
+ * servidor: emulador-sem-servidor.ts, com a equipe em crm_members e o admin da plataforma no perfil).
+ */
 export function createEmulatorUser(edition, { email, password, uid, name, roles = {} }) {
-  const args = [path.join(ROOT, 'packages/crm-core/scripts/emulador-usuario.ts'), `--email=${email}`, `--senha=${password}`]
+  const script = SEM_SERVIDOR ? 'emulador-sem-servidor.ts' : 'emulador-usuario.ts'
+  const args = [path.join(ROOT, 'packages/crm-core/scripts', script), `--email=${email}`, `--senha=${password}`]
+  if (SEM_SERVIDOR && uid === PLATFORM_ADMIN_UID) args.push('--plataforma')
   if (uid) args.push(`--uid=${uid}`)
   if (name) args.push(`--nome=${name}`)
   const papeis = Object.entries(roles).map(([c, r]) => `${c}:${r}`).join(',')
@@ -120,6 +128,38 @@ export async function startStack(edition) {
   const emu = startProcess(`${edition}-emuladores`, FIREBASE, ['-c', e.firebaseConfig, 'emulators:start', '--only', 'firestore,auth', '--project', e.project])
   await waitFor(`emulador do Firestore (${edition})`, httpOk(`http://127.0.0.1:${e.ports.firestore}/`), { proc: emu })
   await waitFor(`emulador do Auth (${edition})`, httpOk(`http://127.0.0.1:${e.ports.auth}/`), { proc: emu })
+
+  if (SEM_SERVIDOR) {
+    if (edition === 'privado') run('empresas da privada (sem servidor)', TSX, [path.join(ROOT, 'packages/crm-core/scripts/emulador-sem-servidor.ts'), '--empresas'], { env })
+    const web = startProcess(`${edition}-web`, VITE, ['--port', String(e.ports.web), '--strictPort', '--host', '127.0.0.1'], {
+      cwd: path.join(ROOT, e.webDir),
+      env: {
+        VITE_USE_EMULATORS: 'true',
+        VITE_AUTH_EMULATOR_URL: `http://127.0.0.1:${e.ports.auth}`,
+        VITE_FIRESTORE_EMULATOR_HOST: `127.0.0.1:${e.ports.firestore}`,
+        VITE_CRM_SEM_SERVIDOR: 'true',
+        VITE_CRM_RECENT_LOGIN_SEC: String(RECENT_LOGIN_E2E_SEC),
+        VITE_FIREBASE_API_KEY: '',
+        VITE_FIREBASE_PROJECT_ID: '',
+        VITE_FIREBASE_APP_ID: '',
+        VITE_CRM_API_URL: '',
+        // nenhuma API no ar: se o site tentar chamar /api, o proxy falha (e o teste mostra)
+        CRM_API_PROXY_TARGET: 'http://127.0.0.1:9',
+      },
+    })
+    await waitFor(`app web (${edition})`, httpOk(`http://127.0.0.1:${e.ports.web}/`), { proc: web })
+    return {
+      edition,
+      semServidor: true,
+      webUrl: `http://127.0.0.1:${e.ports.web}`,
+      apiUrl: '(sem servidor)',
+      authUrl: `http://127.0.0.1:${e.ports.auth}`,
+      firestoreUrl: `http://127.0.0.1:${e.ports.firestore}`,
+      project: e.project,
+      basePath: e.basePath,
+      loginPath: e.loginPath,
+    }
+  }
 
   if (edition === 'privado') run('seed da privada', TSX, [path.join(ROOT, 'apps/api/scripts/seed-privado.ts')], { env })
 

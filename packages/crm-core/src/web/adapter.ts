@@ -61,7 +61,8 @@ export function webFirestore(sdk: WebSdk, db: WebDb): Firestore {
   const field = (f: string) => (f === '__name__' ? sdk.documentId() : f)
 
   class DocRef {
-    constructor(readonly _ref: Web.DocumentReference) {}
+    readonly _ref: Web.DocumentReference
+    constructor(ref: Web.DocumentReference) { this._ref = ref }
     get id() { return this._ref.id }
     get path() { return this._ref.path }
     async get() {
@@ -85,7 +86,9 @@ export function webFirestore(sdk: WebSdk, db: WebDb): Firestore {
   const missing = (ref: DocRef) => ({ id: ref.id, ref, exists: false, data: () => undefined, get: () => undefined, updateTime: undefined })
 
   class Q {
-    constructor(readonly _q: Web.Query, readonly _path: string) {}
+    readonly _q: Web.Query
+    readonly _path: string
+    constructor(q: Web.Query, path: string) { this._q = q; this._path = path }
     where(f: string, op: Web.WhereFilterOp, v: unknown) { return new Q(sdk.query(this._q, sdk.where(field(f), op, v)), this._path) }
     orderBy(f: string, dir?: 'asc' | 'desc') { return new Q(sdk.query(this._q, sdk.orderBy(field(f), dir)), this._path) }
     limit(n: number) { return new Q(sdk.query(this._q, sdk.limit(n)), this._path) }

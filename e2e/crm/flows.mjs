@@ -174,6 +174,8 @@ export function defineCommonFlows(ctx) {
     else await dialog.getByLabel('Motivo').fill('Motivo Teste E2E: achou caro')
     await dialog.locator('button[type="submit"]').click()
     await waitStageCount(page, lost, 1)
+    // a tela já mostra a mudança; espera terminar de gravar ("Salvando…" some) antes de recarregar
+    await page.getByRole('status').filter({ hasText: 'Salvando…' }).waitFor({ state: 'hidden' })
 
     await page.reload()
     await waitStageCount(page, won, 1)
