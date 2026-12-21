@@ -74,6 +74,11 @@ não cobra nada**, porque não há cartão.
 
 A versão com servidor (Cloud Run, `deploy/crm-api.Dockerfile`) fica no repositório para o dia em que valer a pena.
 
+## Prioridade
+
+Decisão do dono em 21/12/2026: **"vamos deixar esse projeto por último"**. O CRM sem servidor fica parado até o
+resto (conteúdo/historinhas) estar em dia; só retomar quando o dono pedir. Nada foi publicado.
+
 ## Andamento da Etapa 1 (21/12/2026) — pausada a pedido do dono (prioridade: historinhas)
 
 Testado no emulador (experimentos descartáveis, nada publicado):

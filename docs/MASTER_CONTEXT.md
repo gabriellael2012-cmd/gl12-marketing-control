@@ -142,3 +142,7 @@ Nenhuma etapa além da Primeira foi iniciada.
 - Imagem de produção da API: `deploy/crm-api.Dockerfile` (servidor em um arquivo só via esbuild, roda como usuário sem privilégio). Testada aqui com Docker contra o emulador nas duas edições.
 - Publicação em um comando, rodado pelo dono no Cloud Shell: `deploy/publicar-crm.sh privado|universal <id-do-projeto>` (detalhes em `CRM_SEGURANCA.md`, seção 3). O script não ativa faturamento nem gasta; pede para digitar PUBLICAR. Não foi executado contra projeto real.
 - `csv-parse` atualizado para 7.0.3 (alerta moderado resolvido). Testes 77/107/92, e2e privado e universal, typecheck, lint e build: OK.
+
+## Decisão 21/12/2026 — ordem de prioridade
+- O CRM da GL12 Consulting no plano grátis do Firebase (`docs/CRM_SEM_SERVIDOR.md`) fica **por último** (dono: "vamos
+  deixar esse projeto por último"). Prioridade atual: historinhas animadas (formato que mais deu views).
