@@ -72,3 +72,12 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 ## Atualização 16/12 — clipe de podcast (Consulting) e motion de edição (Studios)
 - **`EPodConsult`** (`remotion/src/EPodConsult.tsx`, `historinhas/som_podconsult.py`): clipe de podcast de 34 s (trecho 32–66 s do arquivo enviado) em 9:16, com punch-ins, legenda palavra a palavra, 7 cortes de motion (câmara, debate, argumentos, ao vivo, voto, "fui ouvido", FAIR PROCESS), marca GL12 Consulting no canto e cartão final "@gl12.consulting → Seguindo". Sem música. O footage tratado fica em `remotion/public/pod/podvid.mp4` (fora do Git). Conteúdo é de terceiros (podcast): conferir direitos antes de postar.
 - **`MEdicao`** (`remotion/src/MEdicao.tsx`, `historinhas/som_medicao.py`, chave `medicao` em `defs3.py`/`voz_eleven.py`): motion da GL12 Studios "3 erros de edição de vídeo", voz ElevenLabs (Paulo). Tudo ilustrativo, sem dados reais.
+
+## Atualização 22/12 — SurgiLar: entrega na ProDiet (vídeos reais da apresentadora)
+- 20 vídeos do WhatsApp (apresentadora no espaço de descanso da ProDiet, Curitiba). Pedido: 2 storytellings de ~40 s, só cortes secos (sem legenda, transição nem efeito sonoro; o dono faz) + a vinheta SurgiLar no fim.
+- Vídeo 1 "Entrega na ProDiet" (40,7 s): entrega → por que as empresas investem em descanso → solução → tecido/costura/enchimento → descontos para empresas → vinheta.
+- Vídeo 2 "Dupla perfeita" (41,2 s): espaço de descompressão → Puff Conf + Puff Low → descontos (Curitiba e região) → "é aqui na SurgiLar" → vinheta.
+- Vinheta: `remotion/src/FimSurgilar.tsx` (composição `FimSurgilar`, 30 fps, 3,6 s, sem som). Renderizar com `--browser-executable=/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome` (o download do navegador do Remotion é bloqueado na rede).
+- Transcrição local: Whisper small (CTranslate2) do pacote npm `@skillninja/shortmovie-telop-model-p0..p3` + `faster-whisper` (huggingface.co é bloqueado).
+- Atenção: num take ela fala "15 conjuntos", noutro "20 puffs" — usei só "15 conjuntos" (vídeo 1). Confirmar com o dono.
+- Arquivos em `producao/entregas/surgilar_prodiet_22-12/` (fora do Git).

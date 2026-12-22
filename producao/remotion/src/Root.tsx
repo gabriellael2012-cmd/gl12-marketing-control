@@ -24,6 +24,7 @@ import {HStudios, HSTUDIOS_LEN} from './HStudios';
 import {HConsult, HCONSULT_LEN} from './HConsult';
 import {HSurgi, HSURGI_LEN} from './HSurgi';
 import {HMedellin, HMEDELLIN_LEN} from './HMedellin';
+import {FimSurgilar, FIM_SURGILAR_SEC} from './FimSurgilar';
 import {HClara, HCLARA_LEN} from './HClara';
 import {HFiado, HFIADO_LEN} from './HFiado';
 import {HLeo, HLEO_LEN} from './HLeo';
@@ -114,5 +115,6 @@ export const Root: React.FC = () => (
     <Composition id="HDomingo" component={HDomingo} durationInFrames={HDOMINGO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HPaulo" component={HPaulo} durationInFrames={HPAULO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="FimSurgilar" component={FimSurgilar} durationInFrames={Math.round(FIM_SURGILAR_SEC * 30)} fps={30} width={1080} height={1920} />
   </>
 );

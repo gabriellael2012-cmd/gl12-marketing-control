@@ -24,3 +24,6 @@ __pycache__/
 
 # Saída dos testes ponta a ponta (logs, capturas de tela)
 .e2e-saida/
+
+# Vídeos entregues (mídia pesada, fica fora do Git)
+producao/entregas/
