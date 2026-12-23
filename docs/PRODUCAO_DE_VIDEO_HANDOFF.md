@@ -81,3 +81,13 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 - Transcrição local: Whisper small (CTranslate2) do pacote npm `@skillninja/shortmovie-telop-model-p0..p3` + `faster-whisper` (huggingface.co é bloqueado).
 - Atenção: num take ela fala "15 conjuntos", noutro "20 puffs" — usei só "15 conjuntos" (vídeo 1). Confirmar com o dono.
 - Arquivos em `producao/entregas/surgilar_prodiet_22-12/` (fora do Git).
+
+## Atualização 23/12 — estúdio 3D em código (GL12 Studios, "Site lento é loja com a porta emperrada")
+- Pasta nova `producao/estudio3d/` (three.js 0.188 + Playwright, sem Remotion). Tudo é função do tempo: objeto, luz, sombra, câmera e legenda. Pedido do dono: seguir o que ensina o vídeo de referência que ele mandou (@osantosslucas), em preto e branco, sem copiar personagem nem cenas.
+- **Regras de edição tiradas da referência (valem para os próximos):** (1) uma cena vira a outra pelo próprio objeto, nunca efeito só para trocar; (2) 3D só entra se abre/mostra/explica algo, nada girando à toa; (3) sem clichê literal (foguete no "crescer", texto tremendo, tela girando); (4) efeito sonoro no quadro exato; (5) não parecer anúncio.
+- Cadeia de transformações: celular carregando → cronômetro → relógio da fachada da loja → porta do vizinho → caixa de presente vazia → site em 3 camadas → botão → balão → moeda → G da GL12.
+- Arquivos: `voz.py` (ElevenLabs v3, voz Paulo, tempos por palavra) → `public/fala.json`; `src/nucleo.js` (render, desfoque por acumulação, classe `Peca` = placa cujo contorno se transforma); `src/legendas.js`; `src/main.js` (tempos-chave `T`, cenas, cliente, câmera); `render.mjs`; `som.py` (lê `public/tempos.json`; sem trilha); `fonte.py` (letras 3D).
+- Como refazer: `npm install`; `python3 voz.py`; `node render.mjs tempos`; `node render.mjs still 1.2,3.4 4` (quadros de teste); `node render.mjs video saida/mudo.mp4 0 60` (~12 min; blocos de 1 s em `quadros/`, dá para refazer só um trecho: `... 0 60 8 14`); `python3 som.py saida/mudo.mp4 final.mp4`.
+- "Bolo caseiro, entregue hoje." é ilustrativo e aparece marcado como "exemplo".
+- Entrega: `producao/entregas/gl12_studios_3d_22-12/` (fora do git), sem música a pedido do dono. Conferido: 60 fps sem quadro parado, −13,7 LUFS, pico −1,5 dBFS, transcrição da voz intacta com os efeitos.
+- Também em 22/12: dois vídeos SurgiLar/ProDiet com efeitos e transições (`producao/entregas/surgilar_prodiet_22-12/`), sem música.
