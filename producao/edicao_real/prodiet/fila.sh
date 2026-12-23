@@ -1,0 +1,1 @@
+for j in "v1 0 700 a" "v2 0 700 a" "v1 700 1400 b" "v2 700 1400 b" "v1 1400 2060 c" "v2 1400 2100 c" "v1 2060 2718 d" "v2 2100 2788 d"; do echo $j; done | xargs -P4 -L1 bash -c 'V=$0 node r.mjs r $1 $2 $0/out/$3.mp4 >> $0/r.log 2>&1'; echo PRONTO > fila.log

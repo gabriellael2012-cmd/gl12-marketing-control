@@ -107,3 +107,17 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 - **Pasta:** `producao/edicao_real/` (a gravação não vai para o git). Ordem: extrair quadros para `b/`, `rvm.py` (recorte das pessoas em `m/`), `prep.py` (rastreio da câmera), `cor.sh` (cor em `c/`), `r.mjs` (render de `ed.html`), `som.py` (efeitos e voz). As fontes vêm de `npm i @fontsource/{outfit,playfair-display,great-vibes,dm-serif-display}` dentro de `npm/`, servindo a pasta em `localhost:8484`.
 - **Final novo:** função `final_()` em `ed.js` e `fitas.js` (símbolo em curvas, traçado sobre o logo real): fitas varrem a tela, o S se desenha, as letras saem uma a uma, "MÓVEIS de alto padrão", busca @surgilar, "Chame no direct".
 - **Entrega:** `producao/entregas/surgilar_puff_trend_23-12/` (37,8 s, sem música, −13,8 LUFS, pico −1,6 dBFS).
+
+### PADRÃO para toda gravação real (aprovado pelo dono em 23/12: "fica brabo assim")
+
+Fazer assim **já na primeira entrega**, sem esperar ele pedir:
+1. Fala inteira, com o mínimo de cortes; nada de imagem colada por cima da gravação.
+2. 4 a 7 textos grandes presos no cenário (rastreio) e **atrás da pessoa** (recorte), em serifada pesada + cursiva dourada. Se a pessoa tampa o texto, vai para a legenda.
+3. Legenda palavra por palavra, com as palavras fortes mudando de letra; nome da marca igual ao do logo.
+4. Efeito sonoro preso a cada movimento, abaixo da voz; sem música (ele põe).
+5. Final da marca animado (na SurgiLar, `final_()` do S se desenhando). Cor tratada, 60 fps.
+
+### ProDiet refeitos (23/12)
+
+- `producao/edicao_real/prodiet/`: `base.py` (trechos, voz e tempos), `rvm.py`, `prep.py`, `cor.sh`, `v1.js`/`v2.js` (textos de cada vídeo), `ed.js` (motor), `som.py`, `fila.sh` (render em 8 partes). Usa `npm/` e `logo/` como na pasta de cima (atalhos) e o servidor na porta 8485.
+- Entrega: `producao/entregas/surgilar_prodiet_23-12/` ("Entrega na ProDiet", 45,3 s, 5 falas; "Dupla perfeita", 46,5 s, 3 falas). Substituem os de 22/12.

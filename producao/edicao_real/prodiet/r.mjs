@@ -1,0 +1,5 @@
+import{createRequire}from'module';import fs from'fs';import{spawn}from'child_process';const{chromium}=createRequire('/')('playwright');
+const VV=process.env.V;const[,,modo,A,B,O]=process.argv;const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});pg.on('pageerror',e=>console.log('ERRO',e.message));await pg.goto('http://localhost:8485/ed.html?v='+VV);await pg.evaluate(()=>pronto);
+if(modo=='q'){let i=0;for(const t of A.split(',')){fs.writeFileSync(`${VV}/q/${String(i++).padStart(2,'0')}.jpg`,Buffer.from(await pg.evaluate(n=>jpg(n),Math.round(t*60)),'base64'))}}
+else{const f=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','60','-i','-','-c:v','libx264','-preset','veryfast','-threads','2','-crf','13','-pix_fmt','yuv420p',O],{stdio:['pipe','inherit','inherit']});for(let n=+A;n<+B;n++){const d=Buffer.from(await pg.evaluate(n=>jpg(n),n),'base64');if(!f.stdin.write(d))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r))}
+await b.close();

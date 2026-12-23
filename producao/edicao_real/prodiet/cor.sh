@@ -1,0 +1,1 @@
+mkdir -p $1/c; ffmpeg -v error -y -start_number $2 -framerate 30 -i $1/b/%04d.jpg -frames:v $3 -vf "hqdn3d=1.5:1.2:4:4,scale=1080:1920:flags=lanczos,curves=master='0/0 0.10/0.07 0.5/0.52 0.8/0.84 1/1',colorbalance=rm=.022:bm=-.024:rh=.012:bh=-.014,vibrance=intensity=.18,unsharp=7:7:.55:3:3:0" -q:v 2 -start_number $2 $1/c/%04d.jpg
