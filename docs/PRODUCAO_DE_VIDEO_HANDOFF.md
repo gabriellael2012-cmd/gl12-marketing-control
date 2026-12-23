@@ -100,3 +100,10 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 - **Studios — "Você já caiu no primeiro truque desse vídeo."** (voz Paulo): cada dica acontece na tela: começa no meio do movimento, corta o silêncio, o som toca antes da imagem, uma cena vira a outra (sino → guarda-chuva → barco → moeda da GL12). Comentário pedido: EDIÇÃO.
 - Refazer: `VIDEO=<nome> python3 voz.py` (um vídeo por vez, senão a ElevenLabs recusa), `VIDEO=<nome> node render.mjs tempos`, `VIDEO=<nome> node render.mjs video saida/<nome>/mudo.mp4 0 60`, `VIDEO=<nome> python3 som_<nome>.py saida/<nome>/mudo.mp4 final.mp4`.
 - Entregues sem música (fora do git): `producao/entregas/gl12_consulting_3d_23-12/` (35,7 s), `surgilar_3d_23-12/` (32,7 s), `gl12_studios_3d_dicas_edicao_23-12/` (31,9 s). Conferidos com `confere.sh`: 60 fps, nenhum quadro parado, −13,6/−13,7 LUFS, pico −1,5 dBFS.
+
+## Edição de gravação real: Puff Trend no parque (23/12)
+
+- **Pedido do usuário para gravações:** foco na gravação real, sem encher de cortes nem de telas por cima, viral sem exagero. O final antigo da SurgiLar (cartão preto) foi reprovado; **usar sempre o final novo**.
+- **Pasta:** `producao/edicao_real/` (a gravação não vai para o git). Ordem: extrair quadros para `b/`, `rvm.py` (recorte das pessoas em `m/`), `prep.py` (rastreio da câmera), `cor.sh` (cor em `c/`), `r.mjs` (render de `ed.html`), `som.py` (efeitos e voz). As fontes vêm de `npm i @fontsource/{outfit,playfair-display,great-vibes,dm-serif-display}` dentro de `npm/`, servindo a pasta em `localhost:8484`.
+- **Final novo:** função `final_()` em `ed.js` e `fitas.js` (símbolo em curvas, traçado sobre o logo real): fitas varrem a tela, o S se desenha, as letras saem uma a uma, "MÓVEIS de alto padrão", busca @surgilar, "Chame no direct".
+- **Entrega:** `producao/entregas/surgilar_puff_trend_23-12/` (37,8 s, sem música, −13,8 LUFS, pico −1,6 dBFS).

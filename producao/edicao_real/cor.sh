@@ -1,0 +1,1 @@
+ffmpeg -v error -y -start_number $1 -framerate 30 -i b/%04d.jpg -frames:v $2 -vf "hqdn3d=1.5:1.2:4:4,scale=1080:1920:flags=lanczos,curves=master='0/0 0.10/0.075 0.5/0.505 0.85/0.86 1/0.97',colorbalance=rs=-.01:bs=.015:rm=.012:bm=-.012:rh=-.012:bh=.012,vibrance=intensity=.16,unsharp=7:7:.55:3:3:0" -q:v 2 -start_number $1 c/%04d.jpg
