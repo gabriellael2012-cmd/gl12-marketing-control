@@ -18,6 +18,10 @@ FALAS=[
  ("É isso que a gente faz na GL Doze Studios.",.22),
  ("Comenta SITE aqui embaixo, que eu te chamo no direct.",0),
 ]
+V=os.environ.get('VIDEO','')   # VIDEO=consulting|surgilar|edicao usa roteiros.py; vazio = vídeo "site"
+if V:
+    from roteiros import R as _R; VID,FALAS=_R[V]
+DV='voz/'+(V+'/' if V else ''); DP='public/'+(V+'/' if V else '')
 def fala(txt):
     r=urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VID}/with-timestamps?output_format=pcm_24000',
       data=json.dumps({'text':txt,'model_id':MODEL,'language_code':'pt','voice_settings':{'stability':0.5} if MODEL=='eleven_v3' else {'stability':.42,'similarity_boost':.78,'style':.25}}).encode(),
@@ -33,7 +37,7 @@ only={int(n) for n in os.environ.get('ONLY','').split(',') if n}
 t=.10; out=[]; pcs=[]
 from concurrent.futures import ThreadPoolExecutor
 def get(i):
-    p=f'voz/f{i:02d}'
+    p=f'{DV}f{i:02d}'
     if only and i not in only or (not only and os.path.exists(p+'.npz') and not os.environ.get('FORCE')):
         d=np.load(p+'.npz',allow_pickle=True); return d['x'],json.loads(str(d['w']))
     x,W=fala(FALAS[i][0]); np.savez(p+'.npz',x=x,w=json.dumps(W)); return x,W
@@ -46,5 +50,5 @@ for i,(x,W) in enumerate(R):
     print(i,out[-1]['s'],out[-1]['e'],' '.join(f"{w['w']}[{w['s']:.2f}]" for w in ws))
 T=t; m=np.zeros(int((T+.1)*SR),np.float32)
 for s,y in pcs: k=int(s*SR); m[k:k+len(y)]+=y
-m*=.9/np.abs(m).max(); w=wave.open('voz/voz.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m*32767).astype('<i2').tobytes()); w.close()
-json.dump({'fim':round(T,3),'linhas':out},open('public/fala.json','w'),ensure_ascii=False); print('TOTAL',round(T,2))
+m*=.9/np.abs(m).max(); w=wave.open(DV+'voz.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m*32767).astype('<i2').tobytes()); w.close()
+json.dump({'fim':round(T,3),'linhas':out},open(DP+'fala.json','w'),ensure_ascii=False); print('TOTAL',round(T,2))

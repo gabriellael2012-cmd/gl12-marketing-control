@@ -3,4 +3,4 @@
 @font-face{font-family:Inter;font-weight:900;src:url(public/inter900.ttf)}
 body{margin:0;background:#000}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
-<script type="module" src="src/main.js"></script>
+<script type="module">const v=new URLSearchParams(location.search).get("v");await import(v?`./src/${v}.js`:"./src/main.js")</script>

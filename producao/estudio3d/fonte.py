@@ -3,7 +3,7 @@ import json
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 f=TTFont('public/inter900.ttf');gs=f.getGlyphSet();cm=f.getBestCmap();G={}
-for ch in ' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$?!':
+for ch in ' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$?!ÇÃÊÉ%':
     n=cm[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);o=[]
     for op,a in p.value:
         if op=='moveTo':o+=['m',*a[0]]

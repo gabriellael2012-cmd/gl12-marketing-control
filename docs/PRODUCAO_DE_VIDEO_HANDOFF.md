@@ -91,3 +91,12 @@ Fontes Fraunces 900 / 600 itálico e Inter 600/800 (woff2), Caveat; logos (`surg
 - "Bolo caseiro, entregue hoje." é ilustrativo e aparece marcado como "exemplo".
 - Entrega: `producao/entregas/gl12_studios_3d_22-12/` (fora do git), sem música a pedido do dono. Conferido: 60 fps sem quadro parado, −13,7 LUFS, pico −1,5 dBFS, transcrição da voz intacta com os efeitos.
 - Também em 22/12: dois vídeos SurgiLar/ProDiet com efeitos e transições (`producao/entregas/surgilar_prodiet_22-12/`), sem música.
+
+## Atualização 23/12 (parte 2) — três vídeos 3D novos (Consulting, SurgiLar e Studios "dicas de edição")
+- Mesmo estúdio (`producao/estudio3d/`), agora com vários vídeos: a variável `VIDEO=consulting|surgilar|edicao` escolhe qual (vazio = "site lento"). Cada um tem `src/<nome>.js`, `public/<nome>/` (tempos da voz e da cena) e `som_<nome>.py`. Textos e vozes em `roteiros.py`.
+- Peças comuns: `src/kit.js` (câmera, chamada final com "Seguir → Seguindo", poeira, boneco) e `sons.py` (sintetizadores, biblioteca, mistura com a voz). O boneco branco é **só da GL12 Studios**.
+- **Consulting — "Some da sua empresa por uma semana. Ela fica de pé?"** (voz Marcos): torre apoiada no bloco VOCÊ → cai → tudo guardado dentro de VOCÊ → planilha com tarefa, dono e data (marcada "exemplo") → passo a passo → torre fica de pé sem VOCÊ. Comentário pedido: PROCESSO.
+- **SurgiLar — "Esse puff aguenta até 160 quilos. Quer ver o que tem dentro?"** (voz Paulo): peso cai no Puff Comfy → abre o zíper → 400 litros → oito partes de isopor e duas de espuma → molda no corpo → Corano, costura, zíper → 5 kg na balança → sala e quarto → logo real em 3D (`marca_surgilar.py`). Só dados do site ou confirmados; sem preço. O puff é ilustração 3D (`src/puff.js`), não foto.
+- **Studios — "Você já caiu no primeiro truque desse vídeo."** (voz Paulo): cada dica acontece na tela: começa no meio do movimento, corta o silêncio, o som toca antes da imagem, uma cena vira a outra (sino → guarda-chuva → barco → moeda da GL12). Comentário pedido: EDIÇÃO.
+- Refazer: `VIDEO=<nome> python3 voz.py` (um vídeo por vez, senão a ElevenLabs recusa), `VIDEO=<nome> node render.mjs tempos`, `VIDEO=<nome> node render.mjs video saida/<nome>/mudo.mp4 0 60`, `VIDEO=<nome> python3 som_<nome>.py saida/<nome>/mudo.mp4 final.mp4`.
+- Entregues sem música (fora do git): `producao/entregas/gl12_consulting_3d_23-12/` (35,7 s), `surgilar_3d_23-12/` (32,7 s), `gl12_studios_3d_dicas_edicao_23-12/` (31,9 s). Conferidos com `confere.sh`: 60 fps, nenhum quadro parado, −13,6/−13,7 LUFS, pico −1,5 dBFS.

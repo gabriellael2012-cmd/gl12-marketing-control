@@ -27,7 +27,7 @@ export function criarNucleo(){
   soft(8,4,0,9,3,5); soft(2.2,9,-9,2,3,7); soft(1.2,9,9,3,1,6); soft(7,1.2,0,-1,-9,2); soft(5,3,3,4,9,1.1); soft(14,14,0,-9,0,.12);
   const pm=new THREE.PMREMGenerator(r); const env=pm.fromScene(es,.025).texture; scene.environment=env;
   const key=new THREE.SpotLight(0xffffff,900,60,.5,.7,2); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0004; key.shadow.normalBias=.03; key.shadow.radius=4; key.shadow.camera.near=4; key.shadow.camera.far=40;
-  const rim=new THREE.DirectionalLight(0xffffff,1.6); rim.position.set(6,5,-7);
+  const rim=new THREE.DirectionalLight(0xffffff,1.6); rim.position.set(6,5,-7); rim.name='rim';
   const hemi=new THREE.HemisphereLight(0xffffff,0x222222,.35);
   scene.add(key,key.target,rim,rim.target,hemi);
   // fundo: foco de luz suave no escuro ou no claro
