@@ -31,6 +31,9 @@ import {HLeo, HLEO_LEN} from './HLeo';
 import {HAntonio, HANTONIO_LEN} from './HAntonio';
 import {HZe, HZE_LEN} from './HZe';
 import {HBeto, HBETO_LEN} from './HBeto';
+import {HNoelStud, HNOELSTUD_LEN} from './HNoelStud';
+import {HNoelCons, HNOELCONS_LEN} from './HNoelCons';
+import {HNoelSurg, HNOELSURG_LEN} from './HNoelSurg';
 import {HDomingo, HDOMINGO_LEN} from './HDomingo';
 import {HPaulo, HPAULO_LEN} from './HPaulo';
 import {MPuff, MPUFF_LEN} from './MPuff';
@@ -112,6 +115,9 @@ export const Root: React.FC = () => (
     <Composition id="HAntonio" component={HAntonio} durationInFrames={HANTONIO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HZe" component={HZe} durationInFrames={HZE_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HBeto" component={HBeto} durationInFrames={HBETO_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HNoelStud" component={HNoelStud} durationInFrames={HNOELSTUD_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HNoelCons" component={HNoelCons} durationInFrames={HNOELCONS_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="HNoelSurg" component={HNoelSurg} durationInFrames={HNOELSURG_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HDomingo" component={HDomingo} durationInFrames={HDOMINGO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="HPaulo" component={HPaulo} durationInFrames={HPAULO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />

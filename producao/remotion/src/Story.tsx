@@ -33,7 +33,7 @@ export const Scene: React.FC<{t: number; a: number; b: number; bg?: string; z?: 
 
 /* ---------- personagem 2D ---------- */
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shock' | 'think' | 'angry' | 'smile';
-export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?: string; hair?: string; hairStyle?: 'short' | 'bun' | 'long' | 'curly'; shirt?: string; shirt2?: string; pants?: string; expr?: Expr; talk?: boolean; armL?: number; armR?: number; look?: number; flip?: boolean; z?: number; sit?: boolean; lounge?: boolean; seed?: number}> = ({t, x, y, s = 1, skin = '#E9B48C', hair = '#2B1D16', hairStyle = 'short', shirt = '#2F6BFF', shirt2, pants = '#22283A', expr = 'neutral', talk = false, armL = 8, armR = -8, look = 0, flip = false, z = 5, sit = false, lounge = false, seed = 1}) => {
+export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?: string; hair?: string; hairStyle?: 'short' | 'bun' | 'long' | 'curly'; shirt?: string; shirt2?: string; pants?: string; expr?: Expr; talk?: boolean; armL?: number; armR?: number; look?: number; flip?: boolean; z?: number; sit?: boolean; lounge?: boolean; seed?: number; cabeca?: React.ReactNode; roupa?: React.ReactNode; mao?: string; tras?: React.ReactNode}> = ({t, x, y, s = 1, skin = '#E9B48C', hair = '#2B1D16', hairStyle = 'short', shirt = '#2F6BFF', shirt2, pants = '#22283A', expr = 'neutral', talk = false, armL = 8, armR = -8, look = 0, flip = false, z = 5, sit = false, lounge = false, seed = 1, cabeca, roupa, mao, tras}) => {
   const bob = Math.sin(t * 2.1 + seed) * 4;
   const blinkT = (t + seed * 0.7) % 3.4; const blink = blinkT < 0.12 ? 0.12 : 1;
   const sk2 = shade(skin, -0.12), sh2 = shirt2 || shade(shirt, -0.18);
@@ -49,7 +49,7 @@ export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?:
       default: return <path d="M180 270 L220 270" stroke="#5a2a2a" strokeWidth={7} strokeLinecap="round" />;
     }
   })();
-  const brow = {neutral: [0, 0], happy: [-4, -4], smile: [-2, -2], sad: [10, -10], shock: [-10, -10], think: [-6, 6], angry: [-12, 12]}[expr];
+  const brow = {neutral: [0, 0], happy: [2, -2], smile: [-2, -2], sad: [10, -10], shock: [-10, -10], think: [-6, 6], angry: [-12, 12]}[expr];
   const hairEl = (() => {
     switch (hairStyle) {
       case 'bun': return <g><circle cx={200} cy={78} r={46} fill={hair} /><path d="M88 200 Q86 80 200 78 Q314 80 312 200 Q300 140 250 128 Q200 150 140 128 Q98 140 88 200 Z" fill={hair} /></g>;
@@ -65,15 +65,17 @@ export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?:
     : <g><rect x={150} y={560} width={46} height={300} rx={23} fill={pants} /><rect x={206} y={560} width={46} height={300} rx={23} fill={pants} /><ellipse cx={168} cy={868} rx={42} ry={18} fill="#1a1a1a" /><ellipse cx={234} cy={868} rx={42} ry={18} fill="#1a1a1a" /></g>;
   const arm = (side: 1 | -1, ang: number) => {
     const sx = side === -1 ? 128 : 272;
-    return <g transform={`rotate(${ang * side * -1} ${sx} 360)`}><rect x={sx - 19} y={350} width={38} height={190} rx={19} fill={side === 1 ? sh2 : shirt} /><circle cx={sx} cy={548} r={23} fill={skin} /></g>;
+    return <g transform={`rotate(${ang * side * -1} ${sx} 360)`}><rect x={sx - 19} y={350} width={38} height={190} rx={19} fill={side === 1 ? sh2 : shirt} /><circle cx={sx} cy={548} r={mao ? 27 : 23} fill={mao || skin} /></g>;
   };
   return <Abs style={{left: x, top: y + bob * s, width: 400 * s, height: 900 * s, zIndex: z, transform: flip ? 'scaleX(-1)' : undefined}}>
     <svg width={400 * s} height={900 * s} viewBox="0 0 400 900" style={{overflow: 'visible'}}>
       <ellipse cx={200} cy={lounge ? 792 : sit ? 810 : 880} rx={130} ry={20} fill="rgba(0,0,0,.18)" />
+      {tras}
       {legs}
       {arm(-1, armL)}
       <path d="M120 400 Q120 330 200 326 Q280 330 280 400 L284 580 Q200 600 116 580 Z" fill={shirt} />
       <path d="M232 332 Q280 340 280 400 L284 580 Q250 590 228 592 Z" fill={sh2} opacity={0.55} />
+      {roupa}
       <rect x={180} y={286} width={40} height={50} rx={14} fill={sk2} />
       {arm(1, armR)}
       <g transform={`rotate(${Math.sin(t * 1.3 + seed) * 2.5} 200 300)`}>
@@ -90,6 +92,7 @@ export const Char: React.FC<{t: number; x: number; y: number; s?: number; skin?:
         <path d={`M140 ${172 + brow[0]} L180 ${172 - brow[0] * 0.4}`} stroke={hair} strokeWidth={9} strokeLinecap="round" />
         <path d={`M220 ${172 - brow[1] * 0.4} L260 ${172 + brow[1]}`} stroke={hair} strokeWidth={9} strokeLinecap="round" />
         {mouth}
+        {cabeca}
       </g>
     </svg>
   </Abs>;

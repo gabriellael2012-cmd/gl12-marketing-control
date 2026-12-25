@@ -31,11 +31,11 @@ export function criarNucleo(){
   const hemi=new THREE.HemisphereLight(0xffffff,0x222222,.35);
   scene.add(key,key.target,rim,rim.target,hemi);
   // fundo: foco de luz suave no escuro ou no claro
-  const bgU={branco:{value:0},foco:{value:.5},ganho:{value:1},borda:{value:1},base:{value:1}};
+  const bgU={branco:{value:0},foco:{value:.5},ganho:{value:1},borda:{value:1},base:{value:1},cor:{value:0},tinta:{value:new THREE.Vector3(1,1,1)}}; // cor=1 liga as cores (padrão: preto e branco)
   const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:bgU,depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',
-    fragmentShader:`varying vec2 u;uniform float branco,foco,ganho,borda;void main(){vec2 p=(u-vec2(.5,.62))*vec2(1.,1.35);float d=length(p);
-      float e=mix(.0035,.034*ganho,exp(-d*d*7.));float c=mix(1.,mix(.99,.70,smoothstep(.25,.95,d)),borda);gl_FragColor=vec4(vec3(mix(e,c,branco)),1.);}`}));
+    fragmentShader:`varying vec2 u;uniform float branco,foco,ganho,borda;uniform vec3 tinta;void main(){vec2 p=(u-vec2(.5,.62))*vec2(1.,1.35);float d=length(p);
+      float e=mix(.0035,.034*ganho,exp(-d*d*7.));float c=mix(1.,mix(.99,.70,smoothstep(.25,.95,d)),borda);gl_FragColor=vec4(vec3(mix(e,c,branco))*tinta,1.);}`}));
   bg.frustumCulled=false; bg.renderOrder=-1000; scene.add(bg);
 
   const opt={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
@@ -48,12 +48,14 @@ export function criarNucleo(){
   const brM=new THREE.ShaderMaterial({uniforms:{a:{value:acc.texture}},vertexShader:VS,depthTest:false,depthWrite:false,fragmentShader:'varying vec2 u;uniform sampler2D a;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++)c+=max(texture2D(a,u+(vec2(float(i),float(j))-1.5)/vec2(1080.,1920.)).rgb-.82,0.);gl_FragColor=vec4(c/16.,1.);}'});
   const blM=new THREE.ShaderMaterial({uniforms:{a:{value:null},d:{value:new THREE.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,fragmentShader:'varying vec2 u;uniform sampler2D a;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-14;i<=14;i++){float w=exp(-float(i*i)/70.);c+=texture2D(a,u+d*float(i)).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}'});
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const leg=new THREE.CanvasTexture(cv); leg.generateMipmaps=false; leg.minFilter=THREE.LinearFilter; leg.colorSpace=THREE.NoColorSpace;
-  const fim=new THREE.ShaderMaterial({uniforms:{a:{value:acc.texture},g:{value:b1.texture},l:{value:leg},s:{value:0},b:bgU.branco,ba:bgU.base},vertexShader:VS,depthTest:false,depthWrite:false,fragmentShader:`
-    varying vec2 u;uniform sampler2D a,l,g;uniform float s,b,ba;
+  const fim=new THREE.ShaderMaterial({uniforms:{a:{value:acc.texture},g:{value:b1.texture},l:{value:leg},s:{value:0},b:bgU.branco,ba:bgU.base,cor:bgU.cor},vertexShader:VS,depthTest:false,depthWrite:false,fragmentShader:`
+    varying vec2 u;uniform sampler2D a,l,g;uniform float s,b,ba,cor;
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+s*.731)*43758.5453);}
     vec3 px(vec2 p){return texture2D(a,p).rgb;}
     void main(){vec3 c=px(u);
       c+=texture2D(g,u).rgb*.34*(1.-b);
+      if(cor>.5){vec3 q=c;q=mix(q,.72+.28*(1.-exp(-(q-.72)/.28)),step(.72,q));q=mix(1.055*pow(max(q,0.),vec3(1./2.4))-.055,q*12.92,step(q,vec3(.0031308)));q=mix(q,smoothstep(0.,1.,q),.20*(1.-b));q*=1.-.86*ba*(1.-b)*smoothstep(.37,.25,u.y);
+        vec4 e=texture2D(l,u);q=mix(q,e.rgb,e.a);q+=(h(gl_FragCoord.xy)-.5)*.014;gl_FragColor=vec4(q,1.);return;}
       float y=dot(c,vec3(.2126,.7152,.0722));            // preto e branco de verdade
       y=y<.72?y:.72+.28*(1.-exp(-(y-.72)/.28));           // brilho sem estourar
       y=y<=.0031308?y*12.92:1.055*pow(y,1./2.4)-.055;

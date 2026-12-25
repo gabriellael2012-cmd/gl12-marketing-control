@@ -121,3 +121,12 @@ Fazer assim **já na primeira entrega**, sem esperar ele pedir:
 
 - `producao/edicao_real/prodiet/`: `base.py` (trechos, voz e tempos), `rvm.py`, `prep.py`, `cor.sh`, `v1.js`/`v2.js` (textos de cada vídeo), `ed.js` (motor), `som.py`, `fila.sh` (render em 8 partes). Usa `npm/` e `logo/` como na pasta de cima (atalhos) e o servidor na porta 8485.
 - Entrega: `producao/entregas/surgilar_prodiet_23-12/` ("Entrega na ProDiet", 45,3 s, 5 falas; "Dupla perfeita", 46,5 s, 3 falas). Substituem os de 22/12.
+
+## Edição especial de Natal (25/12): 6 vídeos, sem música
+
+- Pedido do dono: para cada marca, um motion e uma historinha. Entrega em `producao/entregas/natal_25-12/` (fora do git). Os textos servem para o dia 25 e os dias seguintes (nada de "compre até o Natal", nenhuma promoção).
+- **Historinhas (Remotion):** `HNoelStud` (cartinhas viram mensagens; comenta SITE), `HNoelCons` (oficina sem dono das tarefas; comenta ORGANIZA), `HNoelSurg` (ninguém perguntou o que o Noel queria: descanso no Puff Comfy). Peças em `src/NatalKit.tsx`. Vozes: `producao/historinhas/voz_natal.py`.
+- **Motions 3D (`producao/estudio3d`):** `VIDEO=mnatstud|mnatcons|mnatsurg`. Peças em `src/natal.js` (neve, presente que abre, estrela, árvore, gorro). O estúdio agora tem **cor**: `cores(r,g,b)` liga as cores e tinge o fundo; `window.LEGCOR` pinta a legenda. Sem isso, continua preto e branco.
+- **Som dos seis:** `VIDEO=<nome> LIM=0.80 python3 som_natal.py mudo.mp4 final.mp4`. Com `LIM=0.80` o pico fica em −1,9/−2,0 dBFS.
+- **Final da SurgiLar com "Feliz Natal":** `producao/edicao_real/natal/` reaproveita `final_()` da ProDiet em cima de qualquer vídeo pronto (`r.mjs <pasta com quadros> <início do final> <hora do Feliz Natal>`; servidor na porta 8486, com `npm/`, `logo/`, `fitas.js`, `ed.js` e `v1/` da ProDiet na mesma pasta).
+- Ilustrativo e marcado "exemplo" na tela: Doces da Ana, Cartinha do Noel, quadro de pedidos, dono/data da ideia. O puff é ilustração, não foto.

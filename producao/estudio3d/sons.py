@@ -50,7 +50,7 @@ def fechar():
     for nm,x in (('mix',mixd),('sfx',sfx*duck[:,None]*.95),('v',np.repeat(v[:,None]*.92,2,1))): x.astype(np.float32).tofile(f'saida/{nm}{V}.f32')
     RAW=['-f','f32le','-ar',str(SR),'-ac','2','-i',f'saida/mix{V}.f32']
     m=subprocess.run(['ffmpeg','-hide_banner',*RAW,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr;I=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',m)[-1]);ga=-14-I+.4
-    subprocess.run(['ffmpeg','-v','error','-y','-i',sys.argv[1],*RAW,'-map','0:v','-map','1:a','-af',f'volume={ga}dB,alimiter=limit=0.84:attack=2:release=60:level=false','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[2]],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',sys.argv[1],*RAW,'-map','0:v','-map','1:a','-af',f'volume={ga}dB,aresample=192000,alimiter=limit={os.environ.get('LIM','0.84')}:attack=2:release=60:level=false,aresample=48000','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[2]],check=True)
     json.dump(sorted(usados),open(f'saida/usados{V}.json','w'));print(len(E),'efeitos |',len(usados),'sons da biblioteca | ganho',round(ga,1))
     def db(x): return 20*np.log10(np.sqrt((x**2).mean())+1e-9)
     S=(sfx*duck[:,None]*.95);R_=[]

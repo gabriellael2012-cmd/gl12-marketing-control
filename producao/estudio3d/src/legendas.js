@@ -11,6 +11,6 @@ export function legendas(fala,lista){
     for(const c of cs){if(t<c.ini-.1||t>c.sai+.16)continue;const R=mede(x,c);let y=c.y;const o=clamp((t-c.sai)/.15);const oe=E.in(o);
       for(const r of R){y+=r===R[0]?0:(r.s+R[R.indexOf(r)-1].s)*.54;x.font=`${r.p} ${r.s}px Inter`;x.letterSpacing='0px';const x0=540-r.tot/2;
         x.save();x.beginPath();x.rect(0,y-r.s*1.25,1080,r.s*1.52);x.clip();if(o>0){x.filter=`blur(${(oe*14).toFixed(1)}px)`;}
-        for(const q of r.L){const k=clamp((t-q.t)/.34);if(k<=0)continue;const e=E.out(k),b=E.back(k);x.save();x.globalAlpha=clamp(k*3)*(1-oe);x.fillStyle=escuro?'#0a0a0a':'#fff';x.translate(x0+q.x,y+(1-b)*r.s*1.05-oe*26);x.rotate((1-e)*.22);x.fillText(q.ch,0,0);x.restore()}
+        for(const q of r.L){const k=clamp((t-q.t)/.34);if(k<=0)continue;const e=E.out(k),b=E.back(k);x.save();x.globalAlpha=clamp(k*3)*(1-oe);const LC=window.LEGCOR;x.fillStyle=LC?(r.p>500?LC.forte:LC.leve):escuro?'#0a0a0a':'#fff';x.translate(x0+q.x,y+(1-b)*r.s*1.05-oe*26);x.rotate((1-e)*.22);x.fillText(q.ch,0,0);x.restore()}
         x.restore()}}}
 }

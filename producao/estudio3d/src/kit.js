@@ -59,19 +59,19 @@ export function boneco(){
 export function gLogo(esc,mat){const s=new THREE.Shape(gpts.map(p=>new THREE.Vector2(p[0]*esc,p[1]*esc)));return malha(new THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.012,bevelThickness:.022,bevelSegments:4}),mat)}
 
 /* chamada final: palavra em 3D, seta, cartão com o @ e Seguir -> Seguindo */
-export function chamada({palavra,HD,larg=3.0,alt=1.0,claro=false,cy=0,z=0,T}){
+export function chamada({palavra,HD,larg=3.0,alt=1.0,claro=false,cor=0,cy=0,z=0,T}){
   const G=cena(),n0=palavra.length;const SL=[...palavra].map(ch=>{const m=txt3(ch,1,.34,claro?new THREE.MeshPhysicalMaterial({color:0x101010,roughness:.32,clearcoat:.6}):new THREE.MeshPhysicalMaterial({color:0xc2c2c2,roughness:.34,clearcoat:.5}),.05);const g=grupo(m);g.userData.w=m.userData.w;m.position.y=(m.userData.h-.76)/2*(/[ÇQ]/.test(ch)?-1:/[ÃÊÉÕ]/.test(ch)?1:0);G.add(g);return g});
   const gap=.13;let tot=SL.reduce((a,m)=>a+m.userData.w,0)+gap*(n0-1);const k0=Math.min(alt,larg/tot);let x=-tot/2;SL.forEach(m=>{m.userData.x=(x+m.userData.w/2)*k0;x+=m.userData.w+gap});
   const seta=extr([[-.11,.34],[.11,.34],[.11,0],[.3,0],[0,-.34],[-.3,0],[-.11,0]],.1,claro?M.preto(.3):M.branco(.3),.03);G.add(seta);
   const card=new Peca(M.metal(0x555555,.3),M.cinza(0x141414,.4)),cardG=grupo(card.obj);G.add(cardG);card.forma(fRet(3.3,.72,.36),.14,.045);
   const hdl=pintar(430,80,(x,w,h,n=0,c=0)=>{letra(x,400,46,'#fff','left');const s=HD.slice(0,n);x.fillText(s,6,h/2+2);if(c)x.fillRect(12+x.measureText(s).width,16,4,48)},.92);hdl.position.set(-.5,0,.08);cardG.add(hdl);
-  const bot=new Peca(M.cinza(0xf2f2f2,.35)),botG=grupo(bot.obj);cardG.add(botG);const FS=fRet(1.0,.46,.225);const btx=pintar(230,80,(x,w,h,s=0)=>{letra(x,900,s?39:44,s?'#fff':'#0b0b0b');x.fillText(s?'Seguindo':'Seguir',w/2,h/2+2)},.82);botG.add(btx);botG.position.set(1.07,0,.11);
+  const bot=new Peca(M.cinza(0xf2f2f2,.35)),botG=grupo(bot.obj);cardG.add(botG);const FS=fRet(1.0,.46,.225);const btx=pintar(230,80,(x,w,h,s=0)=>{letra(x,900,s?39:44,s||cor?'#fff':'#0b0b0b');x.fillText(s?'Seguindo':'Seguir',w/2,h/2+2)},.82);botG.add(btx);botG.position.set(1.07,0,.11);
   const o={G,SL,cardG,k0,yCard:cy-1.22,yTopo:cy+.36*k0,upd(t){if(!vis(G,t>=T.cta))return;
     SL.forEach((m,i)=>{const a=T.site+i*T.dl,k=clamp((t-a)/.22),q=t-a-.22;m.visible=k>0;const cl=(o.batida?wob(t-o.batida,5,8)*.05:0);m.position.set(m.userData.x,mix(4.2,0,k*k)+cy+(q>0?.16*arc(q,0,.2)*k0:0)-cl,z);const s=q>0?wob(q+.02,4.4,8)*.2:-.12*k;m.scale.set((1+s*.6)*k0,(1-s)*k0,k0);m.rotation.set(0,-.18+.1*Math.sin(t*1.4+i*.35)+(1-k)*1.2,(1-k)*.4)});
     const ss=spring(t-T.seta+.05,2.4,.42)*(1-P(t,T.card-.12,T.card+.1,E.in));esc(seta,ss);seta.position.set(0,cy-1.0-.13*Math.abs(Math.sin((t-T.seta)*7)),z+.1);seta.rotation.y=Math.sin((t-T.seta)*3.5)*.5;
     const c=spring(t-T.card,1.5,.55);cardG.visible=c>.01;const ap=arc(t,T.seguir-.05,T.seguir+.16);cardG.position.set(0,cy-1.22-(1-c)*1.6-.05*ap,z+.1);cardG.rotation.set((1-c)*-1.2+.03*Math.sin(t*1.7),.06*Math.sin(t*1.2),-.03*ap);cardG.scale.setScalar(Math.max(.01,c));
     const n=Math.floor(P(t,T.digitaA,T.digitaA+.75,E.lin)*HD.length);hdl.userData.pinta(n,t<T.seguir&&Math.floor(t*4)%2?1:0);
-    const p=t-T.seguir,s=p>.06;bot.forma(FS,.12*(1-ap*.6)+.02,.045);bot.lado.material.color.setScalar(s?.045:.88);btx.userData.pinta(s?1:0);btx.position.z=.09-ap*.04;botG.scale.setScalar(1+.1*wob(p-.06,3.6,6)-ap*.08)}};
+    const p=t-T.seguir,s=p>.06;bot.forma(FS,.12*(1-ap*.6)+.02,.045);if(cor&&!s)bot.lado.material.color.set(cor);else bot.lado.material.color.setScalar(s?.045:.88);btx.userData.pinta(s?1:0);btx.position.z=.09-ap*.04;botG.scale.setScalar(1+.1*wob(p-.06,3.6,6)-ap*.08)}};
   return o}
 
 /* câmera: curva suave que passa por chaves [tempo, posição, alvo] */
