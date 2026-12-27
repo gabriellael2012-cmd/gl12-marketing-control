@@ -130,3 +130,31 @@ Fazer assim **já na primeira entrega**, sem esperar ele pedir:
 - **Som dos seis:** `VIDEO=<nome> LIM=0.80 python3 som_natal.py mudo.mp4 final.mp4`. Com `LIM=0.80` o pico fica em −1,9/−2,0 dBFS.
 - **Final da SurgiLar com "Feliz Natal":** `producao/edicao_real/natal/` reaproveita `final_()` da ProDiet em cima de qualquer vídeo pronto (`r.mjs <pasta com quadros> <início do final> <hora do Feliz Natal>`; servidor na porta 8486, com `npm/`, `logo/`, `fitas.js`, `ed.js` e `v1/` da ProDiet na mesma pasta).
 - Ilustrativo e marcado "exemplo" na tela: Doces da Ana, Cartinha do Noel, quadro de pedidos, dono/data da ideia. O puff é ilustração, não foto.
+
+## Série "CASO ABERTO" (GL12 Consulting)
+
+Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. História fictícia, avisada na abertura. A mesma sombra de chapéu aparece em todos os casos e só é revelada no 6: é o próprio dono, porque a empresa inteira morava na cabeça dele. Entregas em `producao/entregas/caso_aberto/`, sem música de propósito (a trilha é do Gabriel).
+
+| Ordem | Episódio | Problema de gestão | Comenta |
+|---|---|---|---|
+| 0 | Trailer | apresentação | CASO |
+| 1 | O pedido que sumiu | pedido em papelzinho | PEDIDO |
+| 2 | O estoque fantasma | saída sem registro | CONTROLE |
+| 3 | O cliente que desapareceu | mensagem sem resposta, CRM | CLIENTE |
+| 4 | O dinheiro que evaporou | conta da casa misturada com a da empresa | DINHEIRO |
+| 5 | A funcionária que sabia demais | processo só na cabeça de uma pessoa | MANUAL |
+| 6 | O culpado | tudo depende do dono | SOMBRA |
+
+**Arquivos**
+- `producao/historinhas/voz_caso.py`: roteiro completo e geração das vozes (ElevenLabs v3). Rodar numa pasta de trabalho. Cada linha guarda o tempo das palavras e o volume quadro a quadro, que move a boca.
+- `producao/historinhas/caso_preparar.py`: rodar na mesma pasta; monta a voz, `fala.json`, `tempos.json` e `remotion/src/caso*.json`.
+- `producao/remotion/src/CasoKit.tsx`: elenco articulado (`Gente`), sombra, câmera com profundidade (`Cena`/`Camada`), luz, cenários, tabela, celular, pasta/carimbo (`Vinheta`, `Encerra`) e final (`FinalCaso`).
+- `producao/remotion/src/Caso1.tsx` a `Caso6.tsx` e `Casot.tsx` (trailer, que reaproveita as cenas dos episódios).
+- `producao/remotion/caso_stills.mjs`: quadros de conferência. `CH=<chrome> node caso_stills.mjs Caso1 pasta auto`.
+- `producao/estudio3d/som_caso.py`: efeitos, quase todos sintetizados. `VIDEO=caso1 LIM=0.80 python3 som_caso.py mudo.mp4 final.mp4`.
+
+**Elenco:** Osvaldo `O` (dono), Lívia `L` (consultora, blazer vermelho), Duda `D` (atendimento), Nando `A` (estoque), Dona Cida `C` (financeiro), Seu Álvaro `V` (cliente), filho `F` e esposa `M`. Narração: Marcos. As outras vozes são brasileiras, da biblioteca pública da ElevenLabs, e respondem pela API sem entrar na conta.
+
+**Fontes:** Special Elite e Anton (npm `@fontsource/special-elite` e `@fontsource/anton`, licenças livres) em `producao/remotion/public/story/elite.woff2` e `anton.woff2`, fora do Git como as demais.
+
+**Para uma nova temporada:** escreva as falas em `voz_caso.py`, gere, prepare e crie `Caso7.tsx` com as mesmas peças. As cenas usam `W(linha,'palavra')`, então o tempo segue a voz.

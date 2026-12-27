@@ -55,6 +55,13 @@ import {VConsultUI, CONSULTUI_LEN} from './VConsultUI';
 import {AdMalibu, ADMALIBU_LEN} from './AdMalibu';
 import {AdStudios, ADSTUDIOS_LEN} from './AdStudios';
 import {AdConsult, ADCONSULT_LEN} from './AdConsult';
+import {Caso1, CASO1_LEN} from './Caso1';
+import {Caso2, CASO2_LEN} from './Caso2';
+import {Caso3, CASO3_LEN} from './Caso3';
+import {Caso4, CASO4_LEN} from './Caso4';
+import {Caso5, CASO5_LEN} from './Caso5';
+import {Caso6, CASO6_LEN} from './Caso6';
+import {Casot, CASOT_LEN} from './Casot';
 export const Root: React.FC = () => (
   <>
     <Composition id="ViralKg" component={ViralKg} durationInFrames={VKG_TOTAL} fps={30} width={1080} height={1920} />
@@ -122,5 +129,12 @@ export const Root: React.FC = () => (
     <Composition id="HPaulo" component={HPaulo} durationInFrames={HPAULO_LEN} fps={60} width={1080} height={1920} />
     <Composition id="VCons1" component={VCons1} durationInFrames={CONS1_LEN} fps={60} width={1080} height={1920} />
     <Composition id="FimSurgilar" component={FimSurgilar} durationInFrames={Math.round(FIM_SURGILAR_SEC * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="Caso1" component={Caso1} durationInFrames={CASO1_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Caso2" component={Caso2} durationInFrames={CASO2_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Caso3" component={Caso3} durationInFrames={CASO3_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Caso4" component={Caso4} durationInFrames={CASO4_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Caso5" component={Caso5} durationInFrames={CASO5_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Caso6" component={Caso6} durationInFrames={CASO6_LEN} fps={60} width={1080} height={1920} />
+    <Composition id="Casot" component={Casot} durationInFrames={CASOT_LEN} fps={60} width={1080} height={1920} />
   </>
 );
