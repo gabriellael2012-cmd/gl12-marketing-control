@@ -75,7 +75,7 @@ if K=='caso1':
     for k in range(5): lampada(L(12)+.1+k*.27,k%2,-25)
     passos(L(12)+.35,6,.42,-19,.6,.1);papel(w(12,'estoque')-.2,6,-15,-.3);baque(w(12,'estoque')+.05,-12);final(L(13)-.12,w(13,'consulting')+.1,w(13,'comenta'))
 elif K=='caso2':
-    papel(.05,1,-17);add(w(0,'doze')-.02,arrasta(.22,106,900,4000),-15);p=w(0,'prateleira')-.1;add(p-.05,varre(.5,3000,260,14,.5),-15);baque(w(0,'zero'),-9);add(w(0,'zero'),lib('impact-sounds_impactplank-medium-000',.6),-13,0,.45);zas(L(1)-.1,1);grilo(L(1),L(3)-3)
+    papel(0,1,-29);add(w(0,'doze')-.02,arrasta(.22,106,900,4000),-15);p=w(0,'prateleira')-.1;add(p-.05,varre(.5,3000,260,14,.5),-15);baque(w(0,'zero'),-9);add(w(0,'zero'),lib('impact-sounds_impactplank-medium-000',.6),-13,0,.45);zas(L(1)-.1,1);grilo(L(1),L(3)-3)
     o=w(1,'osvaldo');pano(o-.08,3,-18);add(o+.1,lib('impact-sounds_impactsoft-medium-002',.9),-19,0,.1)
     for k in range(4): gesto(L(1)+.5+k*.55,k,-28,(-.3,.3)[k%2])
     batida(L(2),-18);batida(L(2)+.9,-17);vinheta(LE(2)+.12,7,[18])
@@ -90,7 +90,7 @@ elif K=='caso2':
     e=[w(11,x) for x in('entrou','saiu','planilha')];linhas([L(11)-.05]+e);[add(w(11,'anota',k),arrasta(.16,110+k,1800,6000),-16,.1) for k in(0,1)];a=w(11,'avisa');aviso(a+.05,-15,740);aviso(a+.2,-16,740);zas(a+.1,1,-22)
     encerra(L(12)-.32,w(12,'encerrado'));sombra(L(13)-.1,3.4,-14);aviso(L(13)+.15,-19,660);relogio(L(13)+.5,LE(13)+.2,.5,-24);batida(w(13,'parou'),-15);final(L(14)-.12,w(14,'consulting')+.1,w(14,'comenta'))
 elif K=='caso3':
-    s=w(0,'sumiu');tacha(.05,-13);papel(.02,1,-16);add(s-.02,varre(.5,3400,240,17,.3),-14);baque(s,-10);fio(s+.1,.65,1,-19);add(s+.6,pop(300,.2,.5),-17,0,.3);[carimbinho(w(0,x)-.02,-9) for x in('briga','reclamação','aviso')]
+    s=w(0,'sumiu');tacha(.02,-19);papel(0,1,-29);add(s-.02,varre(.5,3400,240,17,.3),-14);baque(s,-10);fio(s+.1,.65,1,-19);add(s+.6,pop(300,.2,.5),-17,0,.3);[carimbinho(w(0,x)-.02,-9) for x in('briga','reclamação','aviso')]
     zas(L(1)-.12,1);zumbe(L(1)-.1,2.7,-29);gesto(L(1)+.05,1,-19,.3);baque(w(1,'certeza'),-9);add(w(1,'certeza'),lib('impact-sounds_impactglass-light-002',.7),-19,.3,.3);zas(L(2)-.1,2);gesto(L(2)+.2,2,-19,.2);pano(L(2)+.2,1,-20,.2);vinheta(LE(2)+.12,7,[13,11])
     gesto(L(3)+.1,3,-20,.2);aviso(L(3)+.3,-22);relogio(L(3)+.2,LE(4)-.1,.5,-27);zas(L(4)-.1,4,-22)
     a=LE(4)+.18;baque(a,-14,90);relogio(a+.1,L(5)-.2,.32,-17);[gesto(a+.3+k*.42,k,-22,(-.3,.3)[k%2]) for k in range(3)];add(a+.35,pop(262,.25,.6),-17,0,.35)
