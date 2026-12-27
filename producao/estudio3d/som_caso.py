@@ -107,7 +107,7 @@ elif K=='caso4':
     tranca(m-.06,-11);add(m,varre(.7,260,1500,18,.6),-21);v=w(0,'vazia');add(v-.22,lib('rpg-audio_creak3',.75),-14,-.2,.3);baque(v,-9);add(v+.15,asas(.7,22),-23,.1,.2)
     tranca(L(1)-.08,-7);baque(L(1)-.05,-6);batida(w(1,'dinheiro'),-14);zas(L(2)-.1,2,-22);gesto(L(2)+.15,1,-21,.2);maq(L(2)+.15,9,26,-25);[add(LE(2)-1.1+k*.13,tecla(300+k),-20,-.3) for k in range(6)];vinheta(LE(2)+.12,7,[13,8])
     for k in range(6): papel(L(3)+.22+k*.36,k,-19,-.3+.12*k);tacha(L(3)+.42+k*.36,-14,-.3+.12*k)
-    zas(L(4)-.1,3);[zas(w(4,x)-.02,k,-21) for k,x in enumerate(('fornecedor','frete'))];[carimbinho(w(4,x)-.1,-15) for x in('aluguel','fornecedor','frete')];sombra(L(4)+.6,3.2,-17)
+    zas(L(4)-.1,3);[zas(w(4,x)-.02,k,-21) for k,x in enumerate(('fornecedor','frete'))];[carimbinho(w(4,x)-.24,-23) for x in('aluguel','fornecedor','frete')];sombra(L(4)+.6,3.2,-17)
     for k,x in enumerate(('churrasco','geladeira','moto')): zas(w(5,x)-.1,4+k,-21);add(w(5,x)+.05,arrasta(.32,120+k,500,3000),-12,0,.12);baque(w(5,x)+.1,-14)
     zas(L(6)-.12,7,-22);relogio(L(6),L(7)-.1,.5,-26);zas(L(7)-.12,8,-22);gesto(w(7,'é')-.02,1,-18);pano(w(7,'é'),3,-19);grilo(LE(7)-.05,L(8)-.1,-30);zas(L(8)-.15,1)
     for k in range(14):
