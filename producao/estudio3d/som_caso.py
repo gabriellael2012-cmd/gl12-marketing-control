@@ -116,7 +116,7 @@ elif K=='caso4':
     zas(L(9)-.16,2);[baque(w(9,x)+.02,-13) or add(w(9,x),lib('impact-sounds_impactsoft-medium-003',1),-16,p) for x,p in(('casa',-.3),('empresa',.3))];fio(w(9,'osvaldo'),.9,5,-22);[moeda(w(9,'recebe')+k*.3,k,-21,-.2) for k in range(6)];tacha(w(9,'fixo'),-15);certo(w(9,'fixo')+.1,-22)
     encerra(L(10)-.32,w(10,'encerrado'));relogio(L(11)-.05,LE(11)+.3,.5,-21);sombra(w(11,'cida')-.2,2.4,-13);batida(w(11,'não'),-14);final(L(12)-.12,w(12,'consulting')+.1,w(12,'comenta'))
 elif K=='caso5':
-    toca(.1,3,-19,0);p=w(0,'parou');passos(w(0,'empresa')-.2,int((p-w(0,'empresa')+.2)/.17),.17,-16,-.4,.1);passos(w(0,'empresa')-.1,int((p-w(0,'empresa')+.1)/.19),.19,-17,.5,.2,'wood');papel(w(0,'empresa'),1,-18,.3);baque(p+.02,-7);add(p,varre(.35,2600,160,19,.2),-14)
+    toca(.1,3,-25,0);p=w(0,'parou');passos(w(0,'empresa')-.2,int((p-w(0,'empresa')+.2)/.17),.17,-16,-.4,.1);passos(w(0,'empresa')-.1,int((p-w(0,'empresa')+.1)/.19),.19,-17,.5,.2,'wood');papel(w(0,'empresa'),1,-18,.3);baque(p+.02,-7);add(p,varre(.35,2600,160,19,.2),-14)
     zas(L(1)-.06,1,-17);papel(L(1),2,-15,-.3);papel(L(1)+.4,3,-16,.3);zas(L(2)-.06,2,-17);add(L(2),lib('impact-sounds_impactplank-medium-004',.8),-16);zas(L(3)-.06,3,-17);[add(L(3)+k*.09,tecla(400+k),-21,-.2) for k in range(5)];s=w(3,'senha');[add(s+k*.16,nrm(np.sign(np.sin(6.2832*165*tt(.11)))*np.exp(-tt(.11)*6)),-20,-.2,.1) for k in(0,1)];baque(s,-10);vinheta(LE(3)+.12,7,[16,13])
     sombra(L(4)-.2,1.6,-25);v=w(4,'vinte')
     for k in range(6): add(v+k*.24,arrasta(.16,130+k,300,1800),-15,-.2+.4*(k%2),.15);add(v+.14+k*.24,lib('impact-sounds_impactwood-light-00%d'%(k%5),.8),-15,-.2+.4*(k%2),.15)
@@ -126,8 +126,8 @@ elif K=='caso5':
     for x,n in(('escreveu',0),('passo',0),('passo',1)): t=w(8,x,n);add(t,arrasta(.28,140+n,1800,6500),-14);tacha(t+.1,-19);tacha(t+.4,-20,.2)
     m=w(9,'manual');zas(L(9)-.16,8,-22);add(m-.3,varre(.32,2400,260,22,.7),-17);add(m-.01,lib('rpg-audio_bookplace1',.8),-9,0,.25);baque(m,-9);certo(m+.3,-22);zas(L(10)-.15,9,-22);[add(L(10)+.2+k*.3,tecla(500+k),-24,.2) for k in range(4)];e=w(10,'ela',1);add(e-.35,varre(.5,260,2200,23,.6),-17);baque(e+.08,-17);add(w(10,'descansa'),lib('impact-sounds_impactplate-light-001',1),-19,.1,.25)
     encerra(L(11)-.32,w(11,'encerrado'));zumbe(L(12),4,-32)
-    for k in range(4): t=w(12,'todos')-.12+k*.22;papel(t,k,-18,(-.3,.3)[k%2]);tacha(t+.12,-14,(-.3,.3)[k%2])
-    fio(w(12,'aparecia'),w(12,'mesma')+.2-w(12,'aparecia'),7,-19);sombra(w(12,'mesma')-.5,2.6,-12);batida(w(12,'sombra'),-10);final(L(13)-.12,w(13,'consulting')+.1,w(13,'comenta'))
+    for k in range(4): t=L(12)+.2+k*.36;papel(t,k,-18,(-.3,.3)[k%2]);tacha(t+.12,-14,(-.3,.3)[k%2])
+    passos(w(12,'todos')-.2,4,.2,-23,-.2,-.6);fio(w(12,'aparecia'),w(12,'mesma')+.2-w(12,'aparecia'),7,-19);sombra(w(12,'mesma')-.5,2.6,-12);batida(w(12,'sombra'),-10);final(L(13)-.12,w(13,'consulting')+.1,w(13,'comenta'))
 elif K=='caso6':
     for k in range(5): papel(.03+k*.2,k,-18,-.3+.15*k);tacha(.14+k*.2,-14,-.3+.15*k)
     fio(w(0,'todas')-.2,w(0,'mesma')+.35-w(0,'todas'),1,-19);sombra(w(0,'mesma')-.6,2.6,-12);batida(w(0,'sombra'),-9);tranca(L(1)-.24,-8);batida(w(1,'sala'),-15);vinheta(LE(1)+.12,7,[9]);zumbe(L(2)-.3,L(3)-L(2),-30)
