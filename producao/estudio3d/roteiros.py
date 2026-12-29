@@ -33,3 +33,16 @@ R={
  ("É assim que a gente edita na GL Doze Studios.",.24),
  ("Comenta EDIÇÃO aqui embaixo, que eu te chamo no direct.",0)]),
 }
+
+# GL12 Studios: vídeo de apresentação da empresa (para mandar a quem pergunta o que a GL12 faz)
+R['apresenta']=('Qrdut83w0Cr152Yb4Xn3',[
+ ("Procuraram a sua empresa na internet... e não acharam nada.",.60),
+ ("Prazer! Nós somos a GL Doze Studios.",.60),
+ ("A gente cria o seu site, com o WhatsApp a um toque.",.60),
+ ("O sistema, que organiza o seu dia.",.60),
+ ("O vídeo, que mostra o que você faz.",.60),
+ ("E as suas redes, sempre em dia.",.62),
+ ("Aí, quando procurarem a sua empresa de novo...",.42),
+ ("vão achar.",1.05),
+ ("Segue a GL Doze Studios, e pede o seu orçamento.",2.5),
+])

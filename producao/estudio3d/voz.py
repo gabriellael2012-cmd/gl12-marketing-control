@@ -33,6 +33,7 @@ def fala(txt):
         elif cur is None: cur=[c,s,e]; W.append(cur)
         else: cur[0]+=c; cur[2]=e
     return x,W
+os.makedirs(DV,exist_ok=True); os.makedirs(DP,exist_ok=True)
 only={int(n) for n in os.environ.get('ONLY','').split(',') if n}
 t=.10; out=[]; pcs=[]
 from concurrent.futures import ThreadPoolExecutor

@@ -158,3 +158,11 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 **Fontes:** Special Elite e Anton (npm `@fontsource/special-elite` e `@fontsource/anton`, licenças livres) em `producao/remotion/public/story/elite.woff2` e `anton.woff2`, fora do Git como as demais.
 
 **Para uma nova temporada:** escreva as falas em `voz_caso.py`, gere, prepare e crie `Caso7.tsx` com as mesmas peças. As cenas usam `W(linha,'palavra')`, então o tempo segue a voz.
+
+## Apresentação da GL12 Studios (29/12, ~29 s)
+
+- Pedido do dono: vídeo para mandar a quem pergunta "o que vocês fazem?". Só GL12 Studios (a Consulting não aparece: regra de não misturar marcas).
+- Uma placa só vira tudo: busca vazia → logo → site → sistema → claquete/vídeo → celular (redes) → a mesma busca, agora com resultado → chamada "ORÇAMENTO". O final pede orçamento em vez de "Comenta", porque o vídeo vai por WhatsApp; também serve no Instagram.
+- `producao/estudio3d`: fala em `roteiros.py` (chave `apresenta`), cena em `src/apresenta.js`, efeitos em `som_apresenta.py`.
+- Refazer: `VIDEO=apresenta python3 voz.py`, `VIDEO=apresenta node render.mjs tempos`, `VIDEO=apresenta node render.mjs video saida/apresenta/mudo.mp4 0 60`, `VIDEO=apresenta LIM=0.80 python3 som_apresenta.py saida/apresenta/mudo.mp4 final.mp4`.
+- "Sua Empresa", agenda e perfil são ilustrativos e aparecem como "exemplo". Serviços citados (site, sistema, vídeo, redes) vêm dos documentos do projeto; o catálogo oficial continua a confirmar pelo dono.
