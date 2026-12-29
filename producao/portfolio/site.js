@@ -25,7 +25,7 @@ const OBRAS={
   ['natal-consulting-motion','Três presentes para abrir','Motion de Natal sobre o que manter, cortar e planejar.']]};
 const SITES=[
  {id:'essencial',nome:'Essencial',neg:'Primeira Xícara, cafeteria fictícia',cor:'#FF8DB8',txt:'#380A10',itens:['Uma página, direto ao ponto','Botão de WhatsApp sempre à mão','Abertura em 3D que acompanha a rolagem']},
- {id:'extra',nome:'Extra',neg:'Vão Livre, escritório de arquitetura fictício',cor:'#20302B',txt:'#F1F3EE',itens:['Até cinco páginas','Formulário e localização','Uma casa que se constrói enquanto você rola']},
+ {id:'extra',nome:'Extra',neg:'Vão Livre, escritório de arquitetura fictício',cor:'#17163A',txt:'#F3F1F8',itens:['Até cinco páginas','Formulário e localização','Uma casa que se constrói enquanto você rola']},
  {id:'deluxe',nome:'Deluxe',neg:'Conceito de loja para a SurgiLar',cor:'#E4BD87',txt:'#2B2321',itens:['Até dez páginas, com a abertura em 3D','Loja com busca, filtros, favoritos e sacola','Também pode ser com agendamento ou área de login']}];
 const SERV=[
  ['Sites','Do cartão de visita de uma página à loja completa. Pensados primeiro para o celular e bonitos em qualquer tela.',['site-essencial.webp','site-extra.webp','site-deluxe.webp']],

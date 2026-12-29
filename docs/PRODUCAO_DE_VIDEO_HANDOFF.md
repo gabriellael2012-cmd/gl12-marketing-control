@@ -174,3 +174,11 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 - **Técnica:** canvas 2D com 16 instantes por quadro (desfoque de movimento real) e grão fino. Fontes Inter e Instrument Serif (licença OFL, uso livre), em `public/`.
 - **Refazer:** `VIDEO=ponto python3 voz.py`, `VIDEO=ponto node render.mjs tempos`, `VIDEO=ponto WORKERS=4 node render.mjs video saida/ponto/mudo.mp4 0 60` (~4 min), `VIDEO=ponto LIM=0.80 python3 som_ponto.py saida/ponto/mudo.mp4 <final>`.
 - **Conferir sempre um quadro em tamanho real:** na miniatura não aparecem sombra em degrau, letra colada nem reticências grudadas.
+
+## Portfólio da GL12 Studios (29/12/2026)
+
+- Código em `producao/portfolio/`: `index.html`, `estilo.css`, `site.js` (conteúdo e interações) e `hero.js` (abertura 3D com o G da marca). Sem etapa de build.
+- Três sites de demonstração em `demos/`: `essencial` (Primeira Xícara, cafeteria fictícia), `extra` (Vão Livre, escritório de arquitetura fictício) e `deluxe` (conceito de loja para a SurgiLar, com produtos e preços lidos do site oficial em 29/12/2026).
+- `gera_midia.sh` refaz capas, prévias e vídeos completos a partir de `producao/entregas/`. `grava_previa.js` regrava a prévia de um site de demonstração.
+- Vídeos completos ficam fora do Git. Não há preço de plano na página: os valores ainda não foram confirmados.
+- O portfólio é publicado como página privada; quem libera o acesso é o dono da conta. Pôr em domínio próprio depende de autorização.

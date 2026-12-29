@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vão Livre | Arquitetura de casas</title>
+<meta name="description" content="Vão Livre projeta casas com estrutura aparente, sombra e luz do dia. Site de demonstração criado pela GL12 Studios. Escritório fictício.">
+<meta name="theme-color" content="#d9dddb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b80f62'/%3E%3Cpath d='M4 9h24v4H4zM8 13h4v11H8zM15 13h3v11h-3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+<script>document.documentElement.classList.add('js');</script>
+<script type="module" src="js/site.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#inicio" aria-label="Vão Livre, página inicial"><span>vão</span><span>livre</span></a>
+  <button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+  <nav class="menu" id="menu" aria-label="Principal">
+    <a href="#inicio" data-rota="inicio">Início</a>
+    <a href="#projetos" data-rota="projetos">Projetos</a>
+    <a href="#escritorio" data-rota="escritorio">Escritório</a>
+    <a href="#servicos" data-rota="servicos">Serviços</a>
+    <a href="#contato" data-rota="contato">Contato</a>
+  </nav>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+<!-- ============================================================ INÍCIO -->
+<section class="pagina ativa" id="p-inicio" data-pagina="inicio" data-nome="Início">
+  <div class="obra" id="obra">
+    <div class="obra-quadro">
+      <img class="obra-estatica" src="img/balanco-noite.webp" alt="Casa de concreto com o andar de cima em balanço sobre a piscina, à noite, com as janelas acesas." width="1600" height="1000">
+      <div class="obra-tela" id="obra-tela" aria-hidden="true"></div>
+      <div class="abertura" id="abertura">
+        <h1 tabindex="-1"><span>Primeiro o espaço.</span> <span>Depois a casa.</span></h1>
+        <div class="abertura-pe">
+          <p>A Vão Livre projeta casas com estrutura aparente, sombra e muita luz do dia.</p>
+          <div class="acoes">
+            <a class="botao" href="#contato">Falar do meu terreno</a>
+            <button class="ligacao" type="button" data-ir="chamada">Ir direto aos projetos</button>
+          </div>
+        </div>
+        <p class="role">Role para levantar a casa</p>
+      </div>
+      <div class="carimbo" id="carimbo" aria-hidden="true">
+        <p class="carimbo-nome" data-carimbo="nome">Planta</p>
+        <p class="carimbo-texto" data-carimbo="texto"></p>
+        <dl>
+          <div><dt>Altura da obra</dt><dd data-carimbo="cota">0,00 m</dd></div>
+          <div><dt>Hora do dia</dt><dd data-carimbo="hora">9h10</dd></div>
+        </dl>
+        <span class="carimbo-barra"><i data-carimbo="barra"></i></span>
+      </div>
+      <div class="acesa" id="acesa">
+        <h2>E a casa acende.</h2>
+        <a class="botao claro" href="#projetos">Ver os projetos</a>
+      </div>
+    </div>
+    <ol class="so-leitor">
+      <li>Planta: marcamos no chão por onde se anda e de onde vem o sol.</li>
+      <li>Estrutura: quatro pilares e uma parede de pedra seguram a casa.</li>
+      <li>Balanço: as escoras saem e sete metros de laje ficam no ar.</li>
+      <li>Vidro e madeira: a sala abre para o jardim e o ripado filtra o sol.</li>
+      <li>Noite: a casa pronta, com as luzes acesas.</li>
+    </ol>
+  </div>
+
+  <section class="chamada" id="chamada" aria-labelledby="t-chamada">
+    <div class="chamada-topo">
+      <h2 id="t-chamada">Quatro casas, quatro terrenos bem diferentes</h2>
+      <p>Um lote plano, um quintal cercado, uma encosta e um campo aberto. Abra um vão para entrar.</p>
+    </div>
+    <div class="vaos">
+      <a href="#projetos/balanco" class="vao aberto"><img src="img/balanco.webp" alt="" loading="lazy" width="1600" height="1000"><span>Casa Balanço</span></a>
+      <a href="#projetos/patio" class="vao"><img src="img/patio.webp" alt="" loading="lazy" width="1600" height="1000"><span>Casa Pátio</span></a>
+      <a href="#projetos/encosta" class="vao"><img src="img/encosta.webp" alt="" loading="lazy" width="1600" height="1000"><span>Casa Encosta</span></a>
+      <a href="#projetos/abobada" class="vao"><img src="img/abobada.webp" alt="" loading="lazy" width="1600" height="1000"><span>Casa Abóbada</span></a>
+    </div>
+  </section>
+
+  <section class="etapas" aria-labelledby="t-etapas">
+    <h2 id="t-etapas">Um degrau de cada vez</h2>
+    <p class="etapas-intro">Cada etapa termina com algo na sua mão. A próxima só começa depois do seu ok.</p>
+    <ol class="escada">
+      <li><h3>Terreno</h3><p>Visitamos o lote e ouvimos como é a sua rotina.</p><p class="recebe"><b>Você recebe</b> um resumo do que cabe ali.</p></li>
+      <li><h3>Estudo</h3><p>Testamos volumes, sol e vento em maquete digital.</p><p class="recebe"><b>Você recebe</b> planta e modelo 3D.</p></li>
+      <li><h3>Anteprojeto</h3><p>Fechamos materiais, estrutura e o desenho dos ambientes.</p><p class="recebe"><b>Você recebe</b> os desenhos para aprovação.</p></li>
+      <li><h3>Executivo</h3><p>Detalhamos cada encontro, da fundação ao rodapé.</p><p class="recebe"><b>Você recebe</b> o projeto pronto para orçar.</p></li>
+      <li><h3>Obra</h3><p>Visitamos o canteiro e tiramos as dúvidas de quem constrói.</p><p class="recebe"><b>Você recebe</b> um relatório a cada visita.</p></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ========================================================== PROJETOS -->
+<section class="pagina" id="p-projetos" data-pagina="projetos" data-nome="Projetos">
+  <div id="lista-projetos">
+    <div class="cabeca">
+      <h1 tabindex="-1">Projetos</h1>
+      <p>Quatro casas conceito, desenhadas do zero para mostrar como a gente pensa. Nenhuma delas foi construída.</p>
+    </div>
+    <div class="galeria" id="galeria"></div>
+  </div>
+  <article id="detalhe" class="detalhe" hidden></article>
+</section>
+
+<!-- ======================================================== ESCRITÓRIO -->
+<section class="pagina" id="p-escritorio" data-pagina="escritorio" data-nome="Escritório">
+  <div class="cabeca longa">
+    <h1 tabindex="-1">Desenhamos com o sol na mesa</h1>
+    <p>Antes de escolher a cor da parede, a gente quer saber onde bate a luz das quatro da tarde.</p>
+  </div>
+  <section class="sol" aria-labelledby="t-sol">
+    <div class="sol-tela" id="sol-tela"><img src="img/balanco.webp" alt="Casa Balanço no fim da tarde, com sombras longas sobre o gramado." loading="lazy" width="1600" height="1000"></div>
+    <div class="sol-controle">
+      <div>
+        <h2 id="t-sol">Arraste a hora e veja a sombra andar</h2>
+        <p>É a Casa Balanço em 21 de junho, o dia mais curto do ano, na latitude de São Paulo. A frente olha para o norte.</p>
+      </div>
+      <div class="sol-regua">
+        <label for="hora-sol">Hora do dia</label>
+        <output for="hora-sol" id="hora-saida">15h00</output>
+        <input type="range" id="hora-sol" min="7.25" max="19" step="0.05" value="15" aria-valuetext="15 horas">
+        <div class="sol-marcas" aria-hidden="true"><span>7h</span><span>10h</span><span>13h</span><span>16h</span><span>19h</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="jeito" aria-labelledby="t-jeito">
+    <h2 id="t-jeito">O que a gente repete em toda casa</h2>
+    <div class="jeito-item">
+      <img src="img/balanco-perto.webp" alt="Canto da laje em balanço visto da borda da piscina." loading="lazy" width="1000" height="1250">
+      <div><h3>A estrutura fica à mostra</h3><p>Laje, viga e pilar já são bonitos quando estão no lugar certo. Deixamos o concreto aparecer e gastamos menos com acabamento que esconde.</p></div>
+    </div>
+    <div class="jeito-item">
+      <img src="img/patio-perto.webp" alt="Pátio interno com espelho d'água e um ipê-amarelo." loading="lazy" width="1000" height="1250">
+      <div><h3>O jardim entra na primeira planta</h3><p>A árvore é desenhada junto com a sala. Ela decide onde vai a janela, onde faz sombra e o que você vê quando acorda.</p></div>
+    </div>
+    <div class="jeito-item">
+      <img src="img/abobada-perto.webp" alt="Interior sob a abóbada de concreto, com mesa de jantar e vista para a piscina." loading="lazy" width="1000" height="1250">
+      <div><h3>Conforto vem antes do aparelho</h3><p>Beiral, ventilação cruzada e pé-direito alto resolvem boa parte do calor. O ar-condicionado fica para os dias que precisam dele.</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- ========================================================== SERVIÇOS -->
+<section class="pagina" id="p-servicos" data-pagina="servicos" data-nome="Serviços">
+  <div class="cabeca">
+    <h1 tabindex="-1">Serviços</h1>
+    <p>Do lote vazio à reforma da casa antiga. Abra cada um para ver o que entra e o que fica de fora.</p>
+  </div>
+  <div class="servicos" id="servicos">
+    <details name="servico" open>
+      <summary><h2>Casa nova</h2><span>Projeto completo, do estudo à obra</span></summary>
+      <div class="servico-corpo">
+        <p>Para quem já tem o terreno, ou está quase comprando, e quer começar do zero.</p>
+        <div><h3>O que entra</h3><ul><li>Estudo preliminar com maquete digital</li><li>Anteprojeto e projeto executivo</li><li>Conversa com os projetistas de estrutura e instalações</li><li>Visitas durante a obra</li></ul></div>
+        <div><h3>O que fica de fora</h3><ul><li>Construção e compra de materiais</li><li>Taxas da prefeitura</li></ul></div>
+      </div>
+    </details>
+    <details name="servico">
+      <summary><h2>Reforma e ampliação</h2><span>Abrir, somar ou trocar de lugar</span></summary>
+      <div class="servico-corpo">
+        <p>Para casas que ficaram escuras, apertadas ou divididas demais.</p>
+        <div><h3>O que entra</h3><ul><li>Medição da casa como ela está</li><li>Estudo do que dá para derrubar com segurança</li><li>Projeto executivo da parte nova</li><li>Ordem da obra para quem vai morar durante</li></ul></div>
+        <div><h3>O que fica de fora</h3><ul><li>Laudo estrutural, feito por engenheiro</li><li>Mão de obra</li></ul></div>
+      </div>
+    </details>
+    <details name="servico">
+      <summary><h2>Leitura do terreno</h2><span>Antes de comprar o lote</span></summary>
+      <div class="servico-corpo">
+        <p>Para decidir entre dois lotes ou entender se aquele barranco vira casa.</p>
+        <div><h3>O que entra</h3><ul><li>Análise de sol, vento e vista</li><li>Consulta às regras de construção do lugar</li><li>Esboço do tamanho de casa que cabe</li></ul></div>
+        <div><h3>O que fica de fora</h3><ul><li>Sondagem do solo e topografia</li><li>Avaliação de preço do lote</li></ul></div>
+      </div>
+    </details>
+    <details name="servico">
+      <summary><h2>Interiores</h2><span>Marcenaria, luz e mobília</span></summary>
+      <div class="servico-corpo">
+        <p>Para a casa pronta que ainda não parece sua.</p>
+        <div><h3>O que entra</h3><ul><li>Planta de mobiliário</li><li>Projeto de iluminação</li><li>Desenho de marcenaria sob medida</li><li>Lista de peças com medidas</li></ul></div>
+        <div><h3>O que fica de fora</h3><ul><li>Compra e entrega dos móveis</li></ul></div>
+      </div>
+    </details>
+  </div>
+  <section class="duvidas" aria-labelledby="t-duvidas">
+    <h2 id="t-duvidas">Antes de escrever para a gente</h2>
+    <dl>
+      <div><dt>Preciso já ter o terreno?</dt><dd>Não. A leitura do terreno existe para essa fase, quando a escolha ainda está aberta.</dd></div>
+      <div><dt>Vocês constroem?</dt><dd>Não. Fazemos o projeto e acompanhamos a obra. A construtora é escolha sua.</dd></div>
+      <div><dt>Como fica o preço?</dt><dd>Depende do tamanho e das etapas que você contratar. A proposta sai depois da primeira conversa.</dd></div>
+      <div><dt>Posso contratar só uma etapa?</dt><dd>Pode. Cada etapa tem entrega própria e serve para continuar depois.</dd></div>
+    </dl>
+  </section>
+</section>
+
+<!-- =========================================================== CONTATO -->
+<section class="pagina" id="p-contato" data-pagina="contato" data-nome="Contato">
+  <div class="cabeca">
+    <h1 tabindex="-1">Conte do seu terreno</h1>
+    <p>Quanto mais você contar, melhor a primeira conversa. Não tem o lote ainda? Escreva mesmo assim.</p>
+  </div>
+  <div class="contato">
+    <div class="contato-form">
+      <form id="formulario" novalidate>
+        <div class="erros" id="erros" tabindex="-1" hidden><h2>Faltou acertar alguns campos</h2><ul></ul></div>
+        <fieldset>
+          <legend>Você</legend>
+          <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required aria-describedby="e-nome"><p class="erro" id="e-nome"></p></div>
+          <div class="campo"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email"><p class="erro" id="e-email"></p></div>
+          <div class="campo"><label for="f-fone">Telefone <small>opcional</small></label><input id="f-fone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-fone"><p class="erro" id="e-fone"></p></div>
+          <div class="campo"><label for="f-cidade">Cidade da obra</label><input id="f-cidade" name="cidade" autocomplete="address-level2" required aria-describedby="e-cidade"><p class="erro" id="e-cidade"></p></div>
+        </fieldset>
+        <fieldset>
+          <legend>A casa</legend>
+          <div class="campo"><label for="f-tipo">O que você precisa</label>
+            <select id="f-tipo" name="tipo" required aria-describedby="e-tipo"><option value="">Escolha uma opção</option><option>Casa nova</option><option>Reforma e ampliação</option><option>Leitura do terreno</option><option>Interiores</option></select><p class="erro" id="e-tipo"></p></div>
+          <div class="campo"><label for="f-area">Tamanho imaginado, em m² <small>opcional</small></label><input id="f-area" name="area" inputmode="numeric" aria-describedby="e-area"><p class="erro" id="e-area"></p></div>
+          <div class="campo larga escolha" role="radiogroup" aria-labelledby="r-terreno" aria-describedby="e-terreno">
+            <p id="r-terreno" class="rotulo">Já tem o terreno?</p>
+            <div class="opcoes">
+              <label for="f-terreno-sim"><input type="radio" id="f-terreno-sim" name="terreno" value="Sim" required><span>Sim</span></label>
+              <label for="f-terreno-quase"><input type="radio" id="f-terreno-quase" name="terreno" value="Estou escolhendo"><span>Estou escolhendo</span></label>
+              <label for="f-terreno-nao"><input type="radio" id="f-terreno-nao" name="terreno" value="Ainda não"><span>Ainda não</span></label>
+            </div>
+            <p class="erro" id="e-terreno"></p>
+          </div>
+          <div class="campo larga"><label for="f-mensagem">Como é o lugar e quem vai morar lá</label><textarea id="f-mensagem" name="mensagem" rows="5" required aria-describedby="e-mensagem"></textarea><p class="erro" id="e-mensagem"></p></div>
+        </fieldset>
+        <div class="campo aceite"><label for="f-aceite"><input type="checkbox" id="f-aceite" name="aceite" required aria-describedby="e-aceite"><span>Aceito receber a resposta por <span class="junto">e-mail</span>.</span></label><p class="erro" id="e-aceite"></p></div>
+        <button class="botao" type="submit">Enviar mensagem</button>
+      </form>
+      <div class="enviado" id="enviado" tabindex="-1" hidden>
+        <h2>Demonstração: a mensagem não foi enviada</h2>
+        <p>Este site é um exemplo, então nada saiu do seu navegador. Em um site real, o escritório receberia isto:</p>
+        <dl id="resumo"></dl>
+        <button class="botao" type="button" id="editar">Voltar e editar</button>
+      </div>
+    </div>
+    <aside class="local" aria-labelledby="t-local">
+      <h2 id="t-local">Localização</h2>
+      <svg viewBox="0 0 480 560" role="img" aria-label="Mapa esquemático e ilustrativo de um bairro inventado, com o escritório ao lado de uma praça." id="mapa"></svg>
+      <p class="local-nota"><b>Desenho ilustrativo.</b> O bairro, as ruas e o ponto marcado são inventados. O escritório não existe.</p>
+      <p>No site de um cliente, aqui entram o endereço, o mapa real e o botão de rota.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<section class="convite" id="convite" aria-labelledby="t-convite">
+  <h2 id="t-convite">Tem um terreno em mente?</h2>
+  <a class="botao claro" href="#contato">Conte como ele é</a>
+</section>
+
+<footer class="rodape">
+  <a class="marca" href="#inicio" aria-label="Vão Livre, página inicial"><span>vão</span><span>livre</span></a>
+  <nav aria-label="Rodapé">
+    <a href="#projetos">Projetos</a><a href="#escritorio">Escritório</a><a href="#servicos">Serviços</a><a href="#contato">Contato</a>
+  </nav>
+  <p>Site de demonstração criado pela GL12 Studios. Escritório fictício.</p>
+</footer>
+
+<div class="laje" id="laje" aria-hidden="true"><span></span></div>
+<div class="so-leitor" aria-live="polite" id="aviso"></div>
+<noscript><style>.obra-tela,.carimbo,.abre-menu{display:none}.obra-estatica{opacity:1!important}</style></noscript>
+</body>
+</html>
