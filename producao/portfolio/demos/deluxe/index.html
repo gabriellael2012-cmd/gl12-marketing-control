@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SurgiLar | Móveis para área externa</title>
+  <meta name="description" content="Conceito de loja da SurgiLar: balanços, sofás, mesas e espreguiçadeiras em corda e tricô náutico, alumínio e madeira Cumaru.">
+  <meta name="theme-color" content="#f7efe2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2321'/%3E%3Cpath d='M24 4C22 11 8 10 8 16c0 2 2 2 4 1' fill='none' stroke='%23facb69' stroke-width='4.4' stroke-linecap='round'/%3E%3Cpath d='M12 15c6-1 11-2 10 2s-7 4-5 11' fill='none' stroke='%23978080' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fontes/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a>
+
+  <header class="topo">
+    <a class="topo__marca" href="#inicio" aria-label="SurgiLar, página inicial">
+      <img src="img/surgilar-logo.webp" width="560" height="146" alt="SurgiLar">
+    </a>
+    <nav class="topo__nav" id="menu" aria-label="Principal">
+      <a href="#loja">Loja</a>
+      <a href="#materiais">Materiais</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#entrega">Entrega e contato</a>
+    </nav>
+    <div class="topo__acoes">
+      <a class="topo__icone" href="#favoritos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20Z"/></svg>
+        <span class="topo__rotulo">Favoritos</span><span class="conta" data-conta="favoritos" hidden></span>
+      </a>
+      <a class="topo__icone" href="#sacola">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1 11.5H6L5 8.5Z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg>
+        <span class="topo__rotulo">Sacola</span><span class="conta" data-conta="sacola" hidden></span>
+      </a>
+      <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><b>Menu</b></button>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- INÍCIO -->
+    <div class="pagina" data-pagina="inicio">
+      <section class="abertura" aria-label="Abertura">
+        <div class="abertura__palco" data-palco="abertura">
+          <canvas class="cena" role="img" aria-label="Balanço em forma de ninho sendo tramado em corda náutica sob luz de fim de tarde"></canvas>
+          <div class="cores" role="group" aria-label="Cor da corda">
+            <button type="button" data-cor="champanhe" aria-pressed="true" aria-label="Champanhe"><i></i></button>
+            <button type="button" data-cor="verde" aria-pressed="false" aria-label="Verde"><i></i></button>
+            <button type="button" data-cor="preta" aria-pressed="false" aria-label="Preta"><i></i></button>
+            <button type="button" data-cor="laranja" aria-pressed="false" aria-label="Laranja"><i></i></button>
+          </div>
+
+          <div class="cena-texto cena-texto--1" data-fase="1">
+            <h1 class="titulo-g">O fim de tarde <b>tem trama.</b></h1>
+            <p>Móveis em corda e tricô náutico, alumínio e madeira Cumaru para a sua área externa.</p>
+            <div class="linha-botoes">
+              <a class="botao botao--cafe" href="#loja">Ver a loja</a>
+              <a class="botao botao--linha" href="#materiais">Conhecer os materiais</a>
+            </div>
+          </div>
+          <div class="cena-texto cena-texto--2" data-fase="2">
+            <h2>Por cima, <b>por baixo.</b></h2>
+            <p>As cordas entram pelo aro e se cruzam até o fundo do ninho. O desenho que elas deixam é a própria peça.</p>
+          </div>
+          <div class="cena-texto cena-texto--3" data-fase="3">
+            <h2 class="titulo-g">Escolha <b>a sua cor.</b></h2>
+            <p>Toque nas cores e veja a corda mudar.</p>
+            <a class="nesta-cor" data-nesta-cor href="#loja"></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao" aria-labelledby="t-cat">
+        <div class="cabeca">
+          <h2 class="titulo-m" id="t-cat">Tudo para o <b>lado de fora</b></h2>
+          <a class="elo" href="#loja">Ver todas as peças</a>
+        </div>
+        <div class="mosaico" data-categorias></div>
+      </section>
+
+      <section class="secao secao--areia" aria-labelledby="t-sel">
+        <div class="cabeca">
+          <h2 class="titulo-m" id="t-sel">Peças que <b>puxam conversa</b></h2>
+          <div class="setas">
+            <button type="button" data-carrossel="-1" aria-label="Peças anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+            <button type="button" data-carrossel="1" aria-label="Próximas peças"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <ul class="carrossel" data-selecao tabindex="0" aria-label="Seleção de peças"></ul>
+        <p class="nota nota--margem">Preços do site oficial em 29/12/2026.</p>
+      </section>
+
+      <section class="historia" aria-labelledby="t-hist">
+        <h2 class="titulo-g historia__titulo" id="t-hist">De perto, <b>é ainda melhor.</b></h2>
+        <div class="pilha" data-historia></div>
+      </section>
+
+      <section class="secao lugares-secao" aria-labelledby="t-lug">
+        <h2 class="lugares-secao__titulo" id="t-lug">Quase toda peça leva o nome de um lugar. Escolha um destino.</h2>
+        <p class="lugares" data-lugares></p>
+        <a class="elo" href="#sobre">Ver no mapa</a>
+      </section>
+    </div>
+
+    <!-- LOJA -->
+    <div class="pagina" data-pagina="loja" hidden>
+      <div class="secao secao--pagina">
+        <div class="loja__cabeca">
+          <h1 class="titulo-g" data-loja-titulo>Loja</h1>
+          <label class="busca">
+            <span class="so-leitor">Buscar na loja</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input type="search" placeholder="Buscar: balanço, Cumaru" autocomplete="off" data-busca>
+          </label>
+        </div>
+        <div class="loja">
+          <details class="filtros" data-filtros>
+            <summary>Filtros <span data-filtros-ativos></span></summary>
+            <div class="filtros__corpo">
+              <fieldset><legend>Categoria</legend><div class="opcoes opcoes--lista" data-filtro="cat"></div></fieldset>
+              <fieldset><legend>Cor</legend><div class="opcoes" data-filtro="cor"></div></fieldset>
+              <fieldset><legend>Material</legend><div class="opcoes" data-filtro="material"></div></fieldset>
+              <button class="elo" type="button" data-limpar>Limpar filtros</button>
+            </div>
+          </details>
+          <div class="loja__lista">
+            <div class="loja__barra">
+              <p aria-live="polite" data-contagem></p>
+              <label class="ordem"><span>Ordenar por</span>
+                <select data-ordem>
+                  <option value="selecao">Seleção</option>
+                  <option value="menor">Menor preço</option>
+                  <option value="maior">Maior preço</option>
+                  <option value="nome">Nome, de A a Z</option>
+                </select>
+              </label>
+            </div>
+            <ul class="grade" data-grade></ul>
+            <div class="vazio" data-vazio hidden>
+              <h2 class="titulo-m">Nada com <b>essa combinação.</b></h2>
+              <p>Tire um filtro ou busque por outro nome.</p>
+              <button class="botao botao--cafe" type="button" data-limpar>Limpar filtros</button>
+            </div>
+            <p class="nota">Preços do site oficial em 29/12/2026.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUTO -->
+    <div class="pagina" data-pagina="produto" hidden>
+      <div class="secao secao--pagina" data-produto></div>
+      <section class="secao secao--areia" aria-labelledby="t-rel">
+        <div class="cabeca"><h2 class="titulo-m" id="t-rel">Combina <b>com ela</b></h2></div>
+        <ul class="grade grade--4" data-relacionados></ul>
+      </section>
+    </div>
+
+    <!-- MATERIAIS -->
+    <div class="pagina" data-pagina="materiais" hidden>
+      <section class="lupa" data-palco="macro">
+        <div class="lupa__texto">
+          <h1 class="titulo-g">Chegue <b>mais perto.</b></h1>
+          <p>Corda náutica cruzada em dois sentidos, em 3D. Troque a cor e role a página para girar.</p>
+          <div class="cores cores--linha" role="group" aria-label="Cor da corda">
+            <button type="button" data-cor="champanhe" aria-pressed="true" aria-label="Champanhe"><i></i></button>
+            <button type="button" data-cor="verde" aria-pressed="false" aria-label="Verde"><i></i></button>
+            <button type="button" data-cor="preta" aria-pressed="false" aria-label="Preta"><i></i></button>
+            <button type="button" data-cor="laranja" aria-pressed="false" aria-label="Laranja"><i></i></button>
+          </div>
+        </div>
+      </section>
+      <section class="secao" aria-labelledby="t-mat">
+        <h2 class="titulo-m" id="t-mat">Do que <b>elas são feitas</b></h2>
+        <div class="materiais" data-materiais></div>
+        <p class="nota">Materiais e contagens tirados das descrições das 28 peças deste conceito.</p>
+      </section>
+    </div>
+
+    <!-- SOBRE -->
+    <div class="pagina" data-pagina="sobre" hidden>
+      <section class="secao secao--pagina sobre">
+        <h1 class="titulo-g">Móveis com <b>nome de viagem.</b></h1>
+        <div class="sobre__texto">
+          <p>A SurgiLar faz móveis de alto padrão para a área externa. A trama é um trabalho artesanal, em corda náutica, tricô náutico ou fibra sintética, sobre estrutura de alumínio.</p>
+          <p>Quase toda peça foi batizada com um destino. O mapa mostra de onde vem cada nome.</p>
+        </div>
+      </section>
+      <section class="mapa" aria-label="Mapa dos nomes">
+        <div class="mapa__quadro"><svg data-mapa viewBox="0 0 970 620" aria-hidden="true"></svg></div>
+        <div class="mapa__ficha" data-mapa-ficha aria-live="polite"></div>
+        <ul class="mapa__lista" data-mapa-lista></ul>
+      </section>
+      <section class="secao chamada">
+        <h2 class="titulo-g">Ache o seu <b>lugar.</b></h2>
+        <a class="botao botao--cafe" href="#loja">Ver a loja</a>
+      </section>
+    </div>
+
+    <!-- FAVORITOS -->
+    <div class="pagina" data-pagina="favoritos" hidden>
+      <div class="secao secao--pagina">
+        <h1 class="titulo-g">Favoritos</h1>
+        <div data-favoritos></div>
+      </div>
+    </div>
+
+    <!-- SACOLA -->
+    <div class="pagina" data-pagina="sacola" hidden>
+      <div class="secao secao--pagina">
+        <h1 class="titulo-g">Sacola</h1>
+        <div data-sacola></div>
+      </div>
+    </div>
+
+    <!-- ENTREGA -->
+    <div class="pagina" data-pagina="entrega" hidden>
+      <section class="secao secao--pagina entrega">
+        <h1 class="titulo-g">Entrega <b>e contato</b></h1>
+        <p class="entrega__intro">Este conceito não calcula frete nem prazo. Para comprar ou combinar uma entrega, fale com a SurgiLar nos canais oficiais.</p>
+        <div class="canais">
+          <a class="canal canal--ouro" href="https://surgilar.com.br" target="_blank" rel="noopener">
+            <span>Loja oficial</span><strong>surgilar.com.br</strong><em>Comprar e tirar dúvidas</em>
+          </a>
+          <a class="canal canal--cafe" href="https://www.instagram.com/surgilar" target="_blank" rel="noopener">
+            <span>Instagram</span><strong>@surgilar</strong><em>Ver as peças e chamar a equipe</em>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- NÃO ENCONTRADA -->
+    <div class="pagina" data-pagina="nada" hidden>
+      <section class="secao secao--pagina">
+        <h1 class="titulo-g">Esse fio <b>se soltou.</b></h1>
+        <p class="entrega__intro">A página que você procura não existe neste conceito.</p>
+        <a class="botao botao--cafe" href="#loja">Ir para a loja</a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__marca"><img src="img/surgilar-mark.webp" width="150" height="209" alt="" loading="lazy"></div>
+    <p class="rodape__frase">Puxe uma cadeira. <b>Fique mais um pouco.</b></p>
+    <nav class="rodape__nav" aria-label="Rodapé">
+      <a href="#loja">Loja</a><a href="#materiais">Materiais</a><a href="#sobre">Sobre</a><a href="#favoritos">Favoritos</a><a href="#sacola">Sacola</a><a href="#entrega">Entrega e contato</a>
+    </nav>
+    <p class="rodape__nota">Conceito de loja criado pela GL12 Studios. Esta página é uma demonstração e não recebe pedidos. A loja oficial é <a href="https://surgilar.com.br" target="_blank" rel="noopener">surgilar.com.br</a>. Preços do site oficial em 29/12/2026.</p>
+  </footer>
+
+  <div class="fitas" aria-hidden="true"><i></i><i></i></div>
+  <img class="espiada" data-espiada alt="" hidden>
+  <div class="aviso" role="status" data-aviso><span></span><button type="button" hidden></button><a href="#sacola" hidden>Ver sacola</a></div>
+  <noscript><p class="sem-js">Esta demonstração precisa de JavaScript. A loja oficial é surgilar.com.br.</p></noscript>
+</body>
+</html>

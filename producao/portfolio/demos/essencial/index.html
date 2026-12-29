@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primeira Xícara | Café de bairro com torra própria</title>
+<meta name="description" content="Primeira Xícara é uma cafeteria de bairro que torra o próprio café. Veja o cardápio, a torra e o horário. Site de demonstração, negócio fictício.">
+<meta name="theme-color" content="#ff8db8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8db8'/%3E%3Cpath d='M5 11h17v5a8.5 8.5 0 0 1-17 0z' fill='%23d90f1c'/%3E%3Cpath d='M22 12.500h2a3 3 0 0 1 0 6h-2.5' fill='none' stroke='%23d90f1c' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/gasoek-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<script>
+  // Decide antes da primeira pintura: página viva (3D) ou versão de cartaz (imagens).
+  (function () {
+    var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (!calmo && gl) document.documentElement.classList.add('vivo');
+  })();
+</script>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<a class="pular" href="#cardapio">Pular para o cardápio</a>
+<canvas id="cena" aria-hidden="true"></canvas>
+
+<header class="topo">
+  <a class="marca" href="#inicio" aria-label="Primeira Xícara, voltar ao início">
+    <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M2 3h21v8a10.5 10.5 0 0 1-21 0z" fill="currentColor"/><path d="M23 6h3a4 4 0 0 1 0 8h-4" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>
+  </a>
+  <nav aria-label="Principal">
+    <a href="#cardapio">Cardápio</a>
+    <a href="#torra">Torra</a>
+    <a href="#horario">Horário</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero" id="inicio" data-tinta="vinho" data-fundo="#ff8db8">
+    <h1 aria-label="Primeira Xícara">
+      <span class="linha" aria-hidden="true"><span>primeira</span></span>
+      <span class="linha" aria-hidden="true"><span>xícara</span></span>
+    </h1>
+    <img class="cartaz" src="img/hero.webp" alt="Xícara vermelha cheia de café sobre um pires com números de relógio" loading="lazy" width="948" height="900">
+    <div class="hero-pe">
+      <p>Café de bairro com torra própria. O grão chega cru e sai daqui na sua mão.</p>
+      <a class="botao" href="#cardapio">Ver o cardápio</a>
+    </div>
+  </section>
+
+  <section class="cardapio" id="cardapio" data-tinta="rosa" data-fundo="#0a4634" data-pino>
+    <div class="palco">
+      <img class="cartaz" src="img/topo.webp" alt="Cappuccino visto de cima, com desenho de coração no leite" loading="lazy" width="1000" height="1000">
+      <div class="cardapio-lista">
+        <h2>O que vai na xícara</h2>
+        <ul id="bebidas">
+          <li><button type="button" data-bebida="coado" aria-pressed="true"><span class="nome">Coado</span><span class="preco">R$ 7</span><span class="nota">Passado na hora, no filtro de papel.</span></button></li>
+          <li><button type="button" data-bebida="espresso" aria-pressed="false"><span class="nome">Espresso</span><span class="preco">R$ 6</span><span class="nota">Curto, com crema grossa.</span></button></li>
+          <li><button type="button" data-bebida="pingado" aria-pressed="false"><span class="nome">Pingado</span><span class="preco">R$ 8</span><span class="nota">Café e leite quente, meio a meio.</span></button></li>
+          <li><button type="button" data-bebida="cappuccino" aria-pressed="false"><span class="nome">Cappuccino</span><span class="preco">R$ 13</span><span class="nota">Leite cremoso e um coração por cima.</span></button></li>
+          <li><button type="button" data-bebida="mocaccino" aria-pressed="false"><span class="nome">Mocaccino</span><span class="preco">R$ 15</span><span class="nota">Chocolate derretido, mexido no café.</span></button></li>
+          <li><button type="button" data-bebida="gelado" aria-pressed="false"><span class="nome">Gelado</span><span class="preco">R$ 12</span><span class="nota">Extraído a frio, com três pedras de gelo.</span></button></li>
+        </ul>
+        <p class="exemplo">Preços de exemplo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mesa faixa" data-tinta="vinho" data-fundo="#ff8db8" aria-labelledby="t-mesa">
+    <h2 id="t-mesa">Pra comer junto</h2>
+    <ul>
+      <li><span>Pão na chapa</span><b>R$ 9</b></li>
+      <li><span>Pão de queijo</span><b>R$ 7</b></li>
+      <li><span>Bolo do dia</span><b>R$ 12</b></li>
+      <li><span>Misto quente</span><b>R$ 16</b></li>
+    </ul>
+    <p class="exemplo">Preços de exemplo.</p>
+  </section>
+
+  <section class="torra" id="torra" data-tinta="vinho" data-fundo="#ffc93c" data-pino>
+    <p class="graus" aria-hidden="true"><span id="graus">25</span>°</p>
+    <div class="palco">
+      <img class="cartaz" src="img/torra.webp" alt="Xícara inclinada soltando grãos de café" loading="lazy" width="1336" height="700">
+      <div class="torra-texto">
+        <h2>A gente torra aqui mesmo</h2>
+        <ol id="passos">
+          <li class="ativo"><h3>Verde</h3><p>O grão chega cru, claro e duro. Ainda não tem cheiro de café.</p></li>
+          <li><h3>Amarelo</h3><p>Perde a água devagar. O salão começa a cheirar a pão.</p></li>
+          <li><h3>Estalo</h3><p>Ele abre e estoura baixinho, feito pipoca. Daqui em diante é ouvido e atenção.</p></li>
+          <li><h3>Descanso</h3><p>Sai do fogo, esfria rápido e descansa uns dias antes do moedor.</p></li>
+        </ol>
+        <p class="exemplo">Temperaturas aproximadas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="horario" id="horario" data-tinta="louca" data-fundo="#d90f1c" data-pino>
+    <div class="palco">
+      <img class="cartaz" src="img/relogio.webp" alt="Pires com números de relógio e a alça da xícara apontando para as sete" loading="lazy" width="1000" height="1000">
+      <div class="horario-texto">
+        <h2>A alça marca a hora</h2>
+        <p class="relogio" aria-hidden="true" id="relogio">07:00</p>
+        <ol id="horas">
+          <li class="ativo"><h3>7h</h3><p>Porta aberta. Sai o primeiro coado do dia.</p></li>
+          <li><h3>10h</h3><p>Segunda xícara. Aqui ninguém fica contando.</p></li>
+          <li><h3>15h</h3><p>Hora do bolo, do cappuccino e da conversa.</p></li>
+          <li><h3>18h30</h3><p>Último café. A porta fecha às 19h.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="visita faixa" id="endereco" data-tinta="vinho" data-fundo="#ffc93c" aria-label="Horário e endereço">
+    <div>
+      <h2>Horário</h2>
+      <dl>
+        <div><dt>Segunda a sexta</dt><dd>7h às 19h</dd></div>
+        <div><dt>Sábado</dt><dd>8h às 14h</dd></div>
+        <div><dt>Domingo</dt><dd>Fechado</dd></div>
+      </dl>
+      <p class="exemplo">Horário de exemplo.</p>
+    </div>
+    <div>
+      <h2>Endereço</h2>
+      <address>Rua do Exemplo, 123<br>Seu bairro, sua cidade</address>
+      <p class="exemplo">Endereço de exemplo.</p>
+    </div>
+  </section>
+
+  <section class="fim" id="contato" data-tinta="vinho" data-fundo="#ff8db8" data-pino>
+    <div class="palco">
+      <h2>Até amanhã</h2>
+      <img class="cartaz" src="img/fundo.webp" alt="Fundo da xícara vazia com o recado: até amanhã" loading="lazy" width="1000" height="1000">
+      <div class="fim-acao">
+        <p>Ou até daqui a pouco.</p>
+        <button class="botao" type="button" data-zap>Chamar no WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape faixa" data-tinta="rosa" data-fundo="#3a0a12">
+  <p class="rodape-nome" aria-hidden="true">primeira xícara</p>
+  <div class="rodape-linha">
+    <nav aria-label="Rodapé">
+      <a href="#inicio">Início</a>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#torra">Torra</a>
+      <a href="#horario">Horário</a>
+    </nav>
+    <p>Site de demonstração criado pela GL12 Studios. Negócio fictício.</p>
+  </div>
+</footer>
+
+<button class="zap" type="button" data-zap aria-haspopup="dialog" aria-expanded="false" aria-controls="painel">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.2 8.2 0 0 1-4.2-1.200l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.5-6.100c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.100a6.7 6.7 0 0 1-3.3-2.900c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.7.8-1 1.7-.9 2.7.2 1.2.9 2.3 1.9 3.4 1.5 1.7 3.2 2.7 5.2 3 .8.1 1.5 0 2.2-.4.6-.4.9-1 .9-1.7 0-.2-.2-.3-.5-.4Z"/></svg>
+  <span>WhatsApp</span>
+</button>
+
+<div class="painel" id="painel" role="dialog" aria-labelledby="painel-titulo" hidden>
+  <div class="painel-topo">
+    <strong id="painel-titulo">Primeira Xícara</strong>
+    <button type="button" id="fechar" aria-label="Fechar painel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <p class="balao" id="mensagem">Oi! Quero saber do café de hoje.</p>
+  <p class="painel-nota">Demonstração: aqui abriria a conversa no WhatsApp.</p>
+</div>
+
+</body>
+</html>

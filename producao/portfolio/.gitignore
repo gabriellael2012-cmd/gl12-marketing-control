@@ -1,0 +1,7 @@
+# vídeos completos: pesados, refaça com gera_midia.sh
+midia/*.mp4
+!midia/*-previa.mp4
+!midia/site-essencial.mp4
+!midia/site-extra.mp4
+!midia/site-deluxe.mp4
+!midia/mural.mp4

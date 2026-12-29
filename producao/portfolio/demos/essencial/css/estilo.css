@@ -1,0 +1,312 @@
+/* Primeira Xícara: cartaz de feira em rosa, folha, gema e cereja. */
+
+@font-face { font-family: 'Gasoek One'; src: url('../fontes/gasoek-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Familjen Grotesk'; src: url('../fontes/familjen-grotesk.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --rosa: #ff8db8;
+  --folha: #0a4634;
+  --gema: #ffc93c;
+  --cereja: #d90f1c;
+  --vinho: #3a0a12;
+  --louca: #fff0e2;
+
+  --cartaz: 'Gasoek One', 'Arial Black', sans-serif;
+  --texto: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --margem: clamp(18px, 3.2vw, 60px);
+  --sai: cubic-bezier(.16, 1, .3, 1);
+
+  /* o JS troca conforme a seção que está embaixo de cada elemento */
+  --topo-tinta: var(--vinho);
+  --zap-fundo: var(--vinho);
+  --zap-tinta: var(--rosa);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--rosa); }
+body {
+  color-scheme: only light;
+  font: 500 1.125rem/1.4 var(--texto);
+  color: var(--vinho);
+  background: var(--rosa);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+ul, ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+address { font-style: normal; }
+h1, h2, h3, .graus, .relogio, .rodape-nome { font-family: var(--cartaz); font-weight: 400; }
+h2 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: .95; letter-spacing: -.01em; text-wrap: balance; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+
+.exemplo { font-size: .95rem; }
+
+.pular {
+  position: fixed; left: 12px; top: -80px; z-index: 30;
+  padding: 12px 18px; background: var(--vinho); color: var(--louca);
+}
+.pular:focus { top: 12px; }
+
+/* Camadas: fundo da seção (0), xícara (1), texto (2), faixas que cobrem tudo (3) */
+#cena {
+  position: fixed; inset: 0 auto auto 0; z-index: 1;
+  width: 100%; height: 100vh; height: 100lvh;
+  pointer-events: none; display: none;
+}
+.vivo #cena { display: block; }
+.vivo .cartaz { display: none; }
+
+section { position: relative; }
+.faixa { position: relative; z-index: 3; }
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 0 28px 2px;
+  font: 400 1.2rem/1 var(--cartaz); text-decoration: none;
+  color: var(--louca); background: var(--vinho); border-radius: 999px;
+  transition: background .25s, color .25s, transform .35s var(--sai);
+}
+.botao:hover { background: var(--cereja); }
+.botao:active { transform: scale(.96); }
+
+/* ---------- topo ---------- */
+.topo {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px var(--margem);
+  color: var(--topo-tinta);
+  transition: color .3s, transform .5s var(--sai);
+  pointer-events: none;
+}
+.topo.some:not(:focus-within) { transform: translateY(-110%); }
+.topo a {
+  pointer-events: auto; text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+}
+.marca svg { width: 40px; }
+.topo nav { display: flex; gap: clamp(14px, 2.4vw, 36px); }
+.topo nav a { font-weight: 700; font-size: 1.06rem; justify-content: center; }
+.topo nav a:hover, .rodape nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+/* ---------- hero ---------- */
+.hero { height: 100vh; height: 100svh; min-height: 520px; background: var(--rosa); overflow: clip; container-type: inline-size; }
+h1 {
+  position: absolute; left: calc(var(--margem) - .03em); right: 0; top: clamp(56px, 8.5vh, 90px);
+  /* "primeira" mede 4,62em: cabe exata entre as duas margens, descontada a barra de rolagem */
+  font-size: min((100cqw - 2 * var(--margem)) / 4.62, 43vh); line-height: .735; letter-spacing: -.012em;
+}
+.linha { display: block; overflow: clip; padding: .12em 0 .09em; margin-bottom: -.13em; }
+.linha > span { display: block; }
+.vivo .linha > span { animation: sobe .85s var(--sai) both; }
+.vivo .linha:nth-child(2) > span { animation-delay: .09s; }
+@keyframes sobe { from { transform: translateY(70%); } }
+.hero-pe {
+  position: absolute; z-index: 2; left: var(--margem); bottom: clamp(24px, 5vh, 52px);
+  display: grid; gap: 20px; justify-items: start; max-width: 25rem;
+}
+.hero-pe p { font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.3; }
+.vivo .hero-pe { animation: surge .7s .45s var(--sai) both; }
+@keyframes surge { from { opacity: 0; transform: translateY(18px); } }
+
+/* some com opacity em um filho para não brigar com a animação de entrada */
+.vivo .hero-pe > *, .vivo .torra-texto { transition: opacity .3s, visibility 0s, background .25s, color .25s; }
+.vivo .hero-pe.saiu > *, .vivo .torra-texto.saiu { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+
+/* ---------- palcos fixos ---------- */
+.vivo [data-pino] .palco { position: sticky; top: 0; height: 100vh; height: 100svh; z-index: 2; overflow: clip; }
+
+/* ---------- cardápio ---------- */
+.cardapio { background: var(--folha); color: var(--rosa); }
+.vivo .cardapio { height: 420vh; }
+.cardapio .palco { padding: 76px var(--margem) 24px; display: flex; align-items: center; }
+.cardapio-lista { width: 39vw; }
+.cardapio h2 { font: 700 clamp(1.1rem, 1.5vw, 1.35rem)/1.2 var(--texto); margin-bottom: 1.6vh; letter-spacing: 0; }
+.cardapio li button {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 16px;
+  width: 100%; min-height: 44px; text-align: left;
+  color: var(--rosa); padding: .4vh 0;
+}
+.cardapio .nome { font: 400 min(4.7vw, 9.2vh)/.98 var(--cartaz); letter-spacing: -.01em; transition: color .3s, transform .5s var(--sai); }
+.cardapio .preco { font-weight: 700; font-size: clamp(1.15rem, 1.7vw, 1.6rem); }
+.cardapio .nota {
+  grid-column: 1 / -1; font-size: clamp(1.02rem, 1.25vw, 1.2rem); line-height: 1.3;
+  display: grid; color: var(--louca);
+  max-height: 0; opacity: 0; overflow: clip;
+  transition: max-height .5s var(--sai), opacity .3s;
+}
+.cardapio li button:hover .nome { color: var(--louca); }
+.cardapio [aria-pressed='true'] .nome { color: var(--louca); transform: translateX(.12em); }
+.cardapio [aria-pressed='true'] .preco { color: var(--louca); }
+.cardapio [aria-pressed='true'] .nota { max-height: 3.4em; opacity: 1; transform: translateX(.7em); }
+.cardapio .exemplo { margin-top: 1.8vh; }
+
+/* ---------- mesa ---------- */
+.mesa { background: var(--rosa); padding: clamp(64px, 11vh, 130px) var(--margem); }
+.mesa h2 { font: 700 clamp(1.1rem, 1.5vw, 1.35rem)/1.2 var(--texto); letter-spacing: 0; margin-bottom: 1.2rem; }
+.mesa li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  border-top: 4px solid; padding: .12em 0 .16em;
+  font: 400 clamp(2.15rem, 8.2vw, 9.5rem)/1 var(--cartaz); letter-spacing: -.012em;
+}
+.mesa li:last-child { border-bottom: 4px solid; }
+.mesa li b { font: 700 clamp(1.15rem, 2.2vw, 2.2rem)/1 var(--texto); white-space: nowrap; letter-spacing: 0; }
+.mesa .exemplo { margin-top: 18px; }
+
+/* ---------- torra ---------- */
+.torra { background: var(--gema); }
+.vivo .torra { height: 420vh; }
+.graus { color: var(--rosa); white-space: nowrap; font-size: min(39vw, 70vh); line-height: .8; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.graus { display: none; }
+/* fica atrás da xícara: sem z-index, no mesmo plano do fundo */
+.vivo .graus { display: flex; align-items: flex-start; justify-content: flex-end; padding-top: 9vh; position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; padding-right: var(--margem); overflow: clip; }
+.torra .palco { padding: 0 var(--margem); }
+.vivo .torra-texto { isolation: isolate; position: absolute; left: var(--margem); bottom: clamp(24px, 5vh, 52px); width: min(27rem, 40vw); }
+/* halo da cor do fundo: os grãos escuros não se misturam com o texto */
+.vivo .torra-texto::before { content: ""; position: absolute; z-index: -1; inset: -40px -60px -60px -70px; background: var(--gema); filter: blur(26px); }
+.torra h2 { margin-bottom: 1.5rem; }
+.torra h3 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1; color: var(--cereja); margin-bottom: .5rem; }
+.torra li p { font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
+.vivo #passos, .vivo #horas { display: grid; }
+.vivo #passos li, .vivo #horas li { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .5s var(--sai); visibility: hidden; }
+.vivo #passos li.ativo, .vivo #horas li.ativo { opacity: 1; transform: none; visibility: visible; }
+.torra .exemplo { margin-top: 1rem; }
+
+/* ---------- horário ---------- */
+.horario { background: var(--cereja); color: var(--louca); }
+.vivo .horario { height: 380vh; }
+.horario .palco { padding: 0 var(--margem); }
+.vivo .horario-texto { position: absolute; left: var(--margem); top: 0; height: 100%; width: 42vw; display: flex; flex-direction: column; justify-content: center; }
+.relogio { font-size: min(13.4vw, 32vh); line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: .06em 0 .1em -.03em; }
+html:not(.vivo) .relogio { display: none; }
+.vivo .horario h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.horario li p { font-size: clamp(1.25rem, 1.9vw, 1.75rem); line-height: 1.25; max-width: 20em; }
+
+/* ---------- visita ---------- */
+.visita {
+  background: var(--gema);
+  padding: clamp(72px, 14vh, 160px) var(--margem);
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 130px);
+}
+.visita h2 { font-size: clamp(2.6rem, 7vw, 7rem); margin-bottom: .45em; }
+.visita dl > div { display: flex; justify-content: space-between; gap: 16px; border-top: 4px solid; padding: 14px 0; font-size: clamp(1.15rem, 1.8vw, 1.6rem); }
+.visita dl > div:last-child { border-bottom: 4px solid; }
+.visita dd { font-weight: 700; }
+.visita address { border-block: 4px solid; padding: 14px 0; font-size: clamp(1.4rem, 2.6vw, 2.5rem); line-height: 1.25; font-weight: 600; }
+.visita .exemplo { margin-top: 16px; }
+
+/* ---------- fim ---------- */
+.fim { background: var(--rosa); }
+.vivo .fim { height: 300vh; }
+.vivo .fim.solto .palco { position: absolute; top: auto; bottom: 0; width: 100%; }
+.fim h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vivo .fim-acao {
+  position: absolute; left: 0; right: 0; top: 74%;
+  display: grid; justify-items: center; gap: 18px; text-align: center;
+  opacity: 0; visibility: hidden; transform: translateY(20px);
+  transition: opacity .35s, transform .6s var(--sai), visibility 0s .35s;
+}
+.vivo .fim-acao.ativo { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.fim-acao p { font-size: clamp(1.2rem, 1.7vw, 1.5rem); }
+.fim .botao { background: var(--cereja); font-size: clamp(1.2rem, 1.6vw, 1.5rem); min-height: 64px; padding-inline: 34px; }
+.fim .botao:hover { background: var(--vinho); }
+
+/* ---------- rodapé ---------- */
+.rodape { background: var(--vinho); color: var(--rosa); padding: clamp(40px, 8vh, 90px) var(--margem) 104px; overflow: clip; container-type: inline-size; }
+.rodape-nome { font-size: 11.9cqw; line-height: .95; letter-spacing: -.015em; white-space: nowrap; margin-left: -.03em; }
+.rodape-linha { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 40px; margin-top: 32px; font-size: 1rem; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.rodape nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; font-weight: 700; }
+
+/* ---------- WhatsApp ---------- */
+.zap {
+  position: fixed; right: var(--margem); bottom: clamp(16px, 3.5vh, 34px); z-index: 12;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 56px; padding: 0 22px 0 18px; border-radius: 999px;
+  font-weight: 700; font-size: 1.1rem;
+  color: var(--zap-tinta); background: var(--zap-fundo);
+  transition: background .3s, color .3s, opacity .3s, transform .5s var(--sai), visibility 0s;
+}
+.zap svg { width: 26px; height: 26px; }
+.zap:hover { transform: translateY(-3px); }
+.zap.some { opacity: 0; visibility: hidden; transform: translateY(24px); transition-delay: 0s, 0s, 0s, 0s, .3s; }
+
+.painel {
+  position: fixed; right: var(--margem); bottom: calc(clamp(16px, 3.5vh, 34px) + 70px); z-index: 14;
+  width: min(340px, calc(100vw - 2 * var(--margem)));
+  background: var(--louca); color: var(--vinho); border-radius: 22px; padding: 10px 18px 18px;
+  transform-origin: 85% 100%;
+}
+.vivo .painel:not([hidden]) { animation: abre .45s var(--sai); }
+@keyframes abre { from { opacity: 0; transform: scale(.86) translateY(14px); } }
+.painel-topo { display: flex; justify-content: space-between; align-items: center; }
+.painel-topo strong { font: 400 1.15rem/1 var(--cartaz); }
+.painel-topo button { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; }
+.painel-topo svg { width: 18px; }
+.balao { margin: 6px 0 14px 28px; padding: 12px 16px; background: var(--rosa); border-radius: 18px 18px 4px 18px; }
+.painel-nota { font-size: 1rem; line-height: 1.35; }
+
+/* ---------- versão de cartaz (sem movimento ou sem WebGL) ---------- */
+html:not(.vivo) .cartaz { display: block; height: auto; }
+html:not(.vivo) .hero .cartaz { position: absolute; right: 0; bottom: 0; height: 74%; width: auto; }
+html:not(.vivo) .palco { min-height: 100vh; }
+html:not(.vivo) .cardapio .palco { justify-content: space-between; gap: 4vw; }
+html:not(.vivo) .cardapio .cartaz { order: 2; width: 44vw; }
+html:not(.vivo) .cardapio .nota { max-height: none; opacity: 1; transform: none; }
+html:not(.vivo) .cardapio .nome { font-size: clamp(2rem, 3.8vw, 4rem); transform: none; color: inherit; }
+html:not(.vivo) .cardapio .preco { color: inherit; }
+html:not(.vivo) .torra .palco, html:not(.vivo) .horario .palco { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; padding-block: 90px; }
+html:not(.vivo) .torra .cartaz, html:not(.vivo) .horario .cartaz { width: 100%; }
+html:not(.vivo) .torra .cartaz { order: 2; }
+html:not(.vivo) .torra li, html:not(.vivo) .horario li { margin-top: 1.4rem; }
+html:not(.vivo) .horario h3 { font-size: 2rem; }
+html:not(.vivo) .fim .palco { display: grid; place-items: center; align-content: center; gap: 20px; padding: 80px var(--margem); text-align: center; }
+html:not(.vivo) .fim .cartaz { width: min(420px, 80vw); border-radius: 50%; }
+html:not(.vivo) .fim-acao { display: grid; gap: 16px; justify-items: center; }
+
+/* ---------- retrato: celular e tablet em pé ---------- */
+@media (max-aspect-ratio: 4/5) {
+  h1 { top: 62px; }
+  .hero-pe { right: var(--margem); bottom: 92px; gap: 16px; max-width: 24rem; }
+  .hero-pe .botao { min-height: 52px; }
+
+  .cardapio .palco { align-items: flex-end; padding-bottom: 88px; }
+  .cardapio-lista { width: 100%; }
+  .cardapio h2 { margin-bottom: 6px; }
+  .cardapio li button { padding: 0; align-content: center; min-height: clamp(44px, 5.5vh, 62px); }
+  .cardapio .nome { font-size: clamp(1.7rem, min(8.2vw, 4.5vh), 3.8rem); }
+  .cardapio .nota { font-size: 1.05rem; }
+  .cardapio .exemplo { position: absolute; bottom: 32px; margin: 0; }
+
+  .vivo .graus { align-items: flex-start; justify-content: center; padding: 78px 0 0; font-size: 39vw; }
+  .vivo .torra-texto { width: auto; right: var(--margem); bottom: 88px; }
+  .vivo .torra .exemplo { position: absolute; top: calc(100% + 12px); margin: 0; max-width: 8.5rem; line-height: 1.2; }
+  .vivo .fim-acao { top: 71%; }
+  .torra h2 { margin-bottom: 1rem; }
+
+  .vivo .horario-texto { width: auto; right: var(--margem); justify-content: flex-end; padding-bottom: 96px; }
+  .relogio { font-size: 28.6vw; }
+  .vivo .horario li p { min-height: 2.5em; }
+
+  .visita { grid-template-columns: 1fr; }
+  .rodape-linha { align-items: flex-start; flex-direction: column; }
+
+  html:not(.vivo) .hero .cartaz { height: auto; width: 100%; bottom: 225px; mask-image: linear-gradient(#000 84%, transparent); }
+  html:not(.vivo) .cardapio .palco { flex-direction: column; align-items: stretch; }
+  html:not(.vivo) .cardapio .cartaz { order: 0; width: min(80%, 560px); margin: 0 auto; }
+  html:not(.vivo) .cardapio .exemplo { position: static; }
+  html:not(.vivo) .torra .palco, html:not(.vivo) .horario .palco { grid-template-columns: 1fr; }
+  html:not(.vivo) .torra .cartaz, html:not(.vivo) .horario .cartaz { order: 0; max-width: 560px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}
+
+/* celular deitado: título menor para o texto e o botão caberem */
+@media (max-height: 519px) and (min-aspect-ratio: 4/5) {
+  .hero { min-height: 340px; }
+  h1 { top: 44px; font-size: min((100cqw - 2 * var(--margem)) / 4.62, 30vh); }
+  .hero-pe { gap: 12px; bottom: 16px; }
+  .hero-pe .botao { min-height: 46px; }
+}
