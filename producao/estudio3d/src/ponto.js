@@ -9,7 +9,7 @@ const P=(t,a,b,e=E.io)=>e(clamp((t-a)/(b-a))),spring=(t,f=2.4,z=.5)=>{if(t<=0)re
 const L=(l,i)=>fala.linhas[l].words[i].s,Le=(l,i)=>fala.linhas[l].words[i].e;
 const AZ='#0B4AFD',CL='#9DBAFF',CL2='#DCE6FF',INK='#0A0F1E',FD='#F2F5FC',NV='#070B18',CZ='#8791A8';
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mc=(a,b,k)=>{const p=hex(a),q=hex(b);return`rgb(${p.map((v,i)=>Math.round(mix(v,q[i],clamp(k)))).join()})`};
-const T={ponto:L(0,2)-.06,ele:L(1,0)-.10,ideia:L(1,4)-.04,cai:L(2,0)-.38,puxa:L(2,0)-.02,abre:L(2,3)+.42,site:L(2,8),rep:L(3,0)-.20,con:L(3,1)-.02,sis:L(3,3)-.05,expl:L(4,0)-.30,mexe:L(4,0)+.12,fimMexe:L(4,4)-.28,vid:L(4,4)-.12,racha:L(5,0)-.24,dia:L(5,1)+.12,fdia:L(5,3)+.45,rede:L(5,5)-.05,social:L(5,7)-.02,quatro:L(6,0)-.22,equipe:L(6,2)-.08,junta:L(6,4)-.02,azul:L(6,4)+.30,G:L(7,0)-.36,sobe:L(7,2)+.04,nome:L(7,2)+.16,lema:L(7,2)+.66,busca:L(7,2)+1.12,pede:L(8,0)-.05,orc:L(8,6)-.05,aviao:L(8,10)+.12};
+const T={ponto:L(0,2)-.06,ele:L(1,0)-.10,ideia:L(1,4)-.04,cai:L(2,0)-.38,puxa:L(2,0)-.02,abre:L(2,3)+.42,site:L(2,8),rep:L(3,0)-.20,con:L(3,1)-.02,sis:L(3,3)-.05,expl:L(4,0)-.30,mexe:L(4,0)+.12,fimMexe:L(4,4)-.28,vid:L(4,4)-.12,racha:L(5,0)-.24,dia:L(5,1)+.12,fdia:L(5,3)+.45,rede:L(5,5)-.05,social:L(5,7)-.02,quatro:L(6,0)-.22,equipe:L(6,2)-.08,junta:L(6,4)-.02,azul:L(6,4)+.30,G:L(7,0)-.36,sobe:L(7,2)+.04,nome:L(7,2)+.40,lema:L(7,2)+.80,busca:L(7,2)+1.12,pede:L(8,0)-.05,orc:L(8,6)-.05,aviao:L(8,10)+.12};
 T.digita=T.busca+.34;T.clica=T.digita+1.02;const FIM=fala.fim;
 
 const tela=document.createElement('canvas');tela.width=W;tela.height=H;document.body.appendChild(tela);const sx=tela.getContext('2d');
@@ -118,7 +118,7 @@ function quatro(t){if(t<T.quatro+.32)redes(t);else{x.fillStyle=FD;x.fillRect(0,0
 /* ===== 7: o G se desenha ===== */
 const g5=(a,b)=>[(a*2.508-246)/762,(b*2.508-199)/762];// coordenadas da logo (base 500) -> 0..1 do G
 const POL=[[[90,50],[430,50],[430,202],[262,202],[242,166],[176,173],[105,196],[84,196]],[[50,189],[105,192.5],[176,170],[244,160],[262,165],[212,215],[202,283],[215,293],[284,291],[290,297],[305,322],[300,420],[50,420]],[[320,185],[425,185],[425,405],[298,405],[302,320],[283,298],[279,265],[320,257.5]],[[185,190],[322,190],[322,260.5],[185,285]]];
-const frente=(i,p)=>{if(i===0){const X=mix(412,78,p);return[[X+26,40],[440,40],[440,210],[X-26,210]]}if(i===1){const a=[[250,235]];const f=mix(228,50,p)*Math.PI/180,z=228*Math.PI/180;for(let n=0;n<=24;n++){const q=mix(z,f,n/24);a.push([250+400*Math.cos(q),235+400*Math.sin(q)])}return a}if(i===2){const Y=mix(400,180,p);return[[270,Y+22],[440,Y-22],[440,430],[270,430]]}const X=mix(330,190,p);return[[X+10,180],[340,180],[340,300],[X-10,300]]};
+const frente=(i,p)=>{if(i===0){const X=mix(412,78,p);return[[X+26,40],[440,40],[440,210],[X-26,210]]}if(i===1){const a=[[250,235]];const f=mix(290,50,p)*Math.PI/180,z=290*Math.PI/180;for(let n=0;n<=24;n++){const q=mix(z,f,n/24);a.push([250+400*Math.cos(q),235+400*Math.sin(q)])}return a}if(i===2){const Y=mix(400,180,p);return[[270,Y+22],[440,Y-22],[440,430],[270,430]]}const X=mix(330,190,p);return[[X+10,180],[340,180],[340,300],[X-10,300]]};
 const GT=[[0,.40],[.32,.80],[.72,1.03],[.94,1.20]];const gc=document.createElement('canvas');gc.width=gc.height=900;const gx=gc.getContext('2d',{willReadFrequently:true});
 const traca=(c,q)=>{q.forEach((p,i)=>{const[a,b]=g5(...p);i?c.lineTo(a*900,b*900):c.moveTo(a*900,b*900)});c.closePath()};
 const M8=16/1524; // margem do png
