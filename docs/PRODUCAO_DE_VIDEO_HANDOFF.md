@@ -166,3 +166,11 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 - `producao/estudio3d`: fala em `roteiros.py` (chave `apresenta`), cena em `src/apresenta.js`, efeitos em `som_apresenta.py`.
 - Refazer: `VIDEO=apresenta python3 voz.py`, `VIDEO=apresenta node render.mjs tempos`, `VIDEO=apresenta node render.mjs video saida/apresenta/mudo.mp4 0 60`, `VIDEO=apresenta LIM=0.80 python3 som_apresenta.py saida/apresenta/mudo.mp4 final.mp4`.
 - "Sua Empresa", agenda e perfil são ilustrativos e aparecem como "exemplo". Serviços citados (site, sistema, vídeo, redes) vêm dos documentos do projeto; o catálogo oficial continua a confirmar pelo dono.
+
+## Motion design de apresentação da GL12 Studios: "Olha esse ponto" (29/12, ~29 s)
+
+- **Ideia:** um ponto azul é a ideia do cliente. Ele é puxado e vira site, se repete e vira sistema, se mexe e vira vídeo, se marca todo dia e vira rede social. Os quatro se juntam e a marca aparece.
+- **Final padrão da GL12 Studios:** equivalente ao da SurgiLar. Lâminas varrem a tela, o **G se desenha em 4 traços** (máscaras `POL`/`frente` sobre o logo real em `public/marca_studios/`), as letras do logo sobem uma a uma, entram os serviços, a busca @gl12studios.tec com "Seguindo" e o "pede o seu orçamento". Função `final()` em `src/ponto.js`.
+- **Técnica:** canvas 2D com 16 instantes por quadro (desfoque de movimento real) e grão fino. Fontes Inter e Instrument Serif (licença OFL, uso livre), em `public/`.
+- **Refazer:** `VIDEO=ponto python3 voz.py`, `VIDEO=ponto node render.mjs tempos`, `VIDEO=ponto WORKERS=4 node render.mjs video saida/ponto/mudo.mp4 0 60` (~4 min), `VIDEO=ponto LIM=0.80 python3 som_ponto.py saida/ponto/mudo.mp4 <final>`.
+- **Conferir sempre um quadro em tamanho real:** na miniatura não aparecem sombra em degrau, letra colada nem reticências grudadas.

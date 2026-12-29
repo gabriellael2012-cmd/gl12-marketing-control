@@ -46,3 +46,16 @@ R['apresenta']=('Qrdut83w0Cr152Yb4Xn3',[
  ("vão achar.",1.05),
  ("Segue a GL Doze Studios, e pede o seu orçamento.",2.5),
 ])
+
+# GL12 Studios: motion design de apresentação (um ponto vira tudo; o G se desenha no final)
+R['ponto']=('Qrdut83w0Cr152Yb4Xn3',[
+ ("Olha esse ponto.",.42),
+ ("Ele é a sua ideia.",.55),
+ ("Puxa pra um lado... e ele vira um site.",.55),
+ ("Repete, conecta... e vira um sistema.",.55),
+ ("Coloca pra se mexer... e vira vídeo.",.55),
+ ("Faz isso todo dia... e vira rede social.",.55),
+ ("Quatro serviços. Uma equipe só.",.75),
+ ("GL Doze Studios.",2.1),
+ ("Conta a sua ideia pra gente, e pede o seu orçamento.",2.6),
+])
