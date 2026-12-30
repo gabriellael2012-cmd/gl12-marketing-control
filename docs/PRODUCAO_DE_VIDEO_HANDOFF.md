@@ -182,3 +182,10 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 - `gera_midia.sh` refaz capas, prévias e vídeos completos a partir de `producao/entregas/`. `grava_previa.js` regrava a prévia de um site de demonstração.
 - Vídeos completos ficam fora do Git. Não há preço de plano na página: os valores ainda não foram confirmados.
 - O portfólio é publicado como página privada; quem libera o acesso é o dono da conta. Pôr em domínio próprio depende de autorização.
+
+### Atualização de 30/12/2026
+
+- WhatsApp comercial da GL12 informado pelo dono: (41) 99766-9974. O botão só abre a conversa com texto pronto; quem envia é a pessoa.
+- Portfólio completo: agenda de exemplo, episódios do Caso Aberto no lugar dos vídeos de Natal (ficou só a historinha da SurgiLar) e capa de compartilhamento (`capa.jpg`).
+- Versão curta em `producao/portfolio_leve/` (abertura direta, sites em abas, um só carrossel, mídias menores). `bash monta.sh pasta` junta com as peças do portfólio completo.
+- A capa de compartilhamento aponta para `gl12studios.pages.dev`; se o endereço final for outro, trocar `og:image` nos dois `index.html`.

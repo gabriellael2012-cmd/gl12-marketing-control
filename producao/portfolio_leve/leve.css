@@ -1,0 +1,21 @@
+/* versão curta: uma tela de abertura, sites em abas e um só carrossel */
+#topo{height:100vh;height:100svh}
+h1{font-size:clamp(44px,min(6.6vw,12.4vh),112px);line-height:.95;max-width:8.4em;text-wrap:balance;animation:surge .8s var(--curva) both}
+.capa{bottom:clamp(26px,7vh,80px);gap:24px}.capa p{max-width:25em}
+.faixa{padding-block:clamp(72px,8.5vw,136px)}
+.cab{margin-bottom:clamp(26px,3.4vw,48px)}#sites .cab,#sistema .cab,#videos .cab{grid-template-columns:minmax(0,1fr) minmax(0,24em);align-items:end}
+#sites{background:var(--cor,#FF8DB8);color:var(--txt,#380A10);transition:background .5s,color .4s;padding-bottom:clamp(90px,10vw,160px)}
+.abas{display:flex;gap:clamp(18px,3.4vw,54px);margin-bottom:26px}.abas button{font:italic 400 clamp(34px,5vw,80px)/1 Instrumento,serif;letter-spacing:-.03em;padding:8px 0 12px;opacity:.62;border-bottom:4px solid transparent;transition:opacity .3s,border-color .3s}.abas button[aria-selected=true]{opacity:1;border-color:currentColor}.abas button:hover{opacity:1}
+.mostra .site{position:static;min-height:0;padding:0;background:none;border-radius:0;animation:surge .5s var(--curva)}.mostra .site h3{display:none}.mostra .site .nome{margin-top:0;font-size:clamp(24px,2.4vw,36px);letter-spacing:-.04em;line-height:1.1}
+#sistema{background:#fff}
+#videos{transition:background .5s,color .4s}#videos[data-qual=surgilar]{background:#F6F0E4;color:#2B2426}#videos[data-qual=surgilar] h2 i{color:#A8740F}#videos[data-qual=surgilar] :focus-visible{outline-color:#A8740F}
+.troca-marca{display:flex;padding:5px;border-radius:99px;background:rgba(7,11,24,.1);justify-self:end}#videos[data-qual=videos] .troca-marca{background:rgba(255,255,255,.2)}
+.troca-marca button{min-height:48px;padding:0 20px;border-radius:99px;font-weight:620;white-space:nowrap;transition:background .25s}.troca-marca button[aria-pressed=true]{background:#fff;color:var(--tinta)}
+.carrossel[hidden]{display:none}
+#consulting{padding-top:clamp(84px,9vw,150px)}.cons{padding-top:0;gap:clamp(44px,5vw,80px)}
+.curto{margin-top:26px;display:grid;gap:10px;color:#C3CCE2;list-style:disc;padding-left:1.2em}
+@media(max-width:860px){
+ h1{font-size:clamp(38px,min(12.2vw,7.2vh),84px)}.capa{gap:16px}.capa .botao{padding:0 20px}
+ #sites .cab,#sistema .cab,#videos .cab{grid-template-columns:minmax(0,1fr)}.troca-marca{justify-self:start}.troca-marca button{padding:0 15px;font-size:15px}
+ .abas{justify-content:space-between;gap:10px}.abas button{font-size:clamp(32px,10vw,60px)}.mostra .site{gap:20px}.mostra .telas{order:0}
+}

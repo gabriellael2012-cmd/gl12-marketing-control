@@ -10,20 +10,18 @@ uma(){ # nome arquivo inicio duracao capa
 export -f uma; export E M SO_PREVIA
 cat <<'L' | xargs -P 3 -L1 bash -c 'uma "$@"' _
 puff-trend surgilar_puff_trend_23-12/SurgiLar_Puff_Trend_no_parque_SEM_MUSICA.mp4 18 8 26
-puff-por-dentro surgilar_3d_23-12/SurgiLar_3D_puff_por_dentro_SEM_MUSICA.mp4 1 8 23
+puff-por-dentro surgilar_3d_23-12/SurgiLar_3D_puff_por_dentro_SEM_MUSICA.mp4 1 8 3.4
 entrega-prodiet surgilar_prodiet_23-12/SurgiLar_1_Entrega_na_ProDiet_SEM_MUSICA.mp4 0 8 2
 dupla-perfeita surgilar_prodiet_23-12/SurgiLar_2_Dupla_perfeita_SEM_MUSICA.mp4 0 8 2
-natal-surgilar-motion natal_25-12/motion_surgilar_SEM_MUSICA.mp4 5 8 11.5
 natal-surgilar-historinha natal_25-12/historinha_surgilar_SEM_MUSICA.mp4 17 8 26.5
 ponto gl12_studios_motion_29-12/GL12_Studios_motion_apresentacao_SEM_MUSICA.mp4 8.6 8 17.3
 apresentacao gl12_studios_apresentacao_29-12/GL12_Studios_apresentacao_SEM_MUSICA.mp4 6 8 9.6
 site-lento gl12_studios_3d_22-12/GL12_Studios_3D_site_lento_SEM_MUSICA.mp4 3 8 11.8
 truques gl12_studios_3d_dicas_edicao_23-12/GL12_Studios_3D_truques_de_edicao_SEM_MUSICA.mp4 1 8 4.2
-natal-studios-motion natal_25-12/motion_gl12_studios_SEM_MUSICA.mp4 1 8 4
-natal-studios-historinha natal_25-12/historinha_gl12_studios_SEM_MUSICA.mp4 17 8 24
 semana-fora gl12_consulting_3d_23-12/GL12_Consulting_3D_uma_semana_fora_SEM_MUSICA.mp4 0.5 8 13.2
-natal-consulting-motion natal_25-12/motion_gl12_consulting_SEM_MUSICA.mp4 1 8 13
 caso-aberto caso_aberto/caso_aberto_0_trailer_SEM_MUSICA.mp4 3 10 12
+caso-1 caso_aberto/caso_aberto_1_o_pedido_que_sumiu_SEM_MUSICA.mp4 8 8 14
+caso-2 caso_aberto/caso_aberto_2_o_estoque_fantasma_SEM_MUSICA.mp4 10 8 16
 L
 # quadros soltos do motion "Olha esse ponto"
 P=$E/gl12_studios_motion_29-12/GL12_Studios_motion_apresentacao_SEM_MUSICA.mp4
@@ -31,7 +29,7 @@ for k in "sistema 9.5" "agenda 14.6" "quatro 17.4"; do set -- $k; ffmpeg -y -v e
 # mural: 5 colunas de vídeos que correm em sentidos alternados (12 s, emenda sem salto)
 python3 - <<'PY'
 import subprocess
-C=[('puff-trend','site-lento'),('ponto','natal-surgilar-motion'),('natal-studios-motion','entrega-prodiet'),('puff-por-dentro','natal-consulting-motion'),('natal-surgilar-historinha','truques')]
+C=[('puff-trend','site-lento'),('ponto','caso-1'),('truques','entrega-prodiet'),('puff-por-dentro','dupla-perfeita'),('semana-fora','apresentacao')]
 w,h,g,T=304,540,20,12;P=h+g
 a=['ffmpeg','-y','-v','error'];f=[];n=0
 for c,(x,y) in enumerate(C):

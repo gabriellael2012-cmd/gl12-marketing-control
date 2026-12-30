@@ -21,17 +21,17 @@ const conj=new T.Group();conj.add(g);cena.add(conj);
 /* cartões */
 const placa=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);const o=new T.ShapeGeometry(s,8),p=o.attributes.position,u=o.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)-x)/w,(p.getY(i)-y)/h);return o};
 const pe=placa(.9,1.6,.09),la=placa(1.76,1.1,.08),carga=new T.TextureLoader(),movel=innerWidth<=860;
-const LISTA=[['puff-trend',-2.0,1.15,-1.5,1],['site-deluxe',2.05,1.45,-1.9,0,1],['ponto',2.15,-.75,.15,1],['site-lento',-1.55,-1.15,-.6,1],['site-essencial',-3.2,1.0,-3.6,0,1],['natal-surgilar-motion',.15,2.15,-3.0,0],['site-extra',.9,-2.0,-2.4,0,1],['caso-aberto',3.65,.25,-3.4,0],['natal-studios-motion',.1,-2.75,-3.8,0],['entrega-prodiet',-3.0,2.5,-4.6,0]];
-const vids=[],cart=LISTA.slice(0,movel?8:10).map(([id,x,y,z,mv,deitado],i)=>{const tx=carga.load(`midia/${id}.webp`);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const m=new T.Mesh(deitado?la:pe,new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide}));m.userData={x,y,z,i};
- if(mv&&!calmo&&(!movel||i<3)){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'none'});v.src=`midia/${id}-previa.mp4`;vids.push(v);v.addEventListener('playing',()=>{const w=new T.VideoTexture(v);w.colorSpace=T.SRGBColorSpace;m.material.map=w;m.material.needsUpdate=true},{once:true})}conj.add(m);return m});
+const LEVE=!!window.GL12?.leve,LISTA=[['puff-trend',-2.0,1.15,-1.5,1],['site-deluxe',2.05,1.45,-1.9,0,1],['ponto',2.15,-.75,.15,1],['site-lento',-1.55,-1.15,-.6,1],['site-essencial',-3.2,1.0,-3.6,0,1],['puff-por-dentro',.15,2.15,-3.0,0],['site-extra',.9,-2.0,-2.4,0,1],['caso-aberto',3.65,.25,-3.4,0],['truques',.1,-2.75,-3.8,0],['entrega-prodiet',-3.0,2.5,-4.6,0]];
+const vids=[],cart=LISTA.filter(l=>!(window.GL12?.sem||[]).includes(l[0])).slice(0,LEVE?(movel?5:7):movel?8:10).map(([id,x,y,z,mv,deitado],i)=>{const tx=carga.load(`midia/${id}.webp`);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const m=new T.Mesh(deitado?la:pe,new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide}));m.userData={x,y,z,i};
+ if(mv&&!calmo&&(!movel||i<3)&&!(LEVE&&movel)){const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'none'});v.src=`midia/${id}-previa.mp4`;vids.push(v);v.addEventListener('playing',()=>{const w=new T.VideoTexture(v);w.colorSpace=T.SRGBColorSpace;m.material.map=w;m.material.needsUpdate=true},{once:true})}conj.add(m);return m});
 let W=0,H=0,ex=0,mx=0,my=0,px=0,py=0;
-function mede(){const w=tela.clientWidth,h=tela.clientHeight;if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(Math.min(devicePixelRatio,w<=860?1.5:2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fundo.material.uniforms.a.value=w/h}
+function mede(){const w=tela.clientWidth,h=tela.clientHeight;if(w===W&&h===H)return;W=w;H=h;R.setPixelRatio(Math.min(devicePixelRatio,LEVE?1.5:w<=860?1.5:2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fundo.material.uniforms.a.value=w/h}
 addEventListener('pointermove',e=>{if(e.pointerType!=='touch'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
 const t0=performance.now();let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting;vids.forEach(v=>vis?v.play().catch(()=>{}):v.pause())}).observe(document.getElementById('topo'));
 function pinta(agora){requestAnimationFrame(pinta);if(!vis||document.hidden)return;mede();const t=calmo?9:(agora-t0)/1000,p=calmo?0:(window.pTopo||0),n=sai(lim((t-.15)/1.5)),em=W<=860,d=suave(lim((p-.04)/.86));
  px+=(mx-px)*.05;py+=(my-py)*.05;
  // onde o conjunto fica: à direita no computador, no alto no celular
- const bx=em?0:lim(W/H*.72,.5,1.45),by=em?1.02:.28,esc=em?lim(W/H*2.75,1.15,2.1):2.35;
+ const bx=em?0:lim(W/H*.72,.5,1.45)+(LEVE?.45:0),by=em?1.02:.28,esc=em?lim(W/H*2.75,1.15,2.1):2.35;
  conj.position.set(mix(bx,0,d),mix(by,0,d),0);
  g.scale.setScalar(esc*mix(.3,1,n));g.rotation.set(mix(.1,0,d)+py*.09,mix(-2.7,-.42,n)*(1-d)+px*.22*(1-d)+Math.sin(t*.6)*.07*(1-d),mix(.35,0,n));
  // o vão do G fica perto do centro: a câmera entra por ele
