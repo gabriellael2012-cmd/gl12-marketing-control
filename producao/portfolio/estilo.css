@@ -164,7 +164,7 @@ dialog{border:0;padding:0;background:transparent;color:#fff;max-width:none;max-h
  .linhas{font-size:clamp(46px,14.6vw,120px);line-height:1}.linhas>span{flex-wrap:wrap;row-gap:0}.linhas>span:nth-child(2){margin-left:0}.linhas .chip{width:calc(var(--k)*.95em)}
  #cinema[open]{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;text-align:center}#cinema video{height:min(68vh,68svh);width:auto}#cinema h3{font-size:25px;margin-bottom:6px}#cinema p{margin-bottom:12px;font-size:15px;line-height:1.4}
  .serv .fotos img:nth-child(n+4){display:none}
- .capa{gap:16px}
+ .capa{gap:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}.capa .botao{padding:0 clamp(14px,4.4vw,24px)}
 }
 @media(max-width:480px){.barra .so-pc{display:none}.barra b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#topo,#frase,#mural,.virada{height:auto}.lamina{display:none}}

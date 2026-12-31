@@ -19,3 +19,6 @@ h1{font-size:clamp(44px,min(6.6vw,12.4vh),112px);line-height:.95;max-width:8.4em
  #sites .cab,#sistema .cab,#videos .cab{grid-template-columns:minmax(0,1fr)}.troca-marca{justify-self:start}.troca-marca button{padding:0 15px;font-size:15px}
  .abas{justify-content:space-between;gap:10px}.abas button{font-size:clamp(32px,10vw,60px)}.mostra .site{gap:20px}.mostra .telas{order:0}
 }
+
+/* celular baixinho: sem o parágrafo, para o título não subir no G */
+@media(max-width:860px) and (max-height:700px){.capa{bottom:80px;gap:14px}.capa p{display:none}h1{font-size:min(10.4vw,38px)}}
