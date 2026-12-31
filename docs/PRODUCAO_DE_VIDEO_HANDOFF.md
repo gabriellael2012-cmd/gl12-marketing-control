@@ -189,3 +189,4 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 - Portfólio completo: agenda de exemplo, episódios do Caso Aberto no lugar dos vídeos de Natal (ficou só a historinha da SurgiLar) e capa de compartilhamento (`capa.jpg`).
 - Versão curta em `producao/portfolio_leve/` (abertura direta, sites em abas, um só carrossel, mídias menores). `bash monta.sh pasta` junta com as peças do portfólio completo.
 - A capa de compartilhamento aponta para `gl12studios.netlify.app`; se o endereço final for outro, trocar `og:image` nos dois `index.html`.
+- Pacote de até 10 MB para o Netlify: `bash producao/portfolio_leve/monta_10mb.sh pasta_nova`. Sai dos originais em 1080p, sem a historinha de Natal e o episódio 1 do Caso Aberto, com a three.js reduzida ao que o site usa (`portfolio_leve/vendor/`). Se um demo passar a usar outra classe da three.js, refazer esse arquivo com o esbuild.
