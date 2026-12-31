@@ -188,4 +188,4 @@ Mistério de escritório em 6 episódios (47 a 53 s) mais um trailer de 19 s. Hi
 - WhatsApp comercial da GL12 informado pelo dono: (41) 99766-9974. O botão só abre a conversa com texto pronto; quem envia é a pessoa.
 - Portfólio completo: agenda de exemplo, episódios do Caso Aberto no lugar dos vídeos de Natal (ficou só a historinha da SurgiLar) e capa de compartilhamento (`capa.jpg`).
 - Versão curta em `producao/portfolio_leve/` (abertura direta, sites em abas, um só carrossel, mídias menores). `bash monta.sh pasta` junta com as peças do portfólio completo.
-- A capa de compartilhamento aponta para `gl12studios.pages.dev`; se o endereço final for outro, trocar `og:image` nos dois `index.html`.
+- A capa de compartilhamento aponta para `gl12studios.netlify.app`; se o endereço final for outro, trocar `og:image` nos dois `index.html`.
